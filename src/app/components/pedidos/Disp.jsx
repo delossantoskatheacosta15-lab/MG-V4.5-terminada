@@ -12,6 +12,9 @@ export const Disp = ({
   disabled = false,
   esRedireccionDesdeCrear = false,
   totalesNumericos = null,
+  // Se llama antes de actualizar (p. ej. guardar lo que se está editando).
+  // Si devuelve false, no se actualiza la disponibilidad.
+  antesDeActualizar = null,
 }) => {
   const [actualizando, setActualizando] = useState(false);
 
@@ -152,6 +155,11 @@ export const Disp = ({
 
       setActualizando(true);
 
+      if (antesDeActualizar) {
+        const listo = await antesDeActualizar();
+        if (!listo) return;
+      }
+
       Swal.fire({
         title: "Actualizando disponibilidad...",
         text: "Por favor espere",
@@ -246,6 +254,7 @@ Disp.propTypes = {
   clienteId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   clienteP: PropTypes.object,
   onActualizacionExitosa: PropTypes.func,
+  antesDeActualizar: PropTypes.func,
   disabled: PropTypes.bool,
   esRedireccionDesdeCrear: PropTypes.bool,
   totalesNumericos: PropTypes.shape({

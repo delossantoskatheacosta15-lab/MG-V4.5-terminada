@@ -3173,7 +3173,28 @@ export const PedidosC = () => {
     AUTORIZADO: ["AUTORIZADONOM", { S: "APROBADO", F: "RETENIDO", N: "NO TIENE" }],
     IMPRESO: ["IMPRESONOM", { S: "SI", N: "NO" }],
   };
+  // DISP mientras se edita: primero se guarda lo editado (para que no se
+  // pierdan los productos agregados), luego se actualiza la disponibilidad y
+  // se vuelve a modo editar para seguir trabajando.
+  const editabaAntesDeDispRef = useRef(false);
+  const guardarAntesDeDisp = async () => {
+    editabaAntesDeDispRef.current = false;
+    if (!editandoEncabezado || pedidoSinEdicion) return true;
+    Swal.fire({
+      title: "Guardando cambios...",
+      allowOutsideClick: false,
+      showConfirmButton: false,
+      didOpen: () => Swal.showLoading(),
+    });
+    const guardado = await guardarEncabezadoPedido({ sinPreguntas: true });
+    if (!guardado?.success) return false;
+    editabaAntesDeDispRef.current = true;
+    return true;
+  };
+
   const despuesDeDisp = async () => {
+    const volverAEditar = editabaAntesDeDispRef.current;
+    editabaAntesDeDispRef.current = false;
     const pedidoActual = clienteP?.PEDIDO;
     setVersionDisp((v) => v + 1);
     const [, datos] = await Promise.all([
@@ -3189,6 +3210,10 @@ export const PedidosC = () => {
     }
     setClienteP(actualizado);
     setPedido([actualizado]);
+    if (volverAEditar) {
+      setClienteOriginal({ ...actualizado });
+      setEditandoEncabezado(true);
+    }
   };
 
   // auto = true: se agregan los productos nuevos sin preguntar (al cerrar con ✖)
@@ -4524,18 +4549,19 @@ export const PedidosC = () => {
   };
 
   const columnsP = [
-    { field: "ARTICULO", headerName: "CÓDIGO", width: 100, disableColumnMenu: true, editable: false },
+    { field: "ARTICULO", headerName: "CÓDIGO", width: 90, disableColumnMenu: true, editable: false },
     {
       field: "DESCRIPCION",
       headerName: "REFERENCIA",
-      width: 380,
+      flex: 1,
+      minWidth: 220,
       editable: false,
     },
-    { field: "Em", headerName: "EMP", width: 70, description: "Empaque", disableColumnMenu: true, editable: false },
+    { field: "Em", headerName: "EMP", width: 65, description: "Empaque", disableColumnMenu: true, editable: false },
     {
       field: "CPed",
       headerName: "C. PED",
-      width: 80,
+      width: 75,
       description: "Cantidad pedida",
       disableColumnMenu: true,
       type: "number",
@@ -4551,7 +4577,7 @@ export const PedidosC = () => {
     {
       field: "AFACT",
       headerName: "A FACT",
-      width: 80,
+      width: 75,
       description: "Cantidad a facturar",
       disableColumnMenu: true,
       type: "number",
@@ -4567,7 +4593,7 @@ export const PedidosC = () => {
     {
       field: "CDesp",
       headerName: "C. DESP",
-      width: 85,
+      width: 80,
       description: "Cantidad despachada",
       disableColumnMenu: true,
       type: "number",
@@ -4580,7 +4606,9 @@ export const PedidosC = () => {
     {
       field: "PRECIO",
       headerName: "PRECIO",
-      width: 110,
+      width: 95,
+      description: "Precio del pedido",
+      disableColumnMenu: true,
       valueFormatter: (value) => {
         if (value == null) return "";
         const precio = Number(value).toFixed(0);
@@ -4596,7 +4624,7 @@ export const PedidosC = () => {
     {
       field: "PActual",
       headerName: "P. ACTUAL",
-      width: 110,
+      width: 100,
       description: "Precio actual del producto",
       disableColumnMenu: true,
       valueFormatter: (value) => {
@@ -4610,7 +4638,7 @@ export const PedidosC = () => {
     {
       field: "DIF",
       headerName: "DIF",
-      width: 80,
+      width: 75,
       description: "Diferencia entre el precio del pedido y el precio actual",
       disableColumnMenu: true,
       valueFormatter: (value) => {
@@ -4636,7 +4664,7 @@ export const PedidosC = () => {
     {
       field: "PORC_DCTO",
       headerName: "DESC",
-      width: 70,
+      width: 65,
       description: "Porcentaje de descuento",
       disableColumnMenu: true,
       valueFormatter: (value) => {
@@ -4653,7 +4681,7 @@ export const PedidosC = () => {
     {
       field: "PORC_IMPUESTO",
       headerName: "IVA",
-      width: 60,
+      width: 55,
       description: "Porcentaje de IVA",
       disableColumnMenu: true,
       valueFormatter: (value) => {
@@ -4666,7 +4694,7 @@ export const PedidosC = () => {
     {
       field: "DISP",
       headerName: "DISP",
-      width: 75,
+      width: 70,
       description: "Disponible en bodega",
       disableColumnMenu: true,
       type: "number",
@@ -5093,7 +5121,7 @@ export const PedidosC = () => {
         >
           <Box
             sx={{
-              width: { xs: "100%", md: "80%" },
+              width: { xs: "100%", xl: "80%" },
               display: "flex",
               flexDirection: {
                 xs: "column",
@@ -5358,6 +5386,7 @@ export const PedidosC = () => {
                 clienteId={clienteP?.CLIENTE}
                 clienteP={clienteP}
                 onActualizacionExitosa={despuesDeDisp}
+                antesDeActualizar={guardarAntesDeDisp}
                 disabled={
                   !clienteP?.PEDIDO ||
                   esRedireccionDesdeCrear ||
@@ -5404,7 +5433,7 @@ export const PedidosC = () => {
             </Box>
           </Box>
 
-          <Box sx={{ width: { xs: "100%", md: "80%" } }}>
+          <Box sx={{ width: { xs: "100%", xl: "80%" } }}>
             <Paper
               elevation={3}
               sx={{
@@ -5646,9 +5675,16 @@ export const PedidosC = () => {
                       aria-controls="detalles-adicionales-content"
                       id="detalles-adicionales-header"
                       sx={{
-                        backgroundColor: "#f8f9fa",
-                        borderBottom: "1px solid #dee2e6",
+                        // Rojito para que se note que se puede desplegar
+                        backgroundColor: "#fdecea",
+                        border: "1px solid #f5c2c0",
+                        borderRadius: 1,
                         minHeight: "10px",
+                        color: "#d32f2f",
+                        "&:hover": { backgroundColor: "#fbdcd9" },
+                        "& .MuiAccordionSummary-expandIconWrapper": {
+                          color: "#d32f2f",
+                        },
                         "& .MuiAccordionSummary-content": {
                           alignItems: "center",
                         },
@@ -5658,7 +5694,9 @@ export const PedidosC = () => {
                         variant="h8"
                         sx={{ fontWeight: "bold", fontSize: "1rem" }}
                       >
-                        Detalles Adicionales del Pedido
+                        {detallesAbiertos
+                          ? "Ocultar detalles adicionales del pedido"
+                          : "Ver detalles adicionales del pedido"}
                       </Typography>
                     </AccordionSummary>
 
@@ -5953,7 +5991,7 @@ export const PedidosC = () => {
             sx={{
               display: "flex",
               flexDirection: "column",
-              width: { xs: "100%", md: "80%" },
+              width: { xs: "100%", xl: "80%" },
             }}
           >
             <Box
@@ -6421,7 +6459,7 @@ export const PedidosC = () => {
             </CustomTabPanel>
           </Box>
 
-          <Box sx={{ width: { xs: "100%", md: "80%" } }}>
+          <Box sx={{ width: { xs: "100%", xl: "80%" } }}>
             <Paper
               elevation={3}
               sx={{
@@ -6523,7 +6561,7 @@ export const PedidosC = () => {
               flexDirection: "row",
               display: "flex",
               justifyContent: "flex-end",
-              width: { xs: "100%", md: "80%" },
+              width: { xs: "100%", xl: "80%" },
               gap: 1,
               mt: 2,
               flexWrap: "wrap",
