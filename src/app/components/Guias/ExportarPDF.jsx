@@ -922,7 +922,7 @@ de imagen o logo, esto es asi para que esten en tipo la misma columna*/}
                 src="/logo3_factura.png"
               />
               <Text style={estilosDinamicos.guiaTransporteText}>
-                Guia de transporte
+                Guía de transporte
               </Text>
               <View style={estilosDinamicos.numeroGuiaContainer}>
                 <Text style={estilosDinamicos.numeroGuiaText}>

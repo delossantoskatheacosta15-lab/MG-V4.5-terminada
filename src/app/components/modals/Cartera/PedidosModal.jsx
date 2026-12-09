@@ -326,7 +326,7 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
 
   // Definición de columnas para la tabla de productos (usada en ambas pestañas)
   const columnsP = [
-    { field: "ARTICULO", headerName: "CODIGO", width: 90 },
+    { field: "ARTICULO", headerName: "CÓDIGO", width: 90 },
     { field: "DESCRIPCION", headerName: "REFERENCIA", width: 450 },
     { field: "Em", headerName: "EMP", width: 75 },
     {
@@ -701,7 +701,7 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
                               gap: 1,
                             }}
                           >
-                            Detalle Lineas
+                            Detalle Líneas
                             {cargandoContenidoPestaña[0] && (
                               <CircularProgress size={12} />
                             )}

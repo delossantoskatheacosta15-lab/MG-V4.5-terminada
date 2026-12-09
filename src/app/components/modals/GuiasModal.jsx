@@ -39,7 +39,7 @@ const GuiasModal = ({ open, onClose }) => {
             handleNavigation("/start/InformesInexistente/ByEncabezado"),
         },
         {
-          texto: "INFORME pedidos sin subir-Articulos",
+          texto: "INFORME pedidos sin subir-Artículos",
           completado: true,
           accion: () =>
             handleNavigation("/start/InformesInexistente/ByArticulos"),
@@ -96,12 +96,12 @@ const GuiasModal = ({ open, onClose }) => {
         },
 
         {
-          texto: "Nueva Guia",
+          texto: "Nueva Guía",
           completado: true,
           accion: () => handleNavigation("/start/Guias/Nueva_guia"),
         },
         {
-          texto: "Consultar GUIA",
+          texto: "Consultar Guía",
           completado: true,
           accion: () => handleNavigation("/start/Guias/Consultar_guia"),
         },

@@ -41,13 +41,13 @@ const columns = [
   },
   {
     field: "DIRECCION",
-    headerName: "DIRECCION",
+    headerName: "DIRECCIÓN",
     width: 300,
     headerClassName: "super-app-theme--header",
   },
   {
     field: "TELEFONO1",
-    headerName: "TELEFONO",
+    headerName: "TELÉFONO",
     width: 190,
     headerClassName: "super-app-theme--header",
   },

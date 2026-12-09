@@ -58,7 +58,7 @@ const columns = [
   },
   {
     field: "SUBLINEA",
-    headerName: "SUBLINEA",
+    headerName: "SUBLÍNEA",
     width: 300,
     headerClassName: "header-bold",
   },

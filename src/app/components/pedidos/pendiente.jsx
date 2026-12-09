@@ -37,7 +37,7 @@ const Pendientes = ({
   );
 
   const columnsPendientes = [
-    { field: "ARTICULO", headerName: "CODIGO", width: 90, editable: false },
+    { field: "ARTICULO", headerName: "CÓDIGO", width: 90, editable: false },
     {
       field: "DESCRIPCION",
       headerName: "REFERENCIA",

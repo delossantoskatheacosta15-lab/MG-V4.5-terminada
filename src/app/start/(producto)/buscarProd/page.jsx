@@ -292,8 +292,8 @@ const columnsF = [
     width: 130,
     renderCell: renderLinkPedido,
   },
-  { field: "ARTICULO", headerName: "ARTICULO", width: 150 },
-  { field: "DESCRIPCION", headerName: "DESCRIPCION", width: 500 },
+  { field: "ARTICULO", headerName: "ARTÍCULO", width: 150 },
+  { field: "DESCRIPCION", headerName: "DESCRIPCIÓN", width: 500 },
   {
     field: "CANTIDAD",
     headerName: "CANT",
@@ -354,7 +354,7 @@ const columnsF = [
     cellClassName: "autor-cell",
   },
   { field: "IDRUTERO", headerName: "ID RUTERO", width: 150 },
-  { field: "IDGUIA", headerName: "ID GUIA", width: 130 },
+  { field: "IDGUIA", headerName: "ID GUÍA", width: 130 },
   { field: "OBSERVACIONES", headerName: "OBSERVACIONES", width: 800 },
   { field: "RUBRO1", headerName: "DOCS 2", width: 400 },
 ];
@@ -953,7 +953,7 @@ const BuscarProductos = () => {
                     aria-label="scrollable tabs"
                   >
                     <Tab
-                      label="Articulos"
+                      label="Artículos"
                       {...a11yProps(0)}
                     />
                     <Tab

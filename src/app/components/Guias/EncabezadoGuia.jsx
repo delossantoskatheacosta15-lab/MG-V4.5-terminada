@@ -278,7 +278,7 @@ const EncabezadoGuia = forwardRef(
                   fontWeight: 700,
                 }}
               >
-                NUEVA GUIA
+                NUEVA GUÍA
               </Typography>
 
               {/* ✅ MOSTRAR ID DE GUÍA GUARDADA */}

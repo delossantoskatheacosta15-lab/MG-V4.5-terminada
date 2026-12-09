@@ -25,7 +25,7 @@ import Swal from "sweetalert2";
 const columns = [
   { field: "ARTICULO", headerName: "CÓDIGO", width: 130 },
   { field: "DESCRIPCION", headerName: "REFERENCIA", width: 700 },
-  { field: "SUBLINEA", headerName: "SUBLINEA", width: 200 },
+  { field: "SUBLINEA", headerName: "SUBLÍNEA", width: 200 },
   {
     field: "TOTAL_DISP",
     headerName: "DISPONIBLE",

@@ -4524,18 +4524,20 @@ export const PedidosC = () => {
   };
 
   const columnsP = [
-    { field: "ARTICULO", headerName: "CODIGO", width: 90, editable: false },
+    { field: "ARTICULO", headerName: "CÓDIGO", width: 100, disableColumnMenu: true, editable: false },
     {
       field: "DESCRIPCION",
       headerName: "REFERENCIA",
-      width: 450,
+      width: 380,
       editable: false,
     },
-    { field: "Em", headerName: "EMP", width: 75, editable: false },
+    { field: "Em", headerName: "EMP", width: 70, description: "Empaque", disableColumnMenu: true, editable: false },
     {
       field: "CPed",
-      headerName: "CPed",
-      width: 60,
+      headerName: "C. PED",
+      width: 80,
+      description: "Cantidad pedida",
+      disableColumnMenu: true,
       type: "number",
       editable: editandoEncabezado,
       valueFormatter: (value) => {
@@ -4548,8 +4550,10 @@ export const PedidosC = () => {
     },
     {
       field: "AFACT",
-      headerName: "AFACT",
-      width: 70,
+      headerName: "A FACT",
+      width: 80,
+      description: "Cantidad a facturar",
+      disableColumnMenu: true,
       type: "number",
       editable: editandoEncabezado,
       valueFormatter: (value) => {
@@ -4562,8 +4566,10 @@ export const PedidosC = () => {
     },
     {
       field: "CDesp",
-      headerName: "CDesp",
-      width: 70,
+      headerName: "C. DESP",
+      width: 85,
+      description: "Cantidad despachada",
+      disableColumnMenu: true,
       type: "number",
       editable: false,
       valueFormatter: (value) => {
@@ -4591,6 +4597,8 @@ export const PedidosC = () => {
       field: "PActual",
       headerName: "P. ACTUAL",
       width: 110,
+      description: "Precio actual del producto",
+      disableColumnMenu: true,
       valueFormatter: (value) => {
         if (value == null) return "";
         const precio = Number(value).toFixed(0);
@@ -4603,6 +4611,8 @@ export const PedidosC = () => {
       field: "DIF",
       headerName: "DIF",
       width: 80,
+      description: "Diferencia entre el precio del pedido y el precio actual",
+      disableColumnMenu: true,
       valueFormatter: (value) => {
         if (value == null || value === undefined) return "";
         const valorAbsoluto = Math.abs(Number(value));
@@ -4613,9 +4623,11 @@ export const PedidosC = () => {
         if (valorAbsoluto % 1 === 0) {
           return valorAbsoluto.toLocaleString("es-CO", { useGrouping: "always" });
         }
-        return valorAbsoluto.toLocaleString(undefined, {
+        // Sin decimales y con punto de miles, como el resto de la app (4.734)
+        return valorAbsoluto.toLocaleString("es-CO", {
           minimumFractionDigits: 0,
           maximumFractionDigits: 0,
+          useGrouping: "always",
         });
       },
       type: "number",
@@ -4624,7 +4636,9 @@ export const PedidosC = () => {
     {
       field: "PORC_DCTO",
       headerName: "DESC",
-      width: 60,
+      width: 70,
+      description: "Porcentaje de descuento",
+      disableColumnMenu: true,
       valueFormatter: (value) => {
         if (value == null) return "";
         const precio = Number(value).toFixed(1);
@@ -4639,7 +4653,9 @@ export const PedidosC = () => {
     {
       field: "PORC_IMPUESTO",
       headerName: "IVA",
-      width: 20,
+      width: 60,
+      description: "Porcentaje de IVA",
+      disableColumnMenu: true,
       valueFormatter: (value) => {
         const iva = Number(value).toFixed(1);
         return `${parseFloat(iva).toLocaleString("es-CO", { useGrouping: "always" })}`;
@@ -4650,7 +4666,9 @@ export const PedidosC = () => {
     {
       field: "DISP",
       headerName: "DISP",
-      width: 70,
+      width: 75,
+      description: "Disponible en bodega",
+      disableColumnMenu: true,
       type: "number",
       valueFormatter: (value) => {
         if (value == null) return "";
@@ -4660,7 +4678,7 @@ export const PedidosC = () => {
     },
     {
       field: "acciones",
-      headerName: "ACCION",
+      headerName: "ACCIÓN",
       width: 90,
       sortable: false,
       filterable: false,
@@ -5962,7 +5980,7 @@ export const PedidosC = () => {
                 <Tab
                   label={
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                      Detalle Lineas
+                      Detalle Líneas
                     </Box>
                   }
                   {...a11yProps(0)}

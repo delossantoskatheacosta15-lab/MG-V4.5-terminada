@@ -37,7 +37,7 @@ const columns = [
   { field: "CLIENTE", headerName: "NIT", width: 160 },
   { field: "NOMBREALIAS", headerName: "NOMBRE", width: 720 },
   { field: "DIRECCION", headerName: "DIRECCIÓN", width: 300 },
-  { field: "TELEFONO1", headerName: "TELEFONO", width: 190 },
+  { field: "TELEFONO1", headerName: "TELÉFONO", width: 190 },
   { field: "NOMVENDEDOR", headerName: "VENDEDOR", width: 200 },
   {
     field: "SALDO",

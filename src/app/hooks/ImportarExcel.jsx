@@ -94,12 +94,20 @@ const ImportarExcel = ({
           return;
         }
 
+        // Títulos sin tildes y en mayúscula: "Código" o "CÓDIGO" cuentan como CODIGO
+        const normalizarTitulo = (valor) =>
+          valor
+            ? String(valor)
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .trim()
+                .toUpperCase()
+            : "";
+
         let headerRowIndex = -1;
         for (let i = 0; i < rawData.length; i++) {
           const row = rawData[i] || [];
-          const rowString = row.map((cell) =>
-            cell ? String(cell).trim().toUpperCase() : "",
-          );
+          const rowString = row.map(normalizarTitulo);
 
           const hasAllHeaders = CAMPOS_OBLIGATORIOS.every((header) =>
             rowString.includes(header.toUpperCase()),
@@ -122,9 +130,7 @@ const ImportarExcel = ({
           return;
         }
 
-        const headers = rawData[headerRowIndex].map((header) =>
-          header ? String(header).trim() : "",
-        );
+        const headers = rawData[headerRowIndex].map(normalizarTitulo);
 
         const headersUpper = headers.map((h) => h.toUpperCase());
         const columnasFaltantes = CAMPOS_OBLIGATORIOS.filter(

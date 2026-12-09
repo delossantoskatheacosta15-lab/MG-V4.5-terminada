@@ -70,8 +70,8 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
       width: 130,
       cellClassName: "pedido-cell",
     },
-    { field: "ARTICULO", headerName: "ARTICULO", width: 150 },
-    { field: "DESCRIPCION", headerName: "DESCRIPCION", width: 700 },
+    { field: "ARTICULO", headerName: "ARTÍCULO", width: 150 },
+    { field: "DESCRIPCION", headerName: "DESCRIPCIÓN", width: 700 },
     {
       field: "CANTIDAD",
       headerName: "CANT",
@@ -148,7 +148,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
       },
     },
     { field: "IDRUTERO", headerName: "ID RUTERO", width: 130 },
-    { field: "IDGUIA", headerName: "ID GUIA", width: 130 },
+    { field: "IDGUIA", headerName: "ID GUÍA", width: 130 },
     { field: "OBSERVACIONES", headerName: "OBSERVACIONES", width: 400 },
     { field: "RUBRO1", headerName: "DOCS 2", width: 200 },
   ];
