@@ -593,7 +593,7 @@ const ProductosModal = ({
       const lista = articlesToConfirm
         .map(
           (prod) =>
-            `<li style="margin:4px 0"><b>${escapar(prod.ARTICULO)}</b> — ${escapar(prod.DESCRIPCION || prod.NOMBRE || "")}</li>`,
+            `<li style="margin:2px 0"><b>${escapar(prod.ARTICULO)}</b> — ${escapar(prod.DESCRIPCION || prod.NOMBRE || "")}</li>`,
         )
         .join("");
       const varios = articlesToConfirm.length > 1;
@@ -605,10 +605,15 @@ const ProductosModal = ({
       await Swal.fire({
         title: varios ? "Productos duplicados" : "Producto duplicado",
         html:
-          `<p style="margin:0 0 8px">${varios ? "Estos productos ya están" : "Este producto ya está"} en el pedido y no se ${varios ? "pueden" : "puede"} volver a agregar:</p>` +
-          `<ul style="text-align:left;max-height:200px;overflow:auto;margin:0 0 8px;padding-left:20px">${lista}</ul>` +
-          `<p style="margin:0">${mensaje}</p>`,
+          `<p style="margin:0 0 8px;font-size:14px">${varios ? "Estos productos ya están" : "Este producto ya está"} en el pedido y no se ${varios ? "pueden" : "puede"} volver a agregar:</p>` +
+          `<ul style="text-align:left;max-height:200px;overflow:auto;margin:0 0 8px;padding-left:20px;font-size:13px">${lista}</ul>` +
+          `<p style="margin:0;font-size:14px">${mensaje}</p>`,
         icon: "warning",
+        width: 460,
+        didOpen: (popup) => {
+          const titulo = popup.querySelector(".swal2-title");
+          if (titulo) titulo.style.fontSize = "20px";
+        },
         confirmButtonColor: "#1976d2",
         confirmButtonText: "Entendido",
       });
