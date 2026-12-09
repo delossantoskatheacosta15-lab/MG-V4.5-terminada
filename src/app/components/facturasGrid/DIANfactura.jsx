@@ -4,6 +4,7 @@ import jsPDF from "jspdf";
 import { format } from "date-fns";
 import JsBarcode from "jsbarcode";
 import QRCode from "qrcode";
+import { abrirPdf } from "@/app/utils/abrirPdf";
 
 const generarFacturaDIAN = async (
   fac,
@@ -765,14 +766,7 @@ const generarFacturaDIAN = async (
     dibujarPie();
   }
 
-  const pdfBlob = pdf.output("blob");
-  const url = URL.createObjectURL(pdfBlob);
-  if (abrirEnEstaPestana) {
-    window.location.replace(url);
-  } else {
-    window.open(url, "_blank");
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
-  }
+  await abrirPdf(pdf, `Factura ${fac.FACTURA || ""}`, { enEstaPestana: abrirEnEstaPestana });
 };
 
 export default generarFacturaDIAN;

@@ -29,6 +29,7 @@ import { format } from "date-fns";
 import SendIcon from "@mui/icons-material/Send";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
+import { abrirPdf } from "@/app/utils/abrirPdf";
 
 const fDate = (value) => {
   if (!value) return "";
@@ -542,10 +543,7 @@ const Cotizaciones = () => {
     }
 
     agregarContenido();
-    const pdfBlob = pdf.output("blob");
-    const url = URL.createObjectURL(pdfBlob);
-    window.open(url, "_blank");
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    abrirPdf(pdf, `Cotización ${id ?? ""}`);
   };
 
   const handleEliminarCotizacion = (id) => {

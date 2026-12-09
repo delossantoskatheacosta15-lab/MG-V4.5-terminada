@@ -7,6 +7,7 @@ import JsBarcode from "jsbarcode";
 import { format } from "date-fns";
 import "../../fonts/Sora-normal";
 import { useAuth } from "@/context/authContext";
+import { abrirPdf } from "@/app/utils/abrirPdf";
 
 const generarCodigoBarras = (texto) => {
   if (typeof window !== "undefined") {
@@ -365,10 +366,7 @@ const useGenerarPDF = (
     }
 
     agregarContenido();
-    const pdfBlob = pdf.output("blob");
-    const url = URL.createObjectURL(pdfBlob);
-    window.open(url, "_blank");
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    abrirPdf(pdf, `Pedido ${clienteP?.PEDIDO || ""}`);
   };
 
   return { generarPDF };

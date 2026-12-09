@@ -61,6 +61,7 @@ import ReportePendientesVendedor from "@/app/components/DepurarPendientes/Detall
 import DetalleDigitadosPorFacturar from "@/app/components/DepurarPendientes/DigitadoFactura/factura";
 import MenuColumna, { estiloFlechaVisible } from "@/app/components/tablas/MenuColumna";
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import { abrirPdf, fechaParaArchivo } from "@/app/utils/abrirPdf";
 
 // ------------------------------------------------------------
 // FUNCIÓN AUXILIAR PARA FORMATEAR MONEDA
@@ -617,9 +618,7 @@ const DepuracionPendientes = () => {
         />
       ).toBlob();
 
-      const url = URL.createObjectURL(blob);
-      window.open(url, "xD");
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      await abrirPdf(blob, `Pendientes ${vendor.VENDEDOR} ${vendor.NOMBRE || ""} ${fechaParaArchivo()}`);
     } catch (error) {
       setSnackbar({
         open: true,

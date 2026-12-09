@@ -32,6 +32,7 @@ import ProductosGrid from "@/app/components/productosGrid/ProductosGrid";
 import DetallesAdicionalesCliente from "@/app/components/clienteInfo/DetallesAdicionalesCliente";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { abrirPdf } from "@/app/utils/abrirPdf";
 
 function TabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -937,10 +938,7 @@ const CrearCotizacion = () => {
     }
 
     agregarContenido();
-    const pdfBlob = pdf.output("blob");
-    const url = URL.createObjectURL(pdfBlob);
-    window.open(url, "_blank");
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    abrirPdf(pdf, `Cotización ${id ?? ""}`);
   };
 
   const verificarClienteMorosoInactivo = async (codigoCliente, clienteData) => {

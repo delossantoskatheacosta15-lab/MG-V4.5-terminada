@@ -24,6 +24,7 @@ import { useRouter } from "next/navigation"; // 👈 NUEVO: para navegación
 import CloseIcon from "@mui/icons-material/Close"; // 👈 NUEVO: ícono de la X
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import TableViewIcon from "@mui/icons-material/TableView";
+import { fechaParaArchivo } from "@/app/utils/abrirPdf";
 
 const getPedidoRowId = (row) => row.NUMPED || `${row.FECHA_PEDIDO}-${row.CODCLIENTE}`;
 
@@ -329,7 +330,7 @@ const DetalleDigitadosPorFacturar = () => {
         pdf.text(`Página ${pdf.internal.getNumberOfPages()}`, ancho - 70, pdf.internal.pageSize.getHeight() - 16);
       },
     });
-    pdf.save("detalle-digitados-por-facturar.pdf");
+    pdf.save(`Pendientes por facturar ${fechaParaArchivo()}.pdf`);
     } catch (error) {
       console.error("Error al generar el PDF del reporte:", error);
       Swal.fire("No se pudo generar el PDF", "Intenta nuevamente o informa al equipo de sistemas.", "error");
@@ -419,7 +420,7 @@ const DetalleDigitadosPorFacturar = () => {
     const url = URL.createObjectURL(archivo);
     const enlace = document.createElement("a");
     enlace.href = url;
-    enlace.download = "detalle-digitados-por-facturar.xlsx";
+    enlace.download = `Pendientes por facturar ${fechaParaArchivo()}.xlsx`;
     enlace.click();
     setTimeout(() => URL.revokeObjectURL(url), 0);
     } catch (error) {

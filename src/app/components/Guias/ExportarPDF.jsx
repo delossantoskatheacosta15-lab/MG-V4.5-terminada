@@ -1132,7 +1132,7 @@ const ExportarPDF = memo(
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = `guia-despacho-${numeroGuia || "temp"}.pdf`;
+        link.download = `Guía ${numeroGuia || "sin número"}.pdf`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);

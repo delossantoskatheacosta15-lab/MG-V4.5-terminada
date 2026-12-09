@@ -19,6 +19,7 @@ import {
 import { GridCloseIcon } from "@mui/x-data-grid";
 import Swal from "sweetalert2";
 import { format } from "date-fns";
+import { abrirPdf } from "@/app/utils/abrirPdf";
 
 const noExiste = () => {
   Swal.fire({
@@ -701,14 +702,7 @@ const Factura = () => {
     }
 
     agregarContenido();
-    const pdfBlob = pdf.output("blob");
-    const url = URL.createObjectURL(pdfBlob);
-    if (abrirEnEstaPestana) {
-      window.location.replace(url);
-    } else {
-      window.open(url, "_blank");
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    }
+    abrirPdf(pdf, `Remisión ${facInfo.FACTURA || ""}`, { enEstaPestana: abrirEnEstaPestana });
   };
 
   return (

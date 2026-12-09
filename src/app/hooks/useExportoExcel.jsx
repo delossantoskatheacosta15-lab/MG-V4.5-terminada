@@ -4,6 +4,7 @@ import * as XLSX from "xlsx";
 import { useState } from "react";
 import { Button } from "@mui/material";
 import Swal from "sweetalert2";
+import { fechaParaArchivo, nombreDeArchivo } from "@/app/utils/abrirPdf";
 
 // Campos de dinero: se exportan redondeados (sin decimales).
 // Porcentajes (PORC_*) y cantidades se dejan como vienen.
@@ -23,7 +24,14 @@ const redondearDinero = (datos) =>
     return copia;
   });
 
-const BotonExcel = ({ datos, disabled = false, nombreArchivo = "datos.xlsx" }) => {
+// Sin nombre, el archivo se llama como la pantalla y la fecha:
+// "Pedidos 09-12-2026.xlsx"
+const nombrePorDefecto = () => {
+  const pantalla = (document.title || "").replace(/^MG\s*-\s*/, "").trim() || "Datos";
+  return nombreDeArchivo(`${pantalla} ${fechaParaArchivo()}`, "xlsx");
+};
+
+const BotonExcel = ({ datos, disabled = false, nombreArchivo }) => {
   const [loading, setLoading] = useState(false);
 
   const handleDownload = () => {
@@ -43,7 +51,7 @@ const BotonExcel = ({ datos, disabled = false, nombreArchivo = "datos.xlsx" }) =
       const libro = XLSX.utils.book_new();
       const hoja = XLSX.utils.json_to_sheet(redondearDinero(datos));
       XLSX.utils.book_append_sheet(libro, hoja, "Datos");
-      XLSX.writeFile(libro, nombreArchivo);
+      XLSX.writeFile(libro, nombreArchivo || nombrePorDefecto());
     } catch (error) {
       console.error("Error al generar el archivo Excel", error);
       Swal.fire({
