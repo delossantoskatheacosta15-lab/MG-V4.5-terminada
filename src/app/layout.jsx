@@ -6,7 +6,6 @@ import { Box, CssBaseline, ThemeProvider } from "@mui/material";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import Footer from "./components/footer/Footer";
 import TituloPestana from "./components/TituloPestana";
-import { Suspense } from "react";
 
 const sora = Sora({
   subsets: ["latin"],
@@ -16,10 +15,7 @@ const sora = Sora({
 export const metadata = {
 //   title: "MG-LOCAL",
 //   description: "Sistema que reeplaza el sistema de pedidos de la empresa MG",
-  title: {
-    template: '%s | MG', // El %s será reemplazado por el título de la página
-    default: 'MG', // Lo que sale mientras carga (luego TituloPestana pone la pantalla)
-  },
+  // El título de la pestaña lo pone TituloPestana según la pantalla
   description: 'Sistema interno de gestión de pedidos y operaciones de Miguel Gómez y Cía.',
 };
 
@@ -39,9 +35,7 @@ export default function RootLayout({ children }) {
         <AppRouterCacheProvider>
           <AuthProvider>
             {/* Título de la pestaña: "MG - Usuarios", "MG - Pedidos"... */}
-            <Suspense fallback={null}>
-              <TituloPestana />
-            </Suspense>
+            <TituloPestana />
             <ThemeProvider theme={theme}>
               <CssBaseline />
               <Box
