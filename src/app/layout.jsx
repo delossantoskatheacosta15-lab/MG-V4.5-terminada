@@ -5,6 +5,8 @@ import { AuthProvider } from "@/context/authContext";
 import { Box, CssBaseline, ThemeProvider } from "@mui/material";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import Footer from "./components/footer/Footer";
+import TituloPestana from "./components/TituloPestana";
+import { Suspense } from "react";
 
 const sora = Sora({
   subsets: ["latin"],
@@ -16,7 +18,7 @@ export const metadata = {
 //   description: "Sistema que reeplaza el sistema de pedidos de la empresa MG",
   title: {
     template: '%s | MG', // El %s será reemplazado por el título de la página
-    default: 'MG-LOCAL-WEB', // Lo que sale si la página no tiene título
+    default: 'MG', // Lo que sale mientras carga (luego TituloPestana pone la pantalla)
   },
   description: 'Sistema interno de gestión de pedidos y operaciones de Miguel Gómez y Cía.',
 };
@@ -36,6 +38,10 @@ export default function RootLayout({ children }) {
             servidor y el navegador dibujan lo mismo (evita el error #418). */}
         <AppRouterCacheProvider>
           <AuthProvider>
+            {/* Título de la pestaña: "MG - Usuarios", "MG - Pedidos"... */}
+            <Suspense fallback={null}>
+              <TituloPestana />
+            </Suspense>
             <ThemeProvider theme={theme}>
               <CssBaseline />
               <Box
