@@ -132,7 +132,8 @@ const styles = StyleSheet.create({
   },
   fieldValue: {
     fontSize: 8,
-    width: "68%",
+    // 58% para que el cuadro termine antes del logo MG (con 68% quedaba debajo)
+    width: "58%",
     border: "0.5px solid #666",
     padding: 2,
   },
@@ -150,7 +151,8 @@ const styles = StyleSheet.create({
   },
   observacionesFieldValue: {
     fontSize: 8,
-    width: "68%",
+    // 58% para que el cuadro termine antes del logo MG (con 68% quedaba debajo)
+    width: "58%",
     border: "0.5px solid #666",
     padding: 2,
   },
@@ -172,7 +174,8 @@ const styles = StyleSheet.create({
   },
   transportadorValue: {
     fontSize: 8,
-    width: "68%",
+    // 58% para que el cuadro termine antes del logo MG (con 68% quedaba debajo)
+    width: "58%",
     border: "0.5px solid #666",
     padding: 2,
   },
