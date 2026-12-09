@@ -21,6 +21,7 @@ import {
 import {
   FileText,
   Trash2,
+  FilePlus,
   Save,
   X,
   AlertCircle,
@@ -340,10 +341,10 @@ const EncabezadoGuia = forwardRef(
               gap: 1,
             }}
           >
-            {/* Botón de limpiar */}
+            {/* Botón "Nueva": deja el formulario en blanco para una guía nueva */}
             <Button
               variant="outlined"
-              startIcon={<Trash2 />}
+              startIcon={<FilePlus />}
               onClick={onLimpiarCampos}
               disabled={generandoPDF || guardando}
               color="error"
@@ -357,7 +358,7 @@ const EncabezadoGuia = forwardRef(
                 },
               }}
             >
-              Limpiar
+              Nueva
             </Button>
 
             {/* ✅ BOTÓN GUARDAR MEJORADO */}

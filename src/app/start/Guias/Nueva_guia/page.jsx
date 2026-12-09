@@ -298,9 +298,9 @@ export default function GuiaDespachoModerna() {
         open={guiaHook.dialogoConfirmacionAbierto}
         onClose={guiaHook.cerrarDialogoConfirmacion}
         onConfirm={guiaHook.limpiarCamposConfirmado}
-        titulo="Limpiar formulario"
-        mensaje="¿Está seguro de que desea limpiar todos los campos? Se perderán todos los datos no guardados."
-        textoConfirmar="Limpiar todo"
+        titulo="Nueva guía"
+        mensaje="¿Desea empezar una guía nueva? Se borrarán los datos que no estén guardados."
+        textoConfirmar="Sí, nueva"
         textoCancelar="Cancelar"
         tipo="advertencia"
       />

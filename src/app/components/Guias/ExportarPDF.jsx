@@ -1070,7 +1070,7 @@ const ExportarPDF = memo(
     modoValidacion = "normal", // "normal" | "estricto" (por defecto: normal)
     requiereGuardado = false, // Si true, valida que la guía tenga número asignado
     requiereFacturas = false, // Si true, valida que haya al menos una factura
-    mensajeDeshabilitado = "Exportar PDF", // Mensaje personalizado cuando está deshabilitado
+    mensajeDeshabilitado = "Imprimir", // Mensaje personalizado cuando está deshabilitado
   }) => {
     const validarDatos = useCallback(() => {
       // Validación básica que siempre se aplica (compatibilidad hacia atrás)
@@ -1169,7 +1169,7 @@ const ExportarPDF = memo(
     // Tooltip personalizado basado en el estado
     const textoTooltip = estaDeshabilitado
       ? errorValidacion || mensajeDeshabilitado
-      : "Generar y descargar PDF";
+      : "Imprimir la guía (genera el PDF)";
 
     return (
       <Tooltip
@@ -1206,7 +1206,7 @@ const ExportarPDF = memo(
                 }),
             }}
           >
-            Exportar PDF
+            Imprimir
           </Button>
         </span>
       </Tooltip>

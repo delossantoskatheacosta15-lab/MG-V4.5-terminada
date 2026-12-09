@@ -41,6 +41,7 @@ import {
   ChevronLeft,
   ChevronRight,
   MoreHorizontal,
+  FilePlus,
 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 
@@ -948,12 +949,12 @@ const EncabezadoGuia = forwardRef(
               gap: 1,
             }}
           >
-            {/* Botón para limpiar campos (solo en modo no edición) */}
+            {/* Botón "Nueva guía": lleva a la pantalla de Nueva guía (solo en modo no edición) */}
             {!modoEdicion && (
               <Button
                 variant="outlined"
-                startIcon={<Trash2 />}
-                onClick={onLimpiarCampos}
+                startIcon={<FilePlus />}
+                onClick={() => router.push("/start/Guias/Nueva_guia")}
                 disabled={generandoPDF || guardando}
                 color="error"
                 sx={{
@@ -966,7 +967,7 @@ const EncabezadoGuia = forwardRef(
                   },
                 }}
               >
-                Limpiar
+                Nueva guía
               </Button>
             )}
 
