@@ -76,15 +76,15 @@ const columns = [
     width: 180,
     valueFormatter: (value) => formatearFechaHora(value),
   },
-  { field: "CODCLIENTE", headerName: "COD. CLIENTE", width: 140 },
+  { field: "CODCLIENTE", headerName: "COD. CLIENTE", width: 140, minWidth: 75 },
   { field: "NOMCLIENTE", headerName: "CLIENTE", width: 250 },
-  { field: "CIUDAD", headerName: "CIUDAD", width: 130 },
-  { field: "VENDEDOR", headerName: "VEND.", width: 80 },
+  { field: "CIUDAD", headerName: "CIUDAD", width: 130, minWidth: 75 },
+  { field: "VENDEDOR", headerName: "VEND.", width: 65 },
   { field: "NOMVE", headerName: "VENDEDOR", width: 180 },
   {
     field: "TOTAL_PEDIDO",
     headerName: "TOTAL PEDIDO",
-    width: 140,
+    width: 120,
     type: "number",
     valueFormatter: (value) => {
       if (value == null) return "";
@@ -118,7 +118,7 @@ const columns = [
     valueFormatter: (value) => formatearFechaHora(value),
   },
   { field: "ENTREGADO_POR", headerName: "ENTREGADO POR", width: 150 },
-  { field: "ESTADO_WMS", headerName: "ESTADO WMS", width: 130 },
+  { field: "ESTADO_WMS", headerName: "ESTADO WMS", width: 130, minWidth: 75 },
   {
     field: "FECHA_ENTREGA_WMS",
     headerName: "FECHA ENTREGA WMS",

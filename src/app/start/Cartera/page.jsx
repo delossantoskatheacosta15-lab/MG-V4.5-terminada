@@ -299,7 +299,7 @@ const baseColumnsConfig = [
   {
     field: "NUMPED",
     headerName: "NUMPED",
-    width: { xs: 100, sm: 110, md: 130, lg: 140 },
+    width: { xs: 100, sm: 110, md: 140, lg: 140 },
     minWidth: { xs: 90, sm: 100, md: 110, lg: 120 },
     hideable: true,
     renderCell: ClienteRenderer,
@@ -307,9 +307,8 @@ const baseColumnsConfig = [
   {
     field: "CLIENTE",
     headerName: "CLIENTE",
-    width: { xs: 150, sm: 180, md: 220, lg: 250 },
+    width: { xs: 110, sm: 130, md: 140, lg: 140 },
     minWidth: { xs: 120, sm: 150, md: 180, lg: 200 },
-    flex: 1,
     hideable: false,
     renderCell: ClienteRenderer,
   },
@@ -323,14 +322,14 @@ const baseColumnsConfig = [
   {
     field: "VEND",
     headerName: "VEND.",
-    width: { xs: 60, sm: 70, md: 80, lg: 85 },
-    minWidth: { xs: 50, sm: 60, md: 70, lg: 75 },
+    width: { xs: 55, sm: 60, md: 65, lg: 65 },
+    minWidth: { xs: 50, sm: 55, md: 60, lg: 60 },
     hideable: true,
   },
   {
     field: "VALORPD",
     headerName: "VALORPD",
-    width: { xs: 100, sm: 110, md: 130, lg: 140 },
+    width: { xs: 100, sm: 110, md: 120, lg: 130 },
     minWidth: { xs: 90, sm: 100, md: 110, lg: 120 },
     align: "right",
     hideable: false,
@@ -339,8 +338,8 @@ const baseColumnsConfig = [
   {
     field: "AUT",
     headerName: "AUT.",
-    width: { xs: 50, sm: 55, md: 70, lg: 75 },
-    minWidth: { xs: 45, sm: 50, md: 60, lg: 65 },
+    width: { xs: 50, sm: 55, md: 60, lg: 65 },
+    minWidth: { xs: 45, sm: 50, md: 50, lg: 55 },
     hideable: false,
   },
   {
@@ -378,14 +377,14 @@ const baseColumnsConfig = [
   {
     field: "ENVIADO_POR",
     headerName: "ENVIADO POR",
-    width: { xs: 90, sm: 100, md: 120, lg: 130 },
+    width: { xs: 90, sm: 100, md: 110, lg: 120 },
     minWidth: { xs: 80, sm: 90, md: 100, lg: 110 },
     hideable: true,
   },
   {
     field: "OBSERVACIONES",
     headerName: "OBSERVACIONES",
-    width: { xs: 120, sm: 150, md: 180, lg: 200 },
+    width: { xs: 110, sm: 130, md: 150, lg: 170 },
     minWidth: { xs: 100, sm: 130, md: 160, lg: 180 },
     renderCell: ObservacionesRenderer,
     hideable: false,
@@ -393,7 +392,7 @@ const baseColumnsConfig = [
   {
     field: "FECHA_HORA_SOLICITUD",
     headerName: "FECHA HORA SOLICITUD",
-    width: { xs: 140, sm: 160, md: 180, lg: 200 },
+    width: { xs: 120, sm: 130, md: 140, lg: 150 },
     minWidth: { xs: 120, sm: 140, md: 160, lg: 180 },
     valueFormatter: (value) => value || "",
     hideable: true,
@@ -401,7 +400,7 @@ const baseColumnsConfig = [
   {
     field: "FECHA_HORA_AUTORIZA",
     headerName: "FECHA HORA AUTORIZA",
-    width: { xs: 140, sm: 160, md: 180, lg: 200 },
+    width: { xs: 120, sm: 130, md: 140, lg: 150 },
     minWidth: { xs: 120, sm: 140, md: 160, lg: 180 },
     valueFormatter: (value) => value || "",
     hideable: true,
@@ -409,7 +408,7 @@ const baseColumnsConfig = [
   {
     field: "AUTORIZA",
     headerName: "AUTORIZA",
-    width: { xs: 130, sm: 180, md: 230, lg: 250 },
+    width: { xs: 130, sm: 160, md: 180, lg: 200 },
     minWidth: { xs: 120, sm: 160, md: 210, lg: 230 },
     renderCell: AutorizaRenderer,
     hideable: false,
@@ -1472,7 +1471,7 @@ const PedidosPendientesCartera = () => {
                       xs: "0.7rem",
                       sm: "0.75rem",
                       md: "0.8rem",
-                      lg: "0.875rem",
+                      xl: "0.875rem",
                     },
                     padding: { xs: "2px 4px", sm: "4px 6px", md: "6px 8px" },
                     "&[data-field='CLIENTE'], &[data-field='NUMPED']": {

@@ -15,6 +15,9 @@ export const Disp = ({
   // Se llama antes de actualizar (p. ej. guardar lo que se está editando).
   // Si devuelve false, no se actualiza la disponibilidad.
   antesDeActualizar = null,
+  // true (modo editar): sin preguntas ni avisos, solo el botón girando.
+  // Los errores sí se muestran.
+  silencioso = false,
 }) => {
   const [actualizando, setActualizando] = useState(false);
 
@@ -128,7 +131,7 @@ export const Disp = ({
       const tieneProblema = await verificarClienteMorosoInactivo();
       if (tieneProblema) return;
 
-      const confirmacion = await Swal.fire({
+      const confirmacion = silencioso ? { isConfirmed: true } : await Swal.fire({
         title: "¿Actualizar disponibilidad?",
         html: `
           <div style="text-align: center;">
@@ -160,14 +163,16 @@ export const Disp = ({
         if (!listo) return;
       }
 
-      Swal.fire({
-        title: "Actualizando disponibilidad...",
-        text: "Por favor espere",
-        allowOutsideClick: false,
-        didOpen: () => {
-          Swal.showLoading();
-        },
-      });
+      if (!silencioso) {
+        Swal.fire({
+          title: "Actualizando disponibilidad...",
+          text: "Por favor espere",
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading();
+          },
+        });
+      }
 
       if (totalesNumericos) {
         await actualizarTotalesEncabezado();
@@ -181,16 +186,18 @@ export const Disp = ({
         },
       );
 
-      Swal.close();
+      if (!silencioso) Swal.close();
 
       if (response.ok) {
-        await Swal.fire({
-          icon: "success",
-          title: "¡Actualización exitosa!",
-          text: "La disponibilidad y cantidad a facturar se han actualizado correctamente.",
-          timer: 2000,
-          showConfirmButton: false,
-        });
+        if (!silencioso) {
+          await Swal.fire({
+            icon: "success",
+            title: "¡Actualización exitosa!",
+            text: "La disponibilidad y cantidad a facturar se han actualizado correctamente.",
+            timer: 2000,
+            showConfirmButton: false,
+          });
+        }
 
         // Notificar al componente padre para recargar los productos
         if (onActualizacionExitosa) {
@@ -255,6 +262,7 @@ Disp.propTypes = {
   clienteP: PropTypes.object,
   onActualizacionExitosa: PropTypes.func,
   antesDeActualizar: PropTypes.func,
+  silencioso: PropTypes.bool,
   disabled: PropTypes.bool,
   esRedireccionDesdeCrear: PropTypes.bool,
   totalesNumericos: PropTypes.shape({

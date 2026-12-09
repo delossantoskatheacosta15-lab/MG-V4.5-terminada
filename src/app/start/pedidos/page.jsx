@@ -80,22 +80,22 @@ const columns = [
     width: 170,
     renderCell: (params) => fDate(params.value),
   },
-  { field: "PEDIDO", headerName: "PEDIDO", width: 160 },
-  { field: "ESTADO", headerName: "ESTADO", width: 100 },
-  { field: "CLIENTE", headerName: "NIT", width: 120 },
-  { field: "NOMBRE_RAZON", headerName: "CLIENTE", width: 400 },
-  { field: "VENDEDOR", headerName: "VEND", width: 120 },
+  { field: "PEDIDO", headerName: "PEDIDO", width: 130 },
+  { field: "ESTADO", headerName: "ESTADO", width: 95 },
+  { field: "CLIENTE", headerName: "NIT", width: 135 },
+  { field: "NOMBRE_RAZON", headerName: "CLIENTE", width: 300 },
+  { field: "VENDEDOR", headerName: "VEND", width: 75 },
   {
     field: "TOTAL_A_FACTURAR",
     headerName: "A FACT",
-    width: 130,
+    width: 110,
     valueFormatter: (value) => {
       const precioRedondeado = Number(value).toFixed(0);
       return `${parseFloat(precioRedondeado).toLocaleString("es-CO", { useGrouping: "always" })}`;
     },
     align: "right",
   },
-  { field: "IMPRESO", headerName: "IMP", width: 110 },
+  { field: "IMPRESO", headerName: "IMP", width: 65 },
   {
     field: "AUTORIZADONOM",
     headerName: "AUTORIZADO",
@@ -110,6 +110,7 @@ const columns = [
               ? "#d32f2f"
               : "#000000",
         backgroundColor: "transparent",
+        fontSize: "inherit",
         display: "flex",
         alignItems: "center",
         height: "100%",
@@ -121,7 +122,7 @@ const columns = [
   { field: "COMENTARIO_CXC", headerName: "AUT. SISTEMA", width: 200 },
   { field: "U_EDITADOPOR", headerName: "USUARIO MG", width: 170 },
   { field: "DEPTO", headerName: "DEPARTAMENTO", width: 190 },
-  { field: "CIUDAD", headerName: "CIUDAD", width: 160 },
+  { field: "CIUDAD", headerName: "CIUDAD", width: 140 },
 ];
 
 // Nombre que se muestra en el botón "Buscar por:"

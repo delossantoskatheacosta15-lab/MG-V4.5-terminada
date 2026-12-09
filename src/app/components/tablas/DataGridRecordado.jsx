@@ -7,7 +7,7 @@
 // Se usa igual que DataGrid. La memoria es por pantalla (ruta); si una
 // pantalla tiene varias tablas, cada una lleva su `recordarComo`.
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { DataGrid, useGridApiRef } from "@mui/x-data-grid";
 
@@ -28,12 +28,84 @@ const guardar = (clave, parte, valor) => {
   }
 };
 
+// Columnas que se acomodan al ancho de la pantalla, para que en computadores
+// pequeños se vea toda la tabla sin barra para desplazarse a los lados.
+// Cada columna recibe espacio en proporción a su ancho original y nunca baja
+// de su mínimo (las angostas se encogen poco; las anchas, como cliente o
+// referencia, hasta el 40%). Si un dato no cabe, pasa a un segundo renglón.
+// Algunas pantallas dan medidas por tamaño de pantalla ({ xs, md, lg }):
+// se toma la mayor (ancho) o la menor (mínimo).
+const medida = (valor, elegir) => {
+  if (typeof valor === "number") return valor;
+  if (valor && typeof valor === "object") {
+    const numeros = Object.values(valor).filter((v) => typeof v === "number");
+    if (numeros.length) return elegir(...numeros);
+  }
+  return null;
+};
+
+export const columnasAjustables = (columnas = []) =>
+  columnas.map((col) => {
+    const anchoOriginal = medida(col.width, Math.max);
+    // Las columnas que ya eran flexibles se reparten como si midieran 150
+    // (o su ancho), multiplicado por su flex
+    const ancho =
+      col.flex != null ? (anchoOriginal ?? 150) * (Number(col.flex) || 1) : (anchoOriginal ?? 100);
+    // Las angostas (códigos, fechas, números) casi no se encogen; las anchas
+    // (nombres, observaciones) sí, porque se parten bien entre palabras
+    const minimo =
+      ancho <= 80
+        ? Math.max(45, Math.round(ancho * 0.85))
+        : ancho <= 140
+          ? Math.max(70, Math.round(ancho * 0.72))
+          : Math.max(75, Math.round(ancho * 0.33));
+    // Si la pantalla ya traía un mínimo, se usa el menor de los dos
+    const minimoPantalla = medida(col.minWidth, Math.min);
+    const minWidth = minimoPantalla != null ? Math.min(minimoPantalla, minimo) : minimo;
+    return { ...col, width: undefined, flex: ancho, minWidth };
+  });
+
+// Títulos en dos renglones si no caben, y letra un poco más pequeña en
+// pantallas de menos de 1400px, para que quepan más columnas.
+const estiloAjustable = {
+  // Si un dato no cabe, pasa a otro renglón (la fila crece) en vez de cortarse
+  "& .MuiDataGrid-cell": {
+    // Se corta entre palabras; una palabra solo se parte si sola no cabe
+    // en la columna (mejor partida que tapada)
+    whiteSpace: "normal",
+    overflowWrap: "anywhere",
+    wordBreak: "normal",
+    lineHeight: 1.3,
+    py: "6px",
+    display: "flex",
+    alignItems: "center",
+    // lo que dibuja cada pantalla dentro de la celda (enlaces, textos de
+    // color...) tampoco se sale: se acomoda igual
+    "& > *": { minWidth: 0, maxWidth: "100%", whiteSpace: "normal", overflowWrap: "anywhere" },
+  },
+  "& .MuiDataGrid-columnHeaderTitle": {
+    whiteSpace: "normal",
+    lineHeight: 1.15,
+    wordBreak: "keep-all",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+  },
+  "@media (max-width: 1400px)": {
+    fontSize: "0.8rem",
+    "& .MuiDataGrid-columnHeaderTitle": { fontSize: "0.75rem" },
+    // menos margen a los lados de cada celda: caben más columnas
+    "& .MuiDataGrid-cell, & .MuiDataGrid-columnHeader": { px: "5px !important" },
+  },
+};
+
 export default function DataGridRecordado({
   recordarComo = "",
   apiRef: apiRefExterno,
   onFilterModelChange,
   onSortModelChange,
   onPaginationModelChange,
+  // false: dejar los anchos tal cual (sin acomodar a la pantalla)
+  ajustarColumnas = true,
   ...props
 }) {
   const pathname = usePathname();
@@ -93,9 +165,24 @@ export default function DataGridRecordado({
     }
   }, [totalFilas, apiRef]);
 
+  const columnas = useMemo(
+    () => (ajustarColumnas ? columnasAjustables(props.columns) : props.columns),
+    [ajustarColumnas, props.columns],
+  );
+
   return (
     <DataGrid
       {...props}
+      columns={columnas}
+      getRowHeight={
+        props.getRowHeight ??
+        (ajustarColumnas && props.rowHeight == null ? () => "auto" : undefined)
+      }
+      sx={
+        ajustarColumnas
+          ? [estiloAjustable, ...(Array.isArray(props.sx) ? props.sx : [props.sx])]
+          : props.sx
+      }
       apiRef={apiRef}
       onFilterModelChange={(modelo, detalles) => {
         if (!restaurandoRef.current) guardar(clave, "filtro", modelo);

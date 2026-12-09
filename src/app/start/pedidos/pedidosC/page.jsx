@@ -3180,12 +3180,7 @@ export const PedidosC = () => {
   const guardarAntesDeDisp = async () => {
     editabaAntesDeDispRef.current = false;
     if (!editandoEncabezado || pedidoSinEdicion) return true;
-    Swal.fire({
-      title: "Guardando cambios...",
-      allowOutsideClick: false,
-      showConfirmButton: false,
-      didOpen: () => Swal.showLoading(),
-    });
+    // Se guarda por debajo, sin avisos (solo se avisa si hay error)
     const guardado = await guardarEncabezadoPedido({ sinPreguntas: true });
     if (!guardado?.success) return false;
     editabaAntesDeDispRef.current = true;
@@ -5387,6 +5382,7 @@ export const PedidosC = () => {
                 clienteP={clienteP}
                 onActualizacionExitosa={despuesDeDisp}
                 antesDeActualizar={guardarAntesDeDisp}
+                silencioso={editandoEncabezado && !pedidoSinEdicion}
                 disabled={
                   !clienteP?.PEDIDO ||
                   esRedireccionDesdeCrear ||
