@@ -584,50 +584,55 @@ const ProductosModal = ({
       return;
     }
 
-    if (articlesToAdd.length === 0 && articlesToConfirm.length > 0) {
+    // Los que ya están en el pedido nunca se vuelven a agregar: se avisa
+    // cuáles son (código y descripción) y se agregan solo los demás
+    if (articlesToConfirm.length > 0) {
       const idsDuplicados = articlesToConfirm.map((prod) => prod.ARTICULO);
+      const escapar = (t) =>
+        String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+      const lista = articlesToConfirm
+        .map(
+          (prod) =>
+            `<li style="margin:4px 0"><b>${escapar(prod.ARTICULO)}</b> — ${escapar(prod.DESCRIPCION || prod.NOMBRE || "")}</li>`,
+        )
+        .join("");
+      const varios = articlesToConfirm.length > 1;
+      const mensaje =
+        articlesToAdd.length > 0
+          ? `Se ${articlesToAdd.length > 1 ? `agregarán los otros ${articlesToAdd.length} productos` : "agregará el otro producto"}.`
+          : "No se agregó ningún producto.";
 
       await Swal.fire({
-        title: "Producto(s) duplicado(s)",
-        text: "Los productos seleccionados ya existen en el pedido y no se pueden volver a agregar",
+        title: varios ? "Productos duplicados" : "Producto duplicado",
+        html:
+          `<p style="margin:0 0 8px">${varios ? "Estos productos ya están" : "Este producto ya está"} en el pedido y no se ${varios ? "pueden" : "puede"} volver a agregar:</p>` +
+          `<ul style="text-align:left;max-height:200px;overflow:auto;margin:0 0 8px;padding-left:20px">${lista}</ul>` +
+          `<p style="margin:0">${mensaje}</p>`,
         icon: "warning",
         confirmButtonColor: "#1976d2",
         confirmButtonText: "Entendido",
       });
 
-      setQuantities((prev) => {
-        const newQuantities = { ...prev };
+      const quitar = (prev) => {
+        const nuevo = { ...prev };
         idsDuplicados.forEach((id) => {
-          delete newQuantities[id];
+          delete nuevo[id];
         });
-        return newQuantities;
-      });
-
-      setPrices((prev) => {
-        const newPrices = { ...prev };
-        idsDuplicados.forEach((id) => {
-          delete newPrices[id];
-        });
-        return newPrices;
-      });
-
-      setDiscounts((prev) => {
-        const newDiscounts = { ...prev };
-        idsDuplicados.forEach((id) => {
-          delete newDiscounts[id];
-        });
-        return newDiscounts;
-      });
-
+        return nuevo;
+      };
+      setQuantities(quitar);
+      setPrices(quitar);
+      setDiscounts(quitar);
       // Limpiar valores temporales de los productos duplicados
       idsDuplicados.forEach((id) => {
         delete tempValuesRef.current[id];
       });
-      return;
+
+      if (articlesToAdd.length === 0) return;
     }
 
-    const allProductsToProcess = [...articlesToAdd, ...articlesToConfirm];
-    const tieneReemplazos = articlesToConfirm.length > 0;
+    const allProductsToProcess = articlesToAdd;
+    const tieneReemplazos = false;
 
     if (typeof addArticlesToOrder !== "function") {
       console.error(
