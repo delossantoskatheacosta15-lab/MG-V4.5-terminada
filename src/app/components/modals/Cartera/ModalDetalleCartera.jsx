@@ -692,7 +692,7 @@ const ModalDetalleCartera = ({
                                 ? {
                                     color:
                                       value < 0
-                                        ? "#2e7d32"
+                                        ? "#00796b"
                                         : value > 30
                                         ? "#d32f2f"
                                         : "inherit",
@@ -765,7 +765,7 @@ const ModalDetalleCartera = ({
                     {
                       key: "activo",
                       label: "ACTIVO",
-                      color: (val) => (val === "S" ? "#2e7d32" : "#757575"),
+                      color: (val) => (val === "S" ? "#00796b" : "#757575"),
                     },
                     {
                       key: "moroso",

@@ -568,7 +568,7 @@ const PedidosCaja = () => {
             py: 8,
           }}
         >
-          <Typography variant="h6" sx={{ color: "#ff0000" }}>
+          <Typography variant="h6" sx={{ color: "#d32f2f" }}>
             ❌ Error de conexión
           </Typography>
           <Typography variant="body2" sx={{ color: "text.secondary" }}>
@@ -731,7 +731,7 @@ const PedidosCaja = () => {
                   icon: "error",
                   title: "Error al actualizar",
                   text: error.message,
-                  confirmButtonColor: "#d33",
+                  confirmButtonColor: "#d32f2f",
                   confirmButtonText: "Entendido",
                 });
               }}

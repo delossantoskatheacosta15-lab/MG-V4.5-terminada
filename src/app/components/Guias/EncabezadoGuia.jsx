@@ -265,7 +265,7 @@ const EncabezadoGuia = forwardRef(
               style={{
                 width: 36,
                 height: 36,
-                color: "#DC2626",
+                color: "#d32f2f",
               }}
             />
 
@@ -274,7 +274,7 @@ const EncabezadoGuia = forwardRef(
               <Typography
                 variant="h6"
                 sx={{
-                  color: "#DC2626",
+                  color: "#d32f2f",
                   fontWeight: 700,
                 }}
               >
@@ -286,7 +286,7 @@ const EncabezadoGuia = forwardRef(
                 <Typography
                   variant="caption"
                   sx={{
-                    color: "#059669",
+                    color: "#00796b",
                     fontWeight: 600,
                     display: "block",
                     mt: 0.5,
@@ -298,7 +298,7 @@ const EncabezadoGuia = forwardRef(
                     <Typography
                       component="span"
                       sx={{
-                        color: "#059669",
+                        color: "#00796b",
                         ml: 1,
                         fontSize: "0.7rem",
                         backgroundColor: "#d1fae5",
@@ -387,13 +387,13 @@ const EncabezadoGuia = forwardRef(
                   sx={{
                     backgroundColor: guardando ? "#6b7280" : "#1976d2",
                     "&:hover": {
-                      backgroundColor: guardando ? "#6b7280" : "#1565c0",
+                      backgroundColor: guardando ? "#6b7280" : "#115293",
                     },
                     minWidth: 100,
                     position: "relative",
                     // Estilo cuando hay error
                     ...(errorGuardar && {
-                      border: "1px solid #dc2626",
+                      border: "1px solid #d32f2f",
                     }),
                   }}
                 >
@@ -407,7 +407,7 @@ const EncabezadoGuia = forwardRef(
                         position: "absolute",
                         top: -5,
                         right: -5,
-                        color: "#dc2626",
+                        color: "#d32f2f",
                         backgroundColor: "white",
                         borderRadius: "50%",
                         padding: "2px",

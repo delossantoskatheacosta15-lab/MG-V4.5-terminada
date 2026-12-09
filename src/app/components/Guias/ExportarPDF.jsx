@@ -1189,9 +1189,9 @@ const ExportarPDF = memo(
             onClick={generarYDescargarPDF}
             disabled={estaDeshabilitado}
             sx={{
-              backgroundColor: estaDeshabilitado ? "#d1d5db" : "#059669",
+              backgroundColor: estaDeshabilitado ? "#d1d5db" : "#00796b",
               "&:hover": {
-                backgroundColor: estaDeshabilitado ? "#d1d5db" : "#047857",
+                backgroundColor: estaDeshabilitado ? "#d1d5db" : "#00493b",
               },
               "&:disabled": {
                 backgroundColor: "#d1d5db",
@@ -1205,7 +1205,7 @@ const ExportarPDF = memo(
               // Estilo cuando hay error de validación (modo estricto)
               ...(tieneErrorValidacion &&
                 modoValidacion === "estricto" && {
-                  border: "1px solid #dc2626",
+                  border: "1px solid #d32f2f",
                 }),
             }}
           >

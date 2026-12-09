@@ -157,7 +157,7 @@ const ResumenCartera = ({ clienteT, cartera }) => {
                 Cartera Total:
               </Typography>
             </Box>
-            <Box sx={{ width: { xs: "100%", md: "50%" }, color: "#ff0000" }}>
+            <Box sx={{ width: { xs: "100%", md: "50%" }, color: "#d32f2f" }}>
               <Typography
                 variant="body1"
                 sx={{ fontWeight: "bold", wordBreak: "break-word" }}
@@ -316,7 +316,7 @@ const ResumenCartera = ({ clienteT, cartera }) => {
                 Moroso:
               </Typography>
             </Box>
-            <Box sx={{ width: { xs: "100%", md: "50%" }, color: "#ff0000" }}>
+            <Box sx={{ width: { xs: "100%", md: "50%" }, color: "#d32f2f" }}>
               <Typography
                 variant="body1"
                 sx={{ fontWeight: "bold", wordBreak: "break-word" }}
@@ -342,7 +342,7 @@ const ResumenCartera = ({ clienteT, cartera }) => {
                 Activo:
               </Typography>
             </Box>
-            <Box sx={{ width: { xs: "100%", md: "50%" }, color: "#ff0000" }}>
+            <Box sx={{ width: { xs: "100%", md: "50%" }, color: "#d32f2f" }}>
               <Typography
                 variant="body1"
                 sx={{ fontWeight: "bold", wordBreak: "break-word" }}
@@ -528,7 +528,7 @@ const ResumenCartera = ({ clienteT, cartera }) => {
                   fullWidth
                   sx={{
                     "& .MuiOutlinedInput-root": {
-                      border: "1px solid #3085d6",
+                      border: "1px solid #1976d2",
                       p: 0,
                     },
                   }}

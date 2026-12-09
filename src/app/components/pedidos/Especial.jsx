@@ -20,8 +20,8 @@ const Especial = ({
         text: "Este pedido ya está marcado. ¿Desea cambiarlo?",
         icon: "warning",
         showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
+        confirmButtonColor: "#1976d2",
+        cancelButtonColor: "#d32f2f",
         confirmButtonText: "Sí",
         cancelButtonText: "No",
         didOpen: () => {
@@ -39,8 +39,8 @@ const Especial = ({
         text: "¿Desea marcarlo como especial?",
         icon: "question",
         showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
+        confirmButtonColor: "#1976d2",
+        cancelButtonColor: "#d32f2f",
         confirmButtonText: "Sí",
         cancelButtonText: "No",
         didOpen: () => {

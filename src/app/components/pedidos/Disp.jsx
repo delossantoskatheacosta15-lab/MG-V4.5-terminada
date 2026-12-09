@@ -134,8 +134,8 @@ export const Disp = ({
         `,
         icon: "question",
         showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
+        confirmButtonColor: "#1976d2",
+        cancelButtonColor: "#d32f2f",
         confirmButtonText: "Sí, actualizar",
         cancelButtonText: "Cancelar",
         focusCancel: true,
@@ -220,7 +220,7 @@ export const Disp = ({
       variant="contained"
       sx={{
         color: "#ffffff",
-        bgcolor: "#3085d6",
+        bgcolor: "#1976d2",
         "&:hover": { bgcolor: "#2261e0" },
         width: "55px",
         minWidth: "55px",

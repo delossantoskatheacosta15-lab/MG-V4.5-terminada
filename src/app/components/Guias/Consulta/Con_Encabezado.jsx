@@ -57,7 +57,7 @@ const DialogoCancelarEdicion = React.memo(
     // Define los colores utilizados en el diálogo
     const getColorsByType = () => {
       return {
-        primary: "#b91c1c",
+        primary: "#b71c1c",
         light: "#fee2e2",
         border: "#f3e9d2",
         gradient: "linear-gradient(135deg, #FFFDF8, #FFF9F0)",
@@ -103,7 +103,7 @@ const DialogoCancelarEdicion = React.memo(
               height: 40,
               borderRadius: "50%",
               backgroundColor: colors.light, // Usa el color light del esquema
-              color: colors.primary, // Usa el color primary (#b91c1c)
+              color: colors.primary, // Usa el color primary (#b71c1c)
             }}
           >
             <AlertCircle size={20} />
@@ -193,7 +193,7 @@ const DialogoCancelarEdicion = React.memo(
               borderRadius: 2,
               px: 3,
               py: 0.75,
-              backgroundColor: colors.primary, // Usa el color primary (#b91c1c)
+              backgroundColor: colors.primary, // Usa el color primary (#b71c1c)
               fontWeight: 500,
               textTransform: "none",
               boxShadow: "0 1px 3px rgba(185, 28, 28, 0.3)",
@@ -280,7 +280,7 @@ const PaginacionModal = React.memo(
                   "&:hover": {
                     backgroundColor:
                       paginaActual === numero
-                        ? "#1565c0"
+                        ? "#115293"
                         : "rgba(25, 118, 210, 0.04)",
                   },
                   "&.Mui-disabled": {
@@ -537,7 +537,7 @@ const EncabezadoGuia = forwardRef(
                 height: 40,
                 borderRadius: "50%",
                 backgroundColor: "#fee2e2",
-                color: "#dc2626",
+                color: "#d32f2f",
               }}
             >
               <AlertCircle size={20} />
@@ -570,7 +570,7 @@ const EncabezadoGuia = forwardRef(
                 p: 2,
                 backgroundColor: "#fef2f2",
                 borderRadius: 1.5,
-                borderLeft: "3px solid #dc2626",
+                borderLeft: "3px solid #d32f2f",
               }}
             >
               <Typography
@@ -618,12 +618,12 @@ const EncabezadoGuia = forwardRef(
                 borderRadius: 2,
                 px: 3,
                 py: 0.75,
-                backgroundColor: "#dc2626",
+                backgroundColor: "#d32f2f",
                 fontWeight: 500,
                 textTransform: "none",
                 boxShadow: "0 1px 3px rgba(220, 38, 38, 0.3)",
                 "&:hover": {
-                  backgroundColor: "#b91c1c",
+                  backgroundColor: "#b71c1c",
                   boxShadow: "0 2px 5px rgba(220, 38, 38, 0.4)",
                 },
               }}
@@ -929,11 +929,11 @@ const EncabezadoGuia = forwardRef(
             size={{ xs: 12, md: 6 }}
             sx={{ display: "flex", alignItems: "center", gap: 2 }}
           >
-            <FileText style={{ width: 36, height: 36, color: "#DC2626" }} />
+            <FileText style={{ width: 36, height: 36, color: "#d32f2f" }} />
             <Box>
               <Typography
                 variant="h6"
-                sx={{ color: "#DC2626", fontWeight: 700 }}
+                sx={{ color: "#d32f2f", fontWeight: 700 }}
               >
                 CONSULTAR GUIA
               </Typography>
@@ -990,9 +990,9 @@ const EncabezadoGuia = forwardRef(
                   disabled={generandoPDF || guardando}
                   color="success"
                   sx={{
-                    backgroundColor: "#059669",
+                    backgroundColor: "#00796b",
                     "&:hover": {
-                      backgroundColor: "#047857",
+                      backgroundColor: "#00493b",
                     },
                     "&:disabled": {
                       backgroundColor: "#d1d5db",
@@ -1010,11 +1010,11 @@ const EncabezadoGuia = forwardRef(
                   disabled={generandoPDF || guardando}
                   color="error"
                   sx={{
-                    borderColor: "#DC2626",
-                    color: "#DC2626",
+                    borderColor: "#d32f2f",
+                    color: "#d32f2f",
                     "&:hover": {
                       backgroundColor: "#FEF2F2",
-                      borderColor: "#DC2626",
+                      borderColor: "#b71c1c",
                     },
                   }}
                 >
@@ -1029,7 +1029,7 @@ const EncabezadoGuia = forwardRef(
                 onClick={handleActivarEdicion}
                 disabled={generandoPDF || guardando || !datosGuia?.codCliente}
                 sx={{
-                  backgroundColor: "#3B82F6",
+                  backgroundColor: "#1976d2",
                   "&:hover": {
                     backgroundColor: "#2563EB",
                   },

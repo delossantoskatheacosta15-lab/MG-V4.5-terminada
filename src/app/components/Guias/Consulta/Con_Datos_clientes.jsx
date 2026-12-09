@@ -295,7 +295,7 @@ const DatosCliente = React.memo(
               <Typography
                 variant="h5"
                 sx={{
-                  color: "#DC2626",
+                  color: "#d32f2f",
                   fontWeight: 800,
                   lineHeight: 1,
                 }}
@@ -358,7 +358,7 @@ const DatosCliente = React.memo(
                     sx={{
                       "& .MuiInputBase-input": {
                         fontWeight: 700,
-                        color: "#b91c1c",
+                        color: "#b71c1c",
                         fontSize: "0.9rem",
                       },
                     }}

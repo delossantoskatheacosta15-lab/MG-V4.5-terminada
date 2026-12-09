@@ -440,7 +440,7 @@ const DetalleDigitadosPorFacturar = () => {
     if (errorCarga) {
       return {
         mensaje: "Error de conexión. No se cargaron los datos",
-        color: "#ff0000",
+        color: "#d32f2f",
         icono: null,
       };
     }
@@ -456,7 +456,7 @@ const DetalleDigitadosPorFacturar = () => {
     if (pedidosFiltrados.length === 0) {
       return {
         mensaje: "No se encontraron resultados",
-        color: "#ff0000",
+        color: "#d32f2f",
         icono: null,
       };
     }
@@ -562,7 +562,7 @@ const DetalleDigitadosPorFacturar = () => {
                       <IconButton
                         onClick={() => router.push("/start?abrirModal=guias")}
                         sx={{
-                          color: "#b60c0c",
+                          color: "#b71c1c",
                           "&:hover": {
                             backgroundColor: "rgba(182, 15, 15, 0.747)",
                             transform: "scale(1.1)",

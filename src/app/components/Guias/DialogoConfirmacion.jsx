@@ -43,7 +43,7 @@ const DialogoConfirmacion = React.memo(
           };
         default:
           return {
-            primary: "#b91c1c",
+            primary: "#b71c1c",
             light: "#FFF9F0",
             border: "#F3E9D2",
             gradient: "linear-gradient(135deg, #FFFDF8, #FFF9F0)", // Degradado naranja claro

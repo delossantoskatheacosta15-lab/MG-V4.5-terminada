@@ -216,7 +216,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
                     flexDirection: "column",
                     gap: 1.5,
                     fontSize: "1rem",
-                    color: "#ff0000",
+                    color: "#d32f2f",
                   }}
                 >
                   <Typography color="error" sx={{
@@ -242,7 +242,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
                   alignItems: "center",
                   justifyContent: "center",
                   fontSize: "1rem",
-                  color: "#ff0000",
+                  color: "#d32f2f",
                   fontWeight: "bold",
                 }}
               >
@@ -259,7 +259,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
                     alignItems: "center",
                     justifyContent: "center",
                     fontSize: "1rem",
-                    color: "#ff0000",
+                    color: "#d32f2f",
                     fontWeight: "bold",
                   }}
                 >

@@ -622,7 +622,7 @@ const TablaPed = ({
         text: `¿Eliminar ${row.ARTICULO}?`,
         icon: "warning",
         showCancelButton: true,
-        confirmButtonColor: "#d33",
+        confirmButtonColor: "#d32f2f",
         confirmButtonText: "Eliminar",
       });
 

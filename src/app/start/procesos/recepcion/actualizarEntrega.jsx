@@ -138,7 +138,7 @@ export default function ActualizarEntrega({
         icon: "success",
         title: "Entrega actualizada",
         text: "La información se guardó correctamente.",
-        confirmButtonColor: "#3085d6",
+        confirmButtonColor: "#1976d2",
       });
 
       onUpdated?.();

@@ -350,7 +350,7 @@ function RecepcionPedidos() {
                 }
               }}
             />
-            <IconButton onClick={() => setAbrirGuiasModal(true)} sx={{ color: "#b60c0c" }}><CloseIcon /></IconButton>
+            <IconButton onClick={() => setAbrirGuiasModal(true)} sx={{ color: "#b71c1c" }}><CloseIcon /></IconButton>
           </Box>
 
           <Box sx={{ width: "100%" }}>

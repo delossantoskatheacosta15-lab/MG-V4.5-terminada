@@ -104,8 +104,8 @@ const Cotizaciones = () => {
       text: "Está a punto de generar un pedido a partir de esta cotización. ¿Desea continuar?",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#ec1c27",
+      confirmButtonColor: "#1976d2",
+      cancelButtonColor: "#d32f2f",
       confirmButtonText: "Sí, generar",
       cancelButtonText: "Cancelar",
       focusCancel: true,
@@ -167,7 +167,7 @@ const Cotizaciones = () => {
         <IconButton
           title="Eliminar cotización"
           aria-label="Eliminar cotización"
-          sx={{ color: "#ec1c27" }}
+          sx={{ color: "#d32f2f" }}
           onClick={() => handleEliminarCotizacion(params.row.ID)}
         >
           <GridDeleteIcon />
@@ -554,8 +554,8 @@ const Cotizaciones = () => {
       text: "Esta cotización será eliminada permanentemente.",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#ec1c27",
+      confirmButtonColor: "#1976d2",
+      cancelButtonColor: "#d32f2f",
       confirmButtonText: "Sí, eliminar",
       cancelButtonText: "Cancelar",
       focusCancel: true,
@@ -707,7 +707,7 @@ const Cotizaciones = () => {
                               alignItems: "center",
                               justifyContent: "center",
                               fontSize: "1rem",
-                              color: "#ff0000",
+                              color: "#d32f2f",
                             }}
                           >
                             Error de conexión. No se cargaron los datos

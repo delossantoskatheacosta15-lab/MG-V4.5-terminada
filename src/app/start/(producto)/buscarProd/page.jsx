@@ -254,7 +254,7 @@ const columnsP = [
           AUTORIZADO === "APROBADO"
             ? "#00ff00"
             : AUTORIZADO === "RETENIDO"
-            ? "#ff0000"
+            ? "#d32f2f"
             : "#000000",
         backgroundColor: "transparent",
         display: "flex",
@@ -1031,7 +1031,7 @@ const BuscarProductos = () => {
                                 alignItems: "center",
                                 justifyContent: "center",
                                 fontSize: "1rem",
-                                color: "#ff0000",
+                                color: "#d32f2f",
                               }}
                             >
                               Error de conexión. No se cargaron los datos del
@@ -1102,7 +1102,7 @@ const BuscarProductos = () => {
                                 color:
                                   errorConexionPedidos === "servidor"
                                     ? "#808080"
-                                    : "#ff0000",
+                                    : "#d32f2f",
                               }}
                             >
                               {errorConexionPedidos === "servidor"
@@ -1170,7 +1170,7 @@ const BuscarProductos = () => {
                                 color:
                                   errorConexionFacturas === "servidor"
                                     ? "#808080"
-                                    : "#ff0000",
+                                    : "#d32f2f",
                               }}
                             >
                               {errorConexionFacturas === "servidor"

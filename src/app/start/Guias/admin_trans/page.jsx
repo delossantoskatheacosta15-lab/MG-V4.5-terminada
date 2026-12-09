@@ -368,8 +368,8 @@ function Transportadores() {
       text: `¿Desea eliminar al transportador "${nombretransp}"?`,
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#d33",
-      cancelButtonColor: "#3085d6",
+      confirmButtonColor: "#d32f2f",
+      cancelButtonColor: "#1976d2",
       confirmButtonText: "Sí, eliminar",
       cancelButtonText: "Cancelar",
     });
@@ -792,7 +792,7 @@ function Transportadores() {
                                 alignItems: "center",
                                 justifyContent: "center",
                                 fontSize: "1rem",
-                                color: "#ff0000",
+                                color: "#d32f2f",
                               }}
                             >
                               Error de conexión. No se cargaron los datos

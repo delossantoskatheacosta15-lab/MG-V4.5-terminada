@@ -487,9 +487,9 @@ export const PedidosC = () => {
       confirmButtonText: "Reemplazar todo",
       denyButtonText: "Agregar nuevos",
       cancelButtonText: "Cancelar",
-      confirmButtonColor: "#3085d6",
+      confirmButtonColor: "#1976d2",
       denyButtonColor: "#00796b",
-      cancelButtonColor: "#d33",
+      cancelButtonColor: "#d32f2f",
       reverseButtons: true,
     }).then((result) => {
       if (result.isConfirmed) {
@@ -553,8 +553,8 @@ export const PedidosC = () => {
       showCancelButton: true,
       confirmButtonText: "Continuar",
       cancelButtonText: "Cancelar",
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
+      confirmButtonColor: "#1976d2",
+      cancelButtonColor: "#d32f2f",
       width: "500px",
     }).then((result) => {
       if (result.isConfirmed) {
@@ -928,9 +928,9 @@ export const PedidosC = () => {
           confirmButtonText: "Reemplazar todo",
           denyButtonText: "Agregar nuevos",
           cancelButtonText: "Cancelar",
-          confirmButtonColor: "#3085d6",
+          confirmButtonColor: "#1976d2",
           denyButtonColor: "#00796b",
-          cancelButtonColor: "#d33",
+          cancelButtonColor: "#d32f2f",
           reverseButtons: true,
         }).then((result) => {
           if (result.isConfirmed) {
@@ -3227,8 +3227,8 @@ export const PedidosC = () => {
       showCancelButton: true,
       confirmButtonText: "Agregar",
       cancelButtonText: "Descartar",
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
+      confirmButtonColor: "#1976d2",
+      cancelButtonColor: "#d32f2f",
       width: "600px",
       didOpen: () => {
         const popup = Swal.getPopup();
@@ -3520,7 +3520,7 @@ export const PedidosC = () => {
         confirmButtonText: "Sí",
         cancelButtonText: "No",
         confirmButtonColor: "#00796b",
-        cancelButtonColor: "#d33",
+        cancelButtonColor: "#d32f2f",
         didOpen: () => {
           const popup = Swal.getPopup();
           popup.style.border = "2px solid #000000";
@@ -3665,7 +3665,7 @@ export const PedidosC = () => {
         confirmButtonText: "Sí",
         cancelButtonText: "No",
         confirmButtonColor: "#00796b",
-        cancelButtonColor: "#d33",
+        cancelButtonColor: "#d32f2f",
         didOpen: () => {
           const popup = Swal.getPopup();
           popup.style.border = "2px solid #000000";
@@ -3917,8 +3917,8 @@ export const PedidosC = () => {
         text: `¿Estás seguro de eliminar el artículo ${row.ARTICULO} del pedido?`,
         icon: "warning",
         showCancelButton: true,
-        confirmButtonColor: "#d33",
-        cancelButtonColor: "#3085d6",
+        confirmButtonColor: "#d32f2f",
+        cancelButtonColor: "#1976d2",
         confirmButtonText: "Eliminar",
         cancelButtonText: "Cancelar",
         focusCancel: true,
@@ -4721,8 +4721,8 @@ export const PedidosC = () => {
         : "¿Deseas cerrar el Pedido actual?",
       icon: "question",
       showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#ec1c27",
+      confirmButtonColor: "#1976d2",
+      cancelButtonColor: "#d32f2f",
       confirmButtonText: "Sí, cerrar",
       cancelButtonText: "Cancelar",
       focusCancel: true,
@@ -4948,7 +4948,7 @@ export const PedidosC = () => {
         confirmButtonText: "Sí, continuar",
         cancelButtonText: "Descartar cambios",
         confirmButtonColor: "#00796b",
-        cancelButtonColor: "#d33",
+        cancelButtonColor: "#d32f2f",
         allowOutsideClick: false,
         allowEscapeKey: false,
       });
@@ -5371,8 +5371,8 @@ export const PedidosC = () => {
                 variant="contained"
                 sx={{
                   color: "#ffffff",
-                  bgcolor: "#f13c3c",
-                  "&:hover": { bgcolor: "#ec1c27" },
+                  bgcolor: "#d32f2f",
+                  "&:hover": { bgcolor: "#b71c1c" },
                   width: "45px",
                   minWidth: "45px",
                   height: "35px",
@@ -5409,7 +5409,7 @@ export const PedidosC = () => {
                 <Grid size={{ xs: 4, sm: 2 }}>
                   <Typography variant="body1">
                     Estado:
-                    <strong style={{ color: "#ff0000" }}>
+                    <strong style={{ color: "#d32f2f" }}>
                       {" "}
                       {clienteP?.ESTADONOMBRE}
                     </strong>
@@ -5435,7 +5435,7 @@ export const PedidosC = () => {
                 <Grid size={{ xs: 2, sm: 1.5 }}>
                   <Typography variant="body1">
                     Especial:
-                    <strong style={{ color: "#ff0000" }}>
+                    <strong style={{ color: "#d32f2f" }}>
                       {" "}
                       {clienteP?.U_COMPESPECIAL || ""}
                     </strong>
@@ -5910,7 +5910,7 @@ export const PedidosC = () => {
                         <Grid size={{ xs: 12, sm: 2 }}>
                           <Typography variant="body1">
                             Plazo:
-                            <strong style={{ color: "#ff0000" }}>
+                            <strong style={{ color: "#d32f2f" }}>
                               {" "}
                               {clienteP?.CONDICION_PAGO || ""}
                             </strong>
@@ -6244,10 +6244,10 @@ export const PedidosC = () => {
                         text: "¿Deseas generar un nuevo pedido con los articulos pendientes?",
                         icon: "question",
                         showCancelButton: true,
-                        confirmButtonColor: "#3085d6",
+                        confirmButtonColor: "#1976d2",
                         confirmButtonText: "Si",
                         cancelButtonText: "No",
-                        cancelButtonColor: "#d33",
+                        cancelButtonColor: "#d32f2f",
                       });
                     }}
                     disabled={esRedireccionDesdeCrear}
@@ -6362,7 +6362,7 @@ export const PedidosC = () => {
                             >
                               No hay gestiones registradas
                             </Typography>
-                            <Typography variant="body2" sx={{ color: "#d33" }}>
+                            <Typography variant="body2" sx={{ color: "#d32f2f" }}>
                               Aún no se han realizado gestiones para este pedido
                             </Typography>
                           </Box>

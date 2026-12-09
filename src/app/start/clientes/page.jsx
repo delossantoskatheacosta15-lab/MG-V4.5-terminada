@@ -467,7 +467,7 @@ const Clientes = () => {
             gap: 1,
           }}
         >
-          <Typography variant="h6" sx={{ color: "#ff0000" }}>
+          <Typography variant="h6" sx={{ color: "#d32f2f" }}>
             Error de conexión
           </Typography>
           <Typography variant="body2" sx={{ color: "#666" }}>
@@ -509,7 +509,7 @@ const Clientes = () => {
           gap: 1,
         }}
       >
-        <Typography variant="h6" sx={{ color: "#ff0000", fontWeight: "bold" }}>
+        <Typography variant="h6" sx={{ color: "#d32f2f", fontWeight: "bold" }}>
           No se encontraron resultados
         </Typography>
         <Typography variant="body2" sx={{ color: "#666" }}>

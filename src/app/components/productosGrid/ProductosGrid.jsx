@@ -29,8 +29,8 @@ const ProductosGrid = ({
         title: "¿Eliminar producto?",
         icon: "question",
         showCancelButton: true,
-        confirmButtonColor: "#d33",
-        cancelButtonColor: "#3085d6",
+        confirmButtonColor: "#d32f2f",
+        cancelButtonColor: "#1976d2",
         confirmButtonText: "Sí, eliminar",
         cancelButtonText: "Cancelar",
       }).then((result) => {
@@ -304,7 +304,7 @@ const ProductosGrid = ({
                     alignItems: "center",
                     justifyContent: "center",
                     fontSize: "1rem",
-                    color: "#ff0000",
+                    color: "#d32f2f",
                   }}
                 >
                   Error de conexión. No se cargaron los datos
@@ -319,7 +319,7 @@ const ProductosGrid = ({
                   alignItems: "center",
                   justifyContent: "center",
                   fontSize: "1rem",
-                  color: "#ff0000",
+                  color: "#d32f2f",
                   fontWeight: "bold",
                 }}
               >

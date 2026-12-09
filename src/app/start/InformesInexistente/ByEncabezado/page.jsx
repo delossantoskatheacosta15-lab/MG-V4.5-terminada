@@ -313,7 +313,7 @@ const PedidosSinSubirMovil = () => {
                       <IconButton
                         onClick={() => router.push("/start?abrirModal=guias")}
                         sx={{
-                          color: "#b60c0c",
+                          color: "#b71c1c",
                           "&:hover": {
                             backgroundColor: "rgba(182, 15, 15, 0.747)",
                             transform: "scale(1.1)",

@@ -55,7 +55,7 @@ function AsignacionesNoRowsOverlay({ cargando, errorCarga }) {
         alignItems: "center",
         justifyContent: "center",
         fontSize: "1rem",
-        color: "#ff0000",
+        color: "#d32f2f",
         fontWeight: errorCarga ? "normal" : "bold",
       }}
     >
@@ -477,7 +477,7 @@ function AsignacionPedidos() {
                 <IconButton
                   onClick={() => setOpenGuiasModal(true)}
                   sx={{
-                    color: "#b60c0c",
+                    color: "#b71c1c",
                     "&:hover": {
                       backgroundColor: "rgba(182, 15, 15, 0.747)",
                       transform: "scale(1.1)",

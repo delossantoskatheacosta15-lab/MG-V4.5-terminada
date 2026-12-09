@@ -388,7 +388,7 @@ const CrearPedido = () => {
       confirmButtonText: "Crear",
       cancelButtonText: "Cancelar",
       confirmButtonColor: "#00796b",
-      cancelButtonColor: "#d33",
+      cancelButtonColor: "#d32f2f",
     });
 
     if (!result.isConfirmed) return;
@@ -479,7 +479,7 @@ const CrearPedido = () => {
           error.message ||
           "Hubo un problema, pero puedes intentar agregar los productos manualmente",
         confirmButtonText: "Ir al pedido",
-        confirmButtonColor: "#3085d6",
+        confirmButtonColor: "#1976d2",
       }).then(() => {
         window.location.href = `/start/pedidos/pedidosC?pedidoId=${pedidoId}&t=${Date.now()}`;
       });
@@ -581,8 +581,8 @@ const CrearPedido = () => {
         : "",
       icon: "question",
       showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#ec1c27",
+      confirmButtonColor: "#1976d2",
+      cancelButtonColor: "#d32f2f",
       confirmButtonText: "Sí, cerrar",
       cancelButtonText: "Cancelar",
       focusCancel: true,
@@ -625,8 +625,8 @@ const CrearPedido = () => {
       text: "Si cierras ahora, no se guardarán los productos seleccionados.",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#ec1c27",
+      confirmButtonColor: "#1976d2",
+      cancelButtonColor: "#d32f2f",
       confirmButtonText: "Sí, cerrar",
       cancelButtonText: "Cancelar",
       focusCancel: true,
@@ -1061,8 +1061,8 @@ const CrearPedido = () => {
               onClick={handleCerrar}
               sx={{
                 color: "#ffffff",
-                bgcolor: "#f13c3c",
-                "&:hover": { bgcolor: "#ec1c27" },
+                bgcolor: "#d32f2f",
+                "&:hover": { bgcolor: "#b71c1c" },
                 minHeight: "36px",
                 height: "auto",
                 padding: "6px 16px",
@@ -1219,7 +1219,7 @@ const CrearPedido = () => {
               </Box>
             </TabPanel>
             <TabPanel value={tabValue} index={1}>
-              <Typography style={{ color: "#ec1c27" }}>
+              <Typography style={{ color: "#d32f2f" }}>
                 Aquí va el contenido de la segunda pestaña.
               </Typography>
             </TabPanel>

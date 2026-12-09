@@ -530,7 +530,7 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
                           sx={{ color: "#000" }}
                         >
                           Autorización:{" "}
-                          <strong style={{ color: "#2e7d32" }}>
+                          <strong style={{ color: "#00796b" }}>
                             {clienteP?.AUTORIZADONOM || ""}
                           </strong>
                         </Typography>

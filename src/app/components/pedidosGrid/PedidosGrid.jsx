@@ -151,7 +151,7 @@ const PedidosGrid = ({
                     alignItems: "center",
                     justifyContent: "center",
                     fontSize: "1rem",
-                    color: "#ff0000",
+                    color: "#d32f2f",
                     minHeight: 400,
                   }}
                 >

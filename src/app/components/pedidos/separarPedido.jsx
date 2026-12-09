@@ -441,7 +441,7 @@ const SepararPedido = ({
         <h2 style="font-size: 20px; margin-bottom:15px; color:#333;">Artículos a Separar</h2>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
           <p style="font-size:14px; margin:0;">
-            Línea seleccionada: <strong style="color:#d33">${
+            Línea seleccionada: <strong style="color:#d32f2f">${
               lineaSeleccionada.LINEA
             } (${lineaSeleccionada.CLASIFICACION})</strong>
           </p>
@@ -510,11 +510,11 @@ const SepararPedido = ({
         </div>
       </div>
       `,
-      confirmButtonColor: "#3085d6",
+      confirmButtonColor: "#1976d2",
       confirmButtonText: "SEPARAR",
       showCancelButton: true,
       cancelButtonText: "Cancelar",
-      cancelButtonColor: "#d33",
+      cancelButtonColor: "#d32f2f",
       preConfirm: async () => {
         try {
           const pedidoOriginal = await fetchPedidoOriginal();
@@ -553,10 +553,10 @@ const SepararPedido = ({
               html: `
                 <div style="text-align: left;">
                   <p>Se creó el pedido <strong>${resultado.nuevoPedidoId}</strong> pero ${resultado.errores} de ${resultado.totalArticulos} artículo(s) no pudieron ser agregados.</p>
-                  <p style="color:#d33; margin-top:10px;">Los artículos NO fueron eliminados del pedido original por seguridad.</p>
+                  <p style="color:#d32f2f; margin-top:10px;">Los artículos NO fueron eliminados del pedido original por seguridad.</p>
                 </div>
               `,
-              confirmButtonColor: "#3085d6",
+              confirmButtonColor: "#1976d2",
               confirmButtonText: "Ver nuevo pedido",
               showCancelButton: true,
               cancelButtonText: "Quedarse aquí",
@@ -592,8 +592,8 @@ const SepararPedido = ({
       title: "¿Separar Pedido?",
       text: "¿Desea generar un pedido relacionado para SEPARAR LA LÍNEA?",
       showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#ec1c27",
+      confirmButtonColor: "#1976d2",
+      cancelButtonColor: "#d32f2f",
       confirmButtonText: "Sí",
       cancelButtonText: "No",
       focusCancel: true,
@@ -698,11 +698,11 @@ const SepararPedido = ({
               </div>
             </div>
           `,
-          confirmButtonColor: "#3085d6",
+          confirmButtonColor: "#1976d2",
           confirmButtonText: "Ver Artículos",
           showCancelButton: true,
           cancelButtonText: "Cancelar",
-          cancelButtonColor: "#d33",
+          cancelButtonColor: "#d32f2f",
           didOpen: () => {
             const toggleBtn = document.getElementById("toggleAccordion");
             const content = document.getElementById("accordionContent");

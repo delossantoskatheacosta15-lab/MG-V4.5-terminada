@@ -200,7 +200,7 @@ const CarteraGrid = ({ cartera, cargando, errorCarga, sinSaldo, selectedRows, re
                     alignItems: "center",
                     justifyContent: "center",
                     fontSize: "1rem",
-                    color: "#ff0000",
+                    color: "#d32f2f",
                   }}
                 >
                   Error de conexión. No se cargaron los datos
@@ -216,7 +216,7 @@ const CarteraGrid = ({ cartera, cargando, errorCarga, sinSaldo, selectedRows, re
                   alignItems: "center",
                   justifyContent: "center",
                   fontSize: "1rem",
-                  color: sinSaldo ? "#666" : "#ff0000",
+                  color: sinSaldo ? "#666" : "#d32f2f",
                   fontWeight: sinSaldo ? "normal" : "bold",
                 }}
               >

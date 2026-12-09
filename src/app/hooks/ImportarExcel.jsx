@@ -264,8 +264,8 @@ const ImportarExcel = ({
             ? "Sí, reemplazar"
             : "Sí, importar",
           cancelButtonText: "Cancelar",
-          confirmButtonColor: tieneProductosActuales ? "#3085d6" : "#3085d6",
-          cancelButtonColor: "#d33",
+          confirmButtonColor: tieneProductosActuales ? "#1976d2" : "#1976d2",
+          cancelButtonColor: "#d32f2f",
           focusCancel: tieneProductosActuales,
         });
 
@@ -357,8 +357,8 @@ const ImportarExcel = ({
               opacity: loading || disabled ? 0.5 : 1,
               cursor: disabled ? "not-allowed" : "pointer",
               backgroundColor: disabled ? "#f5f5f5" : "transparent",
-              color: disabled ? "#9e9e9e" : "#2e7d32",
-              borderColor: disabled ? "#e0e0e0" : "#2e7d32",
+              color: disabled ? "#9e9e9e" : "#00796b",
+              borderColor: disabled ? "#e0e0e0" : "#00796b",
             }}
           >
             {loading ? (

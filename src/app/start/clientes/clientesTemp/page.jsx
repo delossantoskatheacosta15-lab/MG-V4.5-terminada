@@ -595,7 +595,7 @@ const ClientesTemp = () => {
                   disabled={cargando}
                   startIcon={<CloseIcon />}
                   onClick={handleCerrar}
-                  sx={{ bgcolor: "#f13c3c", "&:hover": { bgcolor: "#ec1c27" } }}
+                  sx={{ bgcolor: "#b71c1c", "&:hover": { bgcolor: "#b71c1c" } }}
                 >
                   Cerrar
                 </Button>
@@ -618,7 +618,7 @@ const ClientesTemp = () => {
                       }}>
                       <Typography
                         variant="h6"
-                        sx={{ wordBreak: "break-word", color: "#DC2626" }}
+                        sx={{ wordBreak: "break-word", color: "#d32f2f" }}
                       >
                         <strong>Nit:</strong> {clienteT.CLIENTE || ""}
                       </Typography>
@@ -636,7 +636,7 @@ const ClientesTemp = () => {
                         variant="h6"
                         sx={{
                           fontSize: 20,
-                          color: "#DC2626",
+                          color: "#d32f2f",
                           fontWeight: "bold",
                           whiteSpace: "nowrap",
                           overflow: "hidden",
@@ -924,7 +924,7 @@ const ClientesTemp = () => {
                             fullWidth
                             sx={{
                               "& .MuiOutlinedInput-root": {
-                                border: "1px solid #3085d6",
+                                border: "1px solid #1976d2",
                                 p: 0,
                               },
                               minHeight: "auto",

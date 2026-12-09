@@ -51,7 +51,7 @@ import { useAuth } from "@/context/authContext";
 const COLORS = {
   primary: "#d32f2f",
   primaryDark: "#b71c1c",
-  success: "#2e7d32",
+  success: "#00796b",
   error: "#d32f2f",
   warning: "#ed6c02",
   info: "#0288d1",
@@ -599,7 +599,7 @@ const Toolbar = ({
                           textTransform: "none",
                           fontWeight: 600,
                           whiteSpace: "nowrap",
-                          color: "#D33",
+                          color: "#d32f2f",
                           borderRight: "1px solid rgba(0,0,0,0.15)",
                           borderRadius: 0,
                         }}

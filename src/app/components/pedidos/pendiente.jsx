@@ -750,10 +750,10 @@ const Pendientes = ({
               `,
               icon: "question",
               showCancelButton: true,
-              confirmButtonColor: "#3085d6",
+              confirmButtonColor: "#1976d2",
               confirmButtonText: "Crear pedido",
               cancelButtonText: "Cancelar",
-              cancelButtonColor: "#d33",
+              cancelButtonColor: "#d32f2f",
               didOpen: () => {
                 const popup = Swal.getPopup();
                 popup.style.border = "2px solid #000000";

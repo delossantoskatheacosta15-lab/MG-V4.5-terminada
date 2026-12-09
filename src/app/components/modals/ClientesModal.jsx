@@ -390,7 +390,7 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
                             alignItems: "center",
                             justifyContent: "center",
                             fontSize: "1rem",
-                            color: "#ff0000",
+                            color: "#d32f2f",
                           }}
                         >
                           Error de conexión. No se cargaron los datos

@@ -343,7 +343,7 @@ export default function SeguimientoPedidos() {
             <IconButton
               onClick={() => setOpenGuiasModal(true)}
               sx={{
-                color: "#b60c0c",
+                color: "#b71c1c",
                 "&:hover": {
                   backgroundColor: "rgba(182, 15, 15, 0.747)",
                   transform: "scale(1.1)",
@@ -395,7 +395,7 @@ export default function SeguimientoPedidos() {
                 flex: isSmall ? "1 1 100%" : "1 1 60%",
                 "& .MuiOutlinedInput-root": {
                   borderRadius: 2,
-                  "&:hover fieldset": { borderColor: "#2e7d32" },
+                  "&:hover fieldset": { borderColor: "#00493b" },
                 },
               }}
               slotProps={{
@@ -406,7 +406,7 @@ export default function SeguimientoPedidos() {
                         onClick={buscarPedido}
                         edge="end"
                         sx={{
-                          color: "#2e7d32",
+                          color: "#00796b",
                           "&:hover": {
                             color: "#1b5e20",
                             transform: "scale(1.08)",
@@ -493,7 +493,7 @@ export default function SeguimientoPedidos() {
                   sx={{
                     p: 1.1,
                     borderRadius: 2.5,
-                    bgcolor: autorizado ? "#2e7d32" : "#c8c8c8",
+                    bgcolor: autorizado ? "#00796b" : "#c8c8c8",
                     color: "#fff",
                     "&:hover": autorizado
                       ? { bgcolor: "#1b5e20", transform: "scale(1.05)" }

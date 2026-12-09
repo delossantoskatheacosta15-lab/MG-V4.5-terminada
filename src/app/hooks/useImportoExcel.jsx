@@ -56,8 +56,8 @@ const UseImportoExcel = ({
       showCancelButton: true,
       confirmButtonText: "Importar",
       cancelButtonText: "Cancelar",
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
+      confirmButtonColor: "#1976d2",
+      cancelButtonColor: "#d32f2f",
     });
 
     if (!confirmacion.isConfirmed) {

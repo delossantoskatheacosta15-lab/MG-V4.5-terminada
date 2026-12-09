@@ -107,7 +107,7 @@ const columns = [
           AUTORIZADONOM === "APROBADO"
             ? "#008000"
             : AUTORIZADONOM === "RETENIDO"
-              ? "#ff0000"
+              ? "#d32f2f"
               : "#000000",
         backgroundColor: "transparent",
         display: "flex",
@@ -625,7 +625,7 @@ const Pedidos = () => {
                               color:
                                 filtroCampo !== "todo" || condicionesActivas.length > 0
                                   ? "primary.main"
-                                  : "#D33",
+                                  : "#d32f2f",
                               borderRight: "1px solid rgba(0,0,0,0.15)",
                               borderRadius: 0,
                             }}
@@ -974,7 +974,7 @@ const Pedidos = () => {
                               alignItems: "center",
                               justifyContent: "center",
                               fontSize: "1rem",
-                              color: "#ff0000",
+                              color: "#d32f2f",
                             }}
                           >
                             Error de conexión. No se cargaron los datos
@@ -989,7 +989,7 @@ const Pedidos = () => {
                             alignItems: "center",
                             justifyContent: "center",
                             fontSize: "1rem",
-                            color: "#ff0000",
+                            color: "#d32f2f",
                             fontWeight: "bold",
                           }}
                         >

@@ -591,7 +591,7 @@ const ProductosModal = ({
         title: "Producto(s) duplicado(s)",
         text: "Los productos seleccionados ya existen en el pedido y no se pueden volver a agregar",
         icon: "warning",
-        confirmButtonColor: "#3085d6",
+        confirmButtonColor: "#1976d2",
         confirmButtonText: "Entendido",
       });
 
@@ -723,16 +723,16 @@ const ProductosModal = ({
                 variant="contained"
                 sx={{
                   color: "#ffffff",
-                  bgcolor: "#f13c3c",
-                  "&:hover": { bgcolor: "#ec1c27" },
+                  bgcolor: "#d32f2f",
+                  "&:hover": { bgcolor: "#b71c1c" },
                 }}
                 onClick={() => {
                   Swal.fire({
                     text: "¿Estás seguro de que deseas cerrar? Los cambios no guardados se perderán.",
                     icon: "question",
                     showCancelButton: true,
-                    confirmButtonColor: "#3085d6",
-                    cancelButtonColor: "#ec1c27",
+                    confirmButtonColor: "#1976d2",
+                    cancelButtonColor: "#d32f2f",
                     confirmButtonText: "Sí, cerrar",
                     cancelButtonText: "Cancelar",
                     focusCancel: true,
@@ -841,7 +841,7 @@ const ProductosModal = ({
                           alignItems: "center",
                           justifyContent: "center",
                           fontSize: "1rem",
-                          color: "#ff0000",
+                          color: "#d32f2f",
                         }}
                       >
                         Error de conexión. No se cargaron los datos
@@ -856,7 +856,7 @@ const ProductosModal = ({
                         alignItems: "center",
                         justifyContent: "center",
                         fontSize: "1rem",
-                        color: "#ff0000",
+                        color: "#d32f2f",
                         fontWeight: "bold",
                       }}
                     >
