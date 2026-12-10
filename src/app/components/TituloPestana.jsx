@@ -1,7 +1,7 @@
 "use client";
 
 // Título de la pestaña del navegador según la pantalla en la que se está:
-// "MG - Usuarios", "MG - Pedidos", "MG - Pedido PLW770"...
+// "Usuarios", "Pedidos", "Pedido PLW770"... (sin "MG": ya lo muestra el ícono)
 // Las pantallas son de cliente y no pueden exportar `metadata`, por eso el
 // título se pone aquí, una sola vez para toda la aplicación.
 
@@ -60,7 +60,7 @@ const nombreDe = (ruta) => {
 // En el detalle del pedido se muestra también el número (viene en la URL)
 function TituloPedido() {
   const numero = useSearchParams().get("pedidoId");
-  return <title>{numero ? `MG - Pedido ${numero}` : "MG - Pedido"}</title>;
+  return <title>{numero ? `Pedido ${numero}` : "Pedido"}</title>;
 }
 
 // Se usa el <title> de React: sale ya correcto desde el servidor (también
@@ -69,10 +69,10 @@ export default function TituloPestana() {
   const nombre = nombreDe(usePathname());
   if (nombre === "Pedido") {
     return (
-      <Suspense fallback={<title>MG - Pedido</title>}>
+      <Suspense fallback={<title>Pedido</title>}>
         <TituloPedido />
       </Suspense>
     );
   }
-  return <title>{nombre ? `MG - ${nombre}` : "MG"}</title>;
+  return <title>{nombre || "Miguel Gómez & Cía"}</title>;
 }

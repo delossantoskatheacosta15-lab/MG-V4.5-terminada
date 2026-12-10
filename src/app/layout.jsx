@@ -34,7 +34,7 @@ export default function RootLayout({ children }) {
             servidor y el navegador dibujan lo mismo (evita el error #418). */}
         <AppRouterCacheProvider>
           <AuthProvider>
-            {/* Título de la pestaña: "MG - Usuarios", "MG - Pedidos"... */}
+            {/* Título de la pestaña: "Usuarios", "Pedidos", "Pedido PLW770"... */}
             <TituloPestana />
             <ThemeProvider theme={theme}>
               <CssBaseline />

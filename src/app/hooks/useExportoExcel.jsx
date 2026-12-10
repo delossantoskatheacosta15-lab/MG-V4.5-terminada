@@ -27,7 +27,7 @@ const redondearDinero = (datos) =>
 // Sin nombre, el archivo se llama como la pantalla y la fecha:
 // "Pedidos 09-12-2026.xlsx"
 const nombrePorDefecto = () => {
-  const pantalla = (document.title || "").replace(/^MG\s*-\s*/, "").trim() || "Datos";
+  const pantalla = (document.title || "").trim() || "Datos";
   return nombreDeArchivo(`${pantalla} ${fechaParaArchivo()}`, "xlsx");
 };
 
