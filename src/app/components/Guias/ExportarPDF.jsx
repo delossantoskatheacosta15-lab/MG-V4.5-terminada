@@ -58,10 +58,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     fontSize: 10,
     fontFamily: "Helvetica",
-    marginTop: -5,
+    // Las 3 copias deben caber en una sola hoja carta: margen arriba fijo en
+    // vez de correr todo 20 puntos hacia abajo (eso empujaba la 3ra copia a
+    // una segunda hoja)
+    paddingTop: 8,
+    paddingBottom: 2,
     marginLeft: 1,
     marginRight: 1,
-    top: 20,
   },
   headerContainer: {
     flexDirection: "row",
@@ -122,7 +125,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     minHeight: 11,
-    marginBottom: 2,
+    marginBottom: 1,
     marginTop: 0,
   },
   fieldLabel: {
@@ -135,13 +138,13 @@ const styles = StyleSheet.create({
     // 58% para que el cuadro termine antes del logo MG (con 68% quedaba debajo)
     width: "58%",
     border: "0.5px solid #666",
-    padding: 2,
+    padding: 1.5,
   },
   observacionesFieldRow: {
     flexDirection: "row",
     alignItems: "center",
     minHeight: 12,
-    marginBottom: 2,
+    marginBottom: 1,
     marginTop: 0,
   },
   observacionesFieldLabel: {
@@ -154,7 +157,7 @@ const styles = StyleSheet.create({
     // 58% para que el cuadro termine antes del logo MG (con 68% quedaba debajo)
     width: "58%",
     border: "0.5px solid #666",
-    padding: 2,
+    padding: 1.5,
   },
   transportadorTitle: {
     fontSize: 8,
@@ -164,7 +167,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     minHeight: 11,
-    marginBottom: 2,
+    marginBottom: 1,
     marginTop: 0,
   },
   transportadorLabel: {
@@ -177,7 +180,7 @@ const styles = StyleSheet.create({
     // 58% para que el cuadro termine antes del logo MG (con 68% quedaba debajo)
     width: "58%",
     border: "0.5px solid #666",
-    padding: 2,
+    padding: 1.5,
   },
   mainContainer: {
     flexDirection: "row",
@@ -480,7 +483,7 @@ const styles = StyleSheet.create({
   conformidadBox: {
     border: "1px solid #000",
     padding: 5,
-    minHeight: 70,
+    minHeight: 50,
     justifyContent: "space-between",
     alignItems: "flex-start",
     marginTop: -3,
@@ -548,8 +551,8 @@ const styles = StyleSheet.create({
     textAlign: "center",
     fontSize: 7,
     fontWeight: "bold",
-    marginBottom: 5,
-    marginTop: 7,
+    marginBottom: 2,
+    marginTop: 2,
   },
   fechaImpresion: {
     justifyContent: "space-between",
@@ -562,8 +565,8 @@ const styles = StyleSheet.create({
   lineasCorte: {
     flexDirection: "column",
     alignItems: "center",
-    marginBottom: 10,
-    marginTop: -3,
+    marginBottom: 3,
+    marginTop: -2,
   },
   lineaCorte: {
     width: "80%",
@@ -614,26 +617,43 @@ const PaginaOriginal = ({
     0
   );
 
-  // Calcular altura dinámica basada en el número de filas
-  const calcularAlturaTabla = () => {
-    const filas = empaquesValidos.length;
-    const alturaBase = 150; // Altura mínima (para 1-5 filas)
-    const alturaPorFila = 8; // Altura adicional por cada fila después de 5
-    const maxFilasParaAltura = 25; // Número máximo de filas antes de que la altura se estabilice
-
-    if (filas <= 5) return alturaBase;
-    // Calculamos la altura para todas las filas
-    const filasExtra = filas - 5;
-    // Limitamos el crecimiento después de ciertas filas para no hacer la página demasiado larga
-    const filasACalcular = Math.min(filasExtra, maxFilasParaAltura);
-    return alturaBase + filasACalcular * alturaPorFila;
+  // Las 3 copias van en una sola hoja carta (792 puntos): cada copia tiene
+  // unos 255 y la tabla de empaques como mucho ~108. Se calcula cuánto mide
+  // la tabla con cada tamaño de letra (contando los renglones que ocupa cada
+  // descripción) y se usa la letra más grande con la que cabe. Si ni con la
+  // más pequeña cabe, las descripciones largas se cortan con "…".
+  const ESPACIO_TABLA = 108;
+  const ANCHO_DESCRIPCION = 180; // puntos útiles de la columna DESCRIPCIÓN
+  const medirTabla = (fuente) => {
+    const compacta = fuente < 8;
+    const letrasPorRenglon = Math.floor(ANCHO_DESCRIPCION / (fuente * 0.62));
+    // (medido en el PDF: con letra 8 cada fila mide ~13.5 puntos)
+    const altoRenglon = fuente * (compacta ? 1.1 : 0.95);
+    const relleno = compacta ? 0.5 : 3;
+    // títulos (CANT., EMPAQUE...) y fila de TOTAL: más bajitos si es compacta
+    const titulosYTotal = compacta ? 12 + 11 : 17 + 15;
+    const alto = empaquesValidos.reduce((suma, emp) => {
+      const renglones = Math.max(
+        1,
+        Math.ceil(String(emp.descripcion || "").length / letrasPorRenglon),
+      );
+      return suma + renglones * altoRenglon + relleno * 2 + 1;
+    }, titulosYTotal);
+    return { fuente, letrasPorRenglon, relleno, alto };
   };
-
-  const alturaTabla = calcularAlturaTabla();
-
-  // Determinar si hay suficiente espacio en la página
-  const esTablaMuyAlta = alturaTabla > 400;
-  const alturaFinal = esTablaMuyAlta ? 400 : alturaTabla; // Limitamos a 400px máximo
+  const medidaTabla =
+    [8, 7.5, 7, 6.5, 6].map(medirTabla).find((m) => m.alto <= ESPACIO_TABLA) ||
+    { ...medirTabla(6), cortar: true };
+  const filasCompactas = medidaTabla.fuente < 8 || medidaTabla.cortar;
+  const descripcionTabla = (texto = "") =>
+    medidaTabla.cortar && texto.length > medidaTabla.letrasPorRenglon
+      ? texto.slice(0, medidaTabla.letrasPorRenglon - 1) + "…"
+      : texto;
+  const alturaTabla = Math.min(
+    ESPACIO_TABLA,
+    Math.max(100, Math.ceil(medidaTabla.alto) + 2),
+  );
+  const alturaFinal = alturaTabla;
 
   // Estilos dinámicos para altura
   const estilosDinamicos = StyleSheet.create({
@@ -642,7 +662,7 @@ const PaginaOriginal = ({
       width: 340,
       border: "0.5px solid #000",
       height: alturaFinal,
-      minHeight: 150,
+      minHeight: alturaFinal,
       flexDirection: "column",
     },
     empaquesContainerSinBordeInferior: {
@@ -651,7 +671,7 @@ const PaginaOriginal = ({
       borderBottom: "0px solid #000",
       borderLeft: "0.5px solid #000",
       height: alturaFinal,
-      minHeight: 150,
+      minHeight: alturaFinal,
       flexDirection: "column",
     },
     facturasContainer: {
@@ -660,7 +680,7 @@ const PaginaOriginal = ({
       border: "1px solid #000",
       fontSize: 8,
       height: alturaFinal,
-      minHeight: 150,
+      minHeight: alturaFinal,
     },
     facturasContainerSinBordeInferior: {
       width: "25%",
@@ -670,7 +690,7 @@ const PaginaOriginal = ({
       borderBottom: "1px solid #000",
       borderLeft: "1px solid #000",
       height: alturaFinal,
-      minHeight: 150,
+      minHeight: alturaFinal,
     },
     mainContainer: {
       flexDirection: "row",
@@ -680,11 +700,28 @@ const PaginaOriginal = ({
       marginTop: 0,
       alignItems: "stretch",
     },
-    // Ajustar el contenedor de la página si la tabla es muy alta
-    page: {
-      ...styles.page,
-      paddingBottom: esTablaMuyAlta ? 20 : 5, // Más espacio en la parte inferior si la tabla es alta
-    },
+    page: styles.page,
+    // Filas más bajitas cuando hay muchos empaques
+    // Las filas no se encogen (si no, se montan una sobre otra)
+    tableRow: { ...styles.tableRow, flexShrink: 0 },
+    tableTotalRow: { ...styles.tableTotalRow, flexShrink: 0 },
+    // Letra más pequeña cuando hay muchos empaques o descripciones largas
+    ...(filasCompactas
+      ? {
+          tableRow: { ...styles.tableRow, flexShrink: 0, minHeight: 0 },
+          tableCol: { ...styles.tableCol, padding: medidaTabla.relleno },
+          tableColDesc: { ...styles.tableColDesc, padding: medidaTabla.relleno, paddingLeft: 3 },
+          tableColKilos: { ...styles.tableColKilos, padding: medidaTabla.relleno },
+          tableCell: { ...styles.tableCell, fontSize: medidaTabla.fuente, lineHeight: 1.1 },
+          tableCellCenter: { ...styles.tableCellCenter, fontSize: medidaTabla.fuente, lineHeight: 1.1 },
+          tableColHeader: { ...styles.tableColHeader, padding: 1.5 },
+          tableColHeaderDesc: { ...styles.tableColHeaderDesc, padding: 1.5 },
+          tableCellHeader: { ...styles.tableCellHeader, fontSize: 7 },
+          tableTotalRow: { ...styles.tableTotalRow, flexShrink: 0, minHeight: 0 },
+          tableTotalCell: { ...styles.tableTotalCell, fontSize: 7 },
+          tableTotalLabel: { ...styles.tableTotalLabel, fontSize: 7 },
+        }
+      : {}),
   });
 
   // Determinar si mostrar borde inferior (solo cuando hay exactamente 10 filas como en la lógica original)
@@ -832,7 +869,7 @@ const PaginaOriginal = ({
                   </View>
                   <View style={estilosDinamicos.tableColDesc}>
                     <Text style={estilosDinamicos.tableCell}>
-                      {emp.descripcion || ""}
+                      {descripcionTabla(emp.descripcion || "")}
                     </Text>
                   </View>
                   <View style={estilosDinamicos.tableColKilos}>
