@@ -17,6 +17,9 @@ export const metadata = {
 //   description: "Sistema que reeplaza el sistema de pedidos de la empresa MG",
   // El título de la pestaña lo pone TituloPestana según la pantalla
   description: 'Sistema interno de gestión de pedidos y operaciones de Miguel Gómez y Cía.',
+  // El "?v=" obliga al navegador a bajar el ícono nuevo (si no, sigue
+  // mostrando el que tenía guardado). Subir el número cada vez que cambie.
+  icons: { icon: "/favicon.ico?v=2", shortcut: "/favicon.ico?v=2" },
 };
 
 export default function RootLayout({ children }) {
