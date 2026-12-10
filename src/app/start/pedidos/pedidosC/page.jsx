@@ -5673,7 +5673,7 @@ export const PedidosC = () => {
                       sx={{
                         // Verde clarito (el verde de la app) para que se
                         // note que se puede desplegar
-                        mt: 1,
+                        mt: 2.5,
                         backgroundColor: "#e8f5f3",
                         border: "1px solid #b2dfdb",
                         borderRadius: 1,
