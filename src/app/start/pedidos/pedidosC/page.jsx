@@ -5671,24 +5671,27 @@ export const PedidosC = () => {
                       aria-controls="detalles-adicionales-content"
                       id="detalles-adicionales-header"
                       sx={{
-                        // Rojito para que se note que se puede desplegar
-                        backgroundColor: "#fdecea",
-                        border: "1px solid #f5c2c0",
+                        // Verde clarito (el verde de la app) para que se
+                        // note que se puede desplegar
+                        mt: 1,
+                        backgroundColor: "#e8f5f3",
+                        border: "1px solid #b2dfdb",
                         borderRadius: 1,
-                        minHeight: "10px",
-                        color: "#d32f2f",
-                        "&:hover": { backgroundColor: "#fbdcd9" },
+                        minHeight: "36px !important",
+                        color: "#00695c",
+                        "&:hover": { backgroundColor: "#d4ede9" },
                         "& .MuiAccordionSummary-expandIconWrapper": {
-                          color: "#d32f2f",
+                          color: "#00796b",
                         },
                         "& .MuiAccordionSummary-content": {
                           alignItems: "center",
+                          my: "6px !important",
                         },
                       }}
                     >
                       <Typography
                         variant="h8"
-                        sx={{ fontWeight: "bold", fontSize: "1rem" }}
+                        sx={{ fontWeight: 600, fontSize: "0.9rem" }}
                       >
                         {detallesAbiertos
                           ? "Ocultar detalles adicionales del pedido"
