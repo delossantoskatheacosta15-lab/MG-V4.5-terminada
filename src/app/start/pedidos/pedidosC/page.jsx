@@ -5694,8 +5694,8 @@ export const PedidosC = () => {
                         sx={{ fontWeight: 600, fontSize: "0.9rem" }}
                       >
                         {detallesAbiertos
-                          ? "Ocultar detalles adicionales del pedido"
-                          : "Ver detalles adicionales del pedido"}
+                          ? "Ocultar informes adicionales"
+                          : "Ver informes adicionales"}
                       </Typography>
                     </AccordionSummary>
 
