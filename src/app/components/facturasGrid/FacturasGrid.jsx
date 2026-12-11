@@ -168,7 +168,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
   // En pantallas pequeñas cada columna puede bajar hasta el 70% de su ancho,
   // así caben las 17 sin correr a la derecha. Factura y fecha siempre se ven
   // completas; descripción y notas ceden más (se ven completas al pasar el mouse).
-  const MINIMOS = { FACTURA: 88, FECHA_DESPACHO: 88, PEDIDO: 78, DESCRIPCION: 100, OBSERVACIONES: 52 };
+  const MINIMOS = { FACTURA: 92, FECHA_DESPACHO: 98, PEDIDO: 88, DESCRIPCION: 100, OBSERVACIONES: 52 };
   // Se reparten aquí (y no con el ajuste general de las tablas) para poder
   // fijar esos mínimos
   const columnas = columnsF.map((c) => ({
@@ -219,17 +219,17 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
             whiteSpace: "nowrap",
             fontWeight: "bold",
           },
-          // Pantallas medianas y pequeñas: letra y márgenes un poco menores
-          // para que las 17 columnas y sus títulos quepan completos
+          // Misma letra que la ficha de Pedidos (más pequeña en pantallas de
+          // menos de 1400px). En pantallas medianas solo se reduce el margen
+          // de las celdas para que quepan las 17 columnas
           "@media (max-width: 1800px)": {
-            fontSize: "0.8rem",
-            "& .MuiDataGrid-columnHeaderTitle": { fontSize: "0.74rem" },
             "& .MuiDataGrid-cell, & .MuiDataGrid-columnHeader": { px: "5px !important" },
+            // si un título no cabe, pasa a dos renglones (como en Pedidos)
+            "& .MuiDataGrid-columnHeaderTitle": { whiteSpace: "normal", lineHeight: 1.15 },
           },
           "@media (max-width: 1400px)": {
-            fontSize: "0.74rem",
-            "& .MuiDataGrid-columnHeaderTitle": { fontSize: "0.68rem" },
-            "& .MuiDataGrid-cell, & .MuiDataGrid-columnHeader": { px: "4px !important" },
+            fontSize: "0.8rem",
+            "& .MuiDataGrid-columnHeaderTitle": { fontSize: "0.75rem" },
           },
           "& .MuiDataGrid-cell, & .MuiDataGrid-cell > *": {
             whiteSpace: "nowrap",
