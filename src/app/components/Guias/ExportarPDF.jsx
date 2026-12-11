@@ -81,16 +81,16 @@ const g = StyleSheet.create({
   encabezado: { flexDirection: "row" },
   datos: { flex: 1, paddingRight: 8 },
   filaRemitente: { flexDirection: "row", alignItems: "flex-end", height: 13, marginBottom: 1 },
-  remitenteEtiqueta: { fontSize: 6, fontFamily: "Helvetica-Bold", width: 92 },
-  remitenteEmpresa: { fontSize: 7.5, fontFamily: "Helvetica-Bold", marginRight: 10 },
-  remitenteTelefonos: { fontSize: 6, marginRight: 12 },
-  remitenteDigitador: { fontSize: 9, fontFamily: "Helvetica-Bold", flex: 1 },
+  remitenteEtiqueta: { fontSize: 5.5, fontFamily: "Helvetica-Bold", width: 92 },
+  remitenteEmpresa: { fontSize: 7, fontFamily: "Helvetica-Bold", marginRight: 10 },
+  remitenteTelefonos: { fontSize: 5.5, marginRight: 12 },
+  remitenteDigitador: { fontSize: 8, fontFamily: "Helvetica-Bold", flex: 1 },
   fila: { flexDirection: "row", alignItems: "center", height: 10.5 },
-  etiqueta: { fontSize: 6, fontFamily: "Helvetica-Bold", width: 92 },
+  etiqueta: { fontSize: 5.5, fontFamily: "Helvetica-Bold", width: 92 },
   valor: {
     flex: 1,
     height: 10,
-    fontSize: 7,
+    fontSize: 6.5,
     paddingHorizontal: 2,
     paddingTop: 1.5,
     borderWidth: 0.5,
@@ -100,20 +100,20 @@ const g = StyleSheet.create({
   valorUltimo: { borderBottomWidth: 0.5 },
   logoBloque: { width: 118, alignItems: "center", justifyContent: "center" },
   logo: { width: 62, height: 36 },
-  guiaTitulo: { fontSize: 6.5, fontFamily: "Helvetica-Bold", marginTop: 3 },
+  guiaTitulo: { fontSize: 6, fontFamily: "Helvetica-Bold", marginTop: 3 },
   guiaNumero: {
     marginTop: 2,
     borderWidth: 0.7,
     borderColor: "#000",
     paddingVertical: 2,
     paddingHorizontal: 10,
-    fontSize: 9,
+    fontSize: 8.5,
     fontFamily: "Helvetica-Bold",
   },
 
   // ---- Cuerpo: empaques, facturas y firmas ----
   cuerpo: { flexDirection: "row", flex: 1, marginTop: 5 },
-  tabla: { width: 300, borderWidth: 0.7, borderColor: "#000", flexDirection: "column" },
+  tabla: { width: 262, borderWidth: 0.7, borderColor: "#000", flexDirection: "column" },
   tablaTitulos: {
     flexDirection: "row",
     backgroundColor: "#eeeeee",
@@ -133,16 +133,16 @@ const g = StyleSheet.create({
     height: 11,
     alignItems: "center",
   },
-  colCant: { width: 34, textAlign: "center" },
-  colEmpaque: { width: 52, textAlign: "center" },
+  colCant: { width: 28, textAlign: "center" },
+  colEmpaque: { width: 48, textAlign: "center" },
   colDescripcion: { flex: 1, paddingHorizontal: 3 },
-  colKilos: { width: 36, textAlign: "center" },
-  titulo: { fontSize: 6.5, fontFamily: "Helvetica-Bold" },
+  colKilos: { width: 30, textAlign: "center" },
+  titulo: { fontSize: 6, fontFamily: "Helvetica-Bold" },
   negrita: { fontFamily: "Helvetica-Bold" },
 
   facturas: {
-    width: 86,
-    marginLeft: 4,
+    width: 104,
+    marginLeft: 5,
     borderWidth: 0.7,
     borderColor: "#000",
     flexDirection: "column",
@@ -156,7 +156,7 @@ const g = StyleSheet.create({
     justifyContent: "center",
   },
   facturasLista: { flex: 1, overflow: "hidden", alignItems: "center", paddingTop: 2 },
-  facturaTexto: { fontSize: 7.5, fontFamily: "Helvetica-Bold", marginBottom: 1.5 },
+  facturaTexto: { fontSize: 7, fontFamily: "Helvetica-Bold", marginBottom: 1.5 },
   valorTitulo: {
     backgroundColor: "#eeeeee",
     borderTopWidth: 0.7,
@@ -165,14 +165,14 @@ const g = StyleSheet.create({
     paddingVertical: 2,
     alignItems: "center",
   },
-  valorTexto: { fontSize: 8.5, fontFamily: "Helvetica-Bold", textAlign: "center", paddingVertical: 4 },
+  valorTexto: { fontSize: 8, fontFamily: "Helvetica-Bold", textAlign: "center", paddingVertical: 4 },
 
   firmas: { flex: 1, marginLeft: 6, flexDirection: "column" },
-  fechasTitulos: { flexDirection: "row", marginLeft: 68, marginBottom: 1 },
-  fechaTitulo: { width: 22, fontSize: 5.5, fontFamily: "Helvetica-Bold", textAlign: "center" },
+  fechasTitulos: { flexDirection: "row", marginLeft: 66, marginBottom: 1 },
+  fechaTitulo: { width: 26, fontSize: 5.2, fontFamily: "Helvetica-Bold", textAlign: "center" },
   fechaFila: { flexDirection: "row", alignItems: "center", marginBottom: 2 },
-  fechaEtiqueta: { width: 68, fontSize: 5.8, fontFamily: "Helvetica-Bold" },
-  fechaCelda: { width: 22, height: 12, borderWidth: 0.5, borderColor: "#000", borderLeftWidth: 0 },
+  fechaEtiqueta: { width: 66, fontSize: 5.3, fontFamily: "Helvetica-Bold" },
+  fechaCelda: { width: 26, height: 13, borderWidth: 0.5, borderColor: "#000", borderLeftWidth: 0 },
   fechaCeldaPrimera: { borderLeftWidth: 0.5 },
   conformidad: {
     flex: 1,
@@ -183,15 +183,15 @@ const g = StyleSheet.create({
     flexDirection: "column",
     justifyContent: "space-between",
   },
-  conformidadTitulo: { fontSize: 6.5, fontFamily: "Helvetica-Bold" },
+  conformidadTitulo: { fontSize: 6, fontFamily: "Helvetica-Bold" },
   conformidadPie: { flexDirection: "row", alignItems: "flex-end" },
-  conformidadNit: { fontSize: 6, width: 60 },
-  conformidadNombre: { fontSize: 6, fontFamily: "Helvetica-Bold", flex: 1, textAlign: "center", marginRight: 30 },
-  fechaImpresion: { fontSize: 5.8, marginTop: 2 },
+  conformidadNit: { fontSize: 5.5, width: 60 },
+  conformidadNombre: { fontSize: 5.5, fontFamily: "Helvetica-Bold", flex: 1, textAlign: "center", marginRight: 30 },
+  fechaImpresion: { fontSize: 5.3, marginTop: 2 },
 
   // ---- Pie: aviso y línea para recortar ----
   pie: { height: 17, justifyContent: "center", alignItems: "center" },
-  aviso: { fontSize: 6, fontFamily: "Helvetica-Bold", textAlign: "center" },
+  aviso: { fontSize: 5.5, fontFamily: "Helvetica-Bold", textAlign: "center" },
   lineaCorte: { width: "100%", borderBottomWidth: 0.7, borderStyle: "dashed", borderColor: "#000", marginTop: 3 },
 });
 
@@ -231,10 +231,10 @@ const PaginaOriginal = ({
   // Si con las descripciones en varios renglones la tabla no alcanza (~124
   // puntos para filas), cada descripción va en un solo renglón y las muy
   // largas se cortan con "…" (antes que tapar o perder empaques).
-  const letraTabla = empaquesValidos.length > 7 ? 6.4 : 7;
+  const letraTabla = empaquesValidos.length > 7 ? 5.8 : 6.4;
   const ESPACIO_FILAS = 124;
   // (en mayúsculas cada letra mide ~0.7 del tamaño de la letra)
-  const letrasPorRenglon = Math.floor(172 / (letraTabla * 0.7));
+  const letrasPorRenglon = Math.floor(156 / (letraTabla * 0.7));
   const altoRenglon = letraTabla * 1.2;
   const altoConRenglones = empaquesValidos.reduce(
     (suma, emp) =>
