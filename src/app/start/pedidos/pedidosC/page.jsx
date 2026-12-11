@@ -1544,18 +1544,25 @@ export const PedidosC = () => {
     }
   };
 
-  // Solo se imprime un pedido APROBADO (AUTORIZADO = "S") que tenga algo a
-  // facturar. Devuelve el motivo por el que no se puede (o "" si se puede).
+  // Solo se imprime un pedido APROBADO (AUTORIZADO = "S") o autorizado por el
+  // sistema (Aut. sistema = "AUTORIZADO SISTEMA", si no está RETENIDO) que
+  // tenga algo a facturar. Devuelve el motivo por el que no se puede (o "").
   const motivoNoImprimir = (pedido, totalAFacturar) => {
     if (!pedido?.PEDIDO) return "No hay un pedido cargado.";
+    const retenido =
+      pedido.AUTORIZADO === "F" || pedido.AUTORIZADONOM === "RETENIDO";
     const autorizado =
-      pedido.AUTORIZADO === "S" || pedido.AUTORIZADONOM === "APROBADO";
+      pedido.AUTORIZADO === "S" ||
+      pedido.AUTORIZADONOM === "APROBADO" ||
+      (!retenido &&
+        String(pedido.COMENTARIO_CXC || "").trim().toUpperCase() ===
+          "AUTORIZADO SISTEMA");
     if (!autorizado) {
       const nombre =
         pedido.AUTORIZADONOM ||
         { F: "RETENIDO", N: "NO TIENE" }[pedido.AUTORIZADO] ||
         "sin autorización";
-      return `El pedido no está autorizado (Autorización: ${nombre}). Solo se pueden imprimir pedidos aprobados.`;
+      return `El pedido no está autorizado (Autorización: ${nombre}). Solo se pueden imprimir pedidos aprobados o autorizados por el sistema.`;
     }
     if (!(totalAFacturar > 0)) {
       return "El pedido no tiene nada a facturar (el total a facturar es 0).";
@@ -1589,7 +1596,14 @@ export const PedidosC = () => {
           return;
         }
         const motivo = motivoNoImprimir(
-          { ...encabezado, PEDIDO: clienteP.PEDIDO, AUTORIZADONOM: null },
+          {
+            ...encabezado,
+            PEDIDO: clienteP.PEDIDO,
+            AUTORIZADONOM: null,
+            // El encabezado no trae "Aut. sistema": se usa el del pedido
+            COMENTARIO_CXC:
+              encabezado.COMENTARIO_CXC ?? clienteP.COMENTARIO_CXC,
+          },
           totalServidor,
         );
         if (motivo) {
