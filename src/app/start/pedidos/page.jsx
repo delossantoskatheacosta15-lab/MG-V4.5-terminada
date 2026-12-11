@@ -558,9 +558,8 @@ const Pedidos = () => {
     setFilteredOrders([]);
     setTotalRecords(0);
     setPaginationModel((prev) => ({ ...prev, page: 0 }));
-    setBusqueda("");
-    setFiltroCampo(CAMPO_INICIAL);
-    setCondiciones([]);
+    // Los filtros y la búsqueda se conservan: se vuelven a aplicar a los
+    // pedidos recién cargados
     loadBlock(0, true);
   };
 
