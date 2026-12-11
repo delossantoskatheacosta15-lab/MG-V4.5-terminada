@@ -6,7 +6,7 @@ import Grid2 from "@mui/material/Grid";
 import { useRouter } from "next/navigation";
 import Banner from "@/app/components/banner/Banner";
 import BotonExcel from "../../hooks/useExportoExcel";
-import { GridCloseIcon } from "@mui/x-data-grid";
+import { GridCloseIcon, GridColumnMenu } from "@mui/x-data-grid";
 import DataGrid from "@/app/components/tablas/DataGridRecordado";
 import useEstadoRecordado from "@/app/hooks/useEstadoRecordado";
 import { esES } from "@mui/x-data-grid/locales";
@@ -22,6 +22,8 @@ import {
   LinearProgress,
   Paper,
   MenuItem,
+  ListItemIcon,
+  ListItemText,
   Chip,
   Popover,
   Autocomplete,
@@ -144,6 +146,53 @@ const NOMBRES_FILTRO = {
   ciudad: "Ciudad",
 };
 
+// Campo del cuadro de filtros que corresponde a cada columna de la tabla
+const CAMPO_DE_COLUMNA = {
+  FECHA_PEDIDO: "fecha",
+  PEDIDO: "pedido",
+  ESTADO: "estado",
+  CLIENTE: "NIT",
+  NOMBRE_RAZON: "cliente",
+  VENDEDOR: "vendedor",
+  TOTAL_A_FACTURAR: "a_fact",
+  IMPRESO: "impreso",
+  AUTORIZADONOM: "aut_nombre",
+  U_COMPESPECIAL: "especial",
+  COMENTARIO_CXC: "aut_sistema",
+  U_EDITADOPOR: "usuario_mg",
+  DEPTO: "departamento",
+  CIUDAD: "ciudad",
+};
+
+// Opción "Filtrar" en el menú ⋮ de cada columna: abre el cuadro de filtros
+// con una condición para esa columna
+function ItemFiltrarColumna({ colDef, onClick, onFiltrar }) {
+  if (!CAMPO_DE_COLUMNA[colDef.field]) return null;
+  return (
+    <MenuItem
+      onClick={(e) => {
+        onClick(e);
+        onFiltrar?.(CAMPO_DE_COLUMNA[colDef.field]);
+      }}
+    >
+      <ListItemIcon>
+        <FilterAltIcon fontSize="small" />
+      </ListItemIcon>
+      <ListItemText>Filtrar</ListItemText>
+    </MenuItem>
+  );
+}
+
+function MenuColumnaPedidos({ onFiltrar, ...props }) {
+  return (
+    <GridColumnMenu
+      {...props}
+      slots={{ columnMenuFiltrarItem: ItemFiltrarColumna }}
+      slotProps={{ columnMenuFiltrarItem: { displayOrder: 15, onFiltrar } }}
+    />
+  );
+}
+
 const soloFecha = (valor) => fDate(valor).split(" ").slice(0, -1).join(" ");
 
 // Valores (como se ven en la tabla) que revisa cada campo del filtro
@@ -203,6 +252,7 @@ const Pedidos = () => {
   const [selectedRows, setSelectedRows] = useState([]);
   const isSmallScreen = useMediaQuery("(max-width: 600px)");
   const inputRef = useRef(null);
+  const botonFiltroRef = useRef(null);
   const [paginationModel, setPaginationModel] = useState({
     page: 0,
     pageSize: 12,
@@ -384,8 +434,34 @@ const Pedidos = () => {
   };
 
   const handleFilterClick = (event) => {
+    // Si no hay condiciones, el cuadro abre con una por Vendedor
+    setCondiciones((prev) =>
+      prev.length === 0 ? [{ campo: "vendedor", valor: "" }] : prev,
+    );
     setFilterAnchorEl(event.currentTarget);
   };
+
+  // Desde el menú ⋮ de una columna: abre los filtros con una condición
+  // vacía para esa columna (si ya hay una vacía de esa columna, se usa esa)
+  const filtrarColumna = useCallback(
+    (campo) => {
+      setCondiciones((prev) => {
+        const sinValor = (c) => !String(c.valor ?? "").trim();
+        if (prev.some((c) => c.campo === campo && sinValor(c))) return prev;
+        // Una condición vacía sin columna (o la de Vendedor vacía que trae
+        // el cuadro) se reemplaza en vez de dejarla de sobra
+        const libre = prev.findIndex(
+          (c) => sinValor(c) && (!c.campo || c.campo === "vendedor"),
+        );
+        if (libre >= 0) {
+          return prev.map((c, k) => (k === libre ? { campo, valor: "" } : c));
+        }
+        return [...prev, { campo, valor: "" }];
+      });
+      setFilterAnchorEl(botonFiltroRef.current);
+    },
+    [setCondiciones],
+  );
 
   const handleFilterClose = (campo) => {
     if (campo) {
@@ -400,8 +476,11 @@ const Pedidos = () => {
     irAPrimeraPagina();
   };
   const agregarCondicion = () =>
-    // Sin campo escogido: el usuario selecciona la columna que quiera
-    setCondiciones((prev) => [...prev, { campo: "", valor: "" }]);
+    // La primera viene por Vendedor; las demás sin columna, para escogerla
+    setCondiciones((prev) => [
+      ...prev,
+      { campo: prev.some((c) => c.campo === "vendedor") ? "" : "vendedor", valor: "" },
+    ]);
   const quitarCondicion = (indice) => {
     setCondiciones((prev) => prev.filter((_, k) => k !== indice));
     irAPrimeraPagina();
@@ -527,6 +606,7 @@ const Pedidos = () => {
                         <InputAdornment position="start">
                           {/* Botón con texto para que se entienda que es un filtro */}
                           <Button
+                            ref={botonFiltroRef}
                             onClick={handleFilterClick}
                             size="small"
                             title="Escoger por qué campo buscar"
@@ -824,7 +904,9 @@ const Pedidos = () => {
                       backgroundColor: "rgba(25, 118, 210, 0.04)",
                     },
                   }}
+                  slotProps={{ columnMenu: { onFiltrar: filtrarColumna } }}
                   slots={{
+                    columnMenu: MenuColumnaPedidos,
                     noRowsOverlay: () => {
                       if (cargando && filteredOrders.length === 0) {
                         return (
