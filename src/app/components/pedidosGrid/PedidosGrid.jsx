@@ -35,6 +35,18 @@ const PedidosGrid = ({
     return new Date(dateString).toLocaleDateString("es-ES", options);
   };
 
+  // Texto largo en un solo renglón: se corta con "…" y se ve completo al
+  // pasar el mouse
+  const textoCompletoAlPasar = (params) =>
+    params.value ? (
+      <span
+        title={String(params.value)}
+        style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+      >
+        {params.value}
+      </span>
+    ) : null;
+
   const columnsP = [
     {
       field: "FECHA_PEDIDO",
@@ -83,8 +95,8 @@ const PedidosGrid = ({
     },
     { field: "CreatedBy", headerName: "CREADO POR", width: 150 },
     { field: "U_EDITADOPOR", headerName: "EDITADO POR ", width: 150 },
-    { field: "OBSERVACIONES", headerName: "NOTAS", width: 220 },
-    { field: "COMENTARIO_CXC", headerName: "COMENTARIOS CL", width: 520 },
+    { field: "OBSERVACIONES", headerName: "NOTAS", width: 440, renderCell: textoCompletoAlPasar },
+    { field: "COMENTARIO_CXC", headerName: "COMENTARIOS CL", width: 300, renderCell: textoCompletoAlPasar },
   ];
 
   return (
@@ -112,7 +124,14 @@ const PedidosGrid = ({
         onPaginationModelChange={setPaginationModel}
         rowSelectionModel={modeloSeleccion(selectedRows)}
         onRowDoubleClick={(params) => onOpenPedido(params.row)}
+        // Un renglón por fila (las notas largas se ven al pasar el mouse)
+        getRowHeight={() => 44}
         sx={{
+          "& .MuiDataGrid-cell, & .MuiDataGrid-cell > *": {
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+          },
           height: "auto", // Cambiado de 100% a auto
           width: "100%",
           minHeight: 400,
