@@ -86,10 +86,10 @@ export const Disp = ({
         DIVISION_GEOGRAFICA1:
           clienteP?.DIVISION_GEOGRAFICA1 || clienteP?.DIVISION_GEOGRAFICA || "",
         DIVISION_GEOGRAFICA2: clienteP?.DIVISION_GEOGRAFICA2 || "",
-        // Si el pedido aún no tiene usuario, queda el de quien da DISP
-        // (para que en Cartera se vea quién lo envió)
+        // Queda el usuario de quien da DISP (es el que Cartera muestra en
+        // "Enviado por")
         U_EDITADOPOR:
-          clienteP?.U_EDITADOPOR || auth?.PER_Usuario || auth?.USUARIO || "",
+          auth?.PER_Usuario || auth?.USUARIO || clienteP?.U_EDITADOPOR || "",
         U_COMPESPECIAL: clienteP?.U_COMPESPECIAL || "NO",
         RUBRO1: clienteP?.RUBRO || clienteP?.RUBRO1 || "",
         RUBRO2: clienteP?.RUBRO2 || "",

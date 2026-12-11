@@ -346,6 +346,12 @@ export const PedidosC = () => {
 
       const datosTotales = {
         ...clienteP,
+        // Quien guarda queda como editor: es el usuario que Cartera muestra
+        // en "Enviado por". (clienteP puede traer todavía el editor anterior
+        // o vacío, y con eso se borraba el usuario recién guardado.)
+        U_EDITADOPOR: String(
+          auth?.PER_Usuario || auth?.USUARIO || clienteP.U_EDITADOPOR || "",
+        ).trim(),
         TOTAL_A_FACTURAR: totalAFacturar,
         TOTAL_MERCADERIA: totalMercaderia,
         TOTAL_IMPUESTO1: totalImpuesto1,
