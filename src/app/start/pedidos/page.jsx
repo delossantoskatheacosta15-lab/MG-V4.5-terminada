@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Conexion } from "@/conexion";
 import Grid2 from "@mui/material/Grid";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/authContext";
 import Banner from "@/app/components/banner/Banner";
 import BotonExcel from "../../hooks/useExportoExcel";
 import { GridCloseIcon, GridColumnMenu } from "@mui/x-data-grid";
@@ -241,6 +242,7 @@ const cumpleCampo = (pedido, campo, texto, exacto = false) => {
 
 const Pedidos = () => {
   const router = useRouter();
+  const { setPedido } = useAuth();
   // Búsqueda y filtro se recuerdan al entrar a un pedido y volver
   const [busqueda, setBusqueda] = useEstadoRecordado("busqueda", "");
   const [filtroCampo, setFiltroCampo] = useEstadoRecordado("campoBusqueda", CAMPO_INICIAL);
@@ -511,6 +513,92 @@ const Pedidos = () => {
     }
   };
 
+  const handleSelection = useCallback(
+    async (selectionModel) => {
+      // DataGrid puede emitir un cambio de selección mientras se está montando.
+      // En ese momento no actualizamos estado ni iniciamos la carga del pedido.
+      if (!mountedRef.current) return;
+
+      setSelectedRows(selectionModel);
+      if (selectionModel.length > 0) {
+        const pedidoSeleccionado = allOrders.find(
+          (elemento) => elemento.PEDIDO?.toString() === selectionModel[0],
+        );
+
+        if (pedidoSeleccionado) {
+          try {
+            Swal.fire({
+              title: "Cargando detalles del pedido...",
+              allowOutsideClick: false,
+              didOpen: () => {
+                Swal.showLoading();
+              },
+            });
+
+            const response = await fetch(
+              `${Conexion.url}/pedidos/encabezado/${pedidoSeleccionado.PEDIDO}`,
+            );
+
+            // El usuario pudo salir de esta pantalla mientras respondía el servidor.
+            if (!mountedRef.current) {
+              Swal.close();
+              return;
+            }
+
+            if (response.ok) {
+              const encabezadoCompleto = await response.json();
+              if (!mountedRef.current) {
+                Swal.close();
+                return;
+              }
+              const pedidoCompleto = {
+                ...pedidoSeleccionado,
+                ...encabezadoCompleto,
+                // ... resto del código ...
+              };
+              localStorage.setItem(
+                "pedidoTemp",
+                JSON.stringify([pedidoCompleto]),
+              );
+              setPedido([pedidoCompleto]);
+              Swal.close();
+
+              // --- NUEVO: incluir filtro y búsqueda en los parámetros ---
+              const urlParams = new URLSearchParams({
+                pedidoId: pedidoSeleccionado.PEDIDO || "",
+                from: "pedidosList",
+                filtro: filtroCampo, // <-- filtro actual
+                busqueda: busqueda, // <-- texto de búsqueda actual
+              }).toString();
+
+              router.push(`/start/pedidos/pedidosC?${urlParams}`);
+            } else {
+              // ... manejo de error ...
+              const urlParams = new URLSearchParams({
+                pedidoId: pedidoSeleccionado.PEDIDO || "",
+                from: "pedidosList",
+                filtro: filtroCampo,
+                busqueda: busqueda,
+              }).toString();
+              router.push(`/start/pedidos/pedidosC?${urlParams}`);
+            }
+          } catch (error) {
+            console.error("Error cargando encabezado:", error);
+            Swal.close();
+            const urlParams = new URLSearchParams({
+              pedidoId: pedidoSeleccionado.PEDIDO || "",
+              from: "pedidosList",
+              filtro: filtroCampo,
+              busqueda: busqueda,
+            }).toString();
+            router.push(`/start/pedidos/pedidosC?${urlParams}`);
+          }
+        }
+      }
+    },
+    [router, setPedido, allOrders, filtroCampo, busqueda], // <-- agregar dependencias
+  );
+
   // Solo el número de pedido abre el pedido (clic en el resto de la fila no hace nada)
   const columnas = useMemo(
     () =>
@@ -520,18 +608,15 @@ const Pedidos = () => {
           : {
               ...col,
               renderCell: (params) => (
-                // El pedido se abre en otra pestaña: la lista de pedidos
-                // queda abierta en esta
                 <Link
-                  href={`/start/pedidos/pedidosC?${new URLSearchParams({
-                    pedidoId: String(params.value ?? ""),
-                    from: "pedidosList",
-                    filtro: filtroCampo,
-                    busqueda,
-                  })}`}
-                  target="_blank"
-                  rel="noopener"
-                  onClick={(e) => e.stopPropagation()}
+                  href={`/start/pedidos/pedidosC?pedidoId=${encodeURIComponent(params.value ?? "")}`}
+                  onClick={(e) => {
+                    // Ctrl/Cmd + clic: abrir en otra pestaña como un enlace normal
+                    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleSelection([String(params.value)]);
+                  }}
                   style={{ color: "#00796b", fontWeight: 600, textDecoration: "underline" }}
                 >
                   {params.value}
@@ -539,7 +624,7 @@ const Pedidos = () => {
               ),
             },
       ),
-    [filtroCampo, busqueda],
+    [handleSelection],
   );
 
   const handleNuevoPedido = () => {
