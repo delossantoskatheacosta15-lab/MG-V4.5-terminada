@@ -1555,8 +1555,11 @@ export const PedidosC = () => {
       pedido.AUTORIZADO === "S" ||
       pedido.AUTORIZADONOM === "APROBADO" ||
       (!retenido &&
-        String(pedido.COMENTARIO_CXC || "").trim().toUpperCase() ===
-          "AUTORIZADO SISTEMA");
+        // "AUTORIZADO SISTEMA" o "AUTORIZADO SISTEMA WEB"
+        String(pedido.COMENTARIO_CXC || "")
+          .trim()
+          .toUpperCase()
+          .startsWith("AUTORIZADO SISTEMA"));
     if (!autorizado) {
       const nombre =
         pedido.AUTORIZADONOM ||
