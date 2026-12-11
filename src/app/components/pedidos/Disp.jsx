@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import { Button, CircularProgress, Box } from "@mui/material";
 import Swal from "sweetalert2";
 import { Conexion } from "@/conexion";
+import { useAuth } from "@/context/authContext";
 
 export const Disp = ({
   pedidoId,
@@ -19,6 +20,7 @@ export const Disp = ({
   // Los errores sí se muestran.
   silencioso = false,
 }) => {
+  const { auth } = useAuth();
   const [actualizando, setActualizando] = useState(false);
 
   const verificarClienteMorosoInactivo = async () => {
@@ -84,7 +86,10 @@ export const Disp = ({
         DIVISION_GEOGRAFICA1:
           clienteP?.DIVISION_GEOGRAFICA1 || clienteP?.DIVISION_GEOGRAFICA || "",
         DIVISION_GEOGRAFICA2: clienteP?.DIVISION_GEOGRAFICA2 || "",
-        U_EDITADOPOR: clienteP?.U_EDITADOPOR || "",
+        // Si el pedido aún no tiene usuario, queda el de quien da DISP
+        // (para que en Cartera se vea quién lo envió)
+        U_EDITADOPOR:
+          clienteP?.U_EDITADOPOR || auth?.PER_Usuario || auth?.USUARIO || "",
         U_COMPESPECIAL: clienteP?.U_COMPESPECIAL || "NO",
         RUBRO1: clienteP?.RUBRO || clienteP?.RUBRO1 || "",
         RUBRO2: clienteP?.RUBRO2 || "",
