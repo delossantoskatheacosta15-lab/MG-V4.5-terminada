@@ -315,7 +315,9 @@ const ClientesTemp = () => {
         { method: "GET", headers: { "Content-Type": "application/json" } },
       );
       if (!response.ok) {
-        if (response.status === 404) return [];
+        // El backend responde 500 (o 404) cuando el cliente no tiene
+        // facturas: se muestra la tabla vacía en vez de un error
+        if (response.status === 404 || response.status === 500) return [];
         throw new Error(`Error HTTP ${response.status} al cargar facturas`);
       }
       const datos = await response.json();

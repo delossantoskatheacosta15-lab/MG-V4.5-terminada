@@ -186,6 +186,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
         }}
         slots={{
           noRowsOverlay: () => {
+            const sinFacturas = !facturas || facturas.length === 0;
             if (cargando) {
               return (
                 <Box
@@ -242,11 +243,13 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
                   alignItems: "center",
                   justifyContent: "center",
                   fontSize: "1rem",
-                  color: "#d32f2f",
+                  color: sinFacturas ? "#666" : "#d32f2f",
                   fontWeight: "bold",
                 }}
               >
-                No se encontraron resultados
+                {sinFacturas
+                  ? "Este cliente no tiene facturas"
+                  : "No se encontraron resultados"}
               </Box>
             );
             // VERIFICACIÓN EXPLÍCITA DE DATOS
