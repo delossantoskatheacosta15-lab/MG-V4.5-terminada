@@ -193,6 +193,9 @@ function MenuColumnaPedidos({ onFiltrar, ...props }) {
   );
 }
 
+// "Buscar por:" viene por Vendedor
+const CAMPO_INICIAL = "vendedor";
+
 const soloFecha = (valor) => fDate(valor).split(" ").slice(0, -1).join(" ");
 
 // Valores (como se ven en la tabla) que revisa cada campo del filtro
@@ -240,7 +243,7 @@ const Pedidos = () => {
   const router = useRouter();
   // Búsqueda y filtro se recuerdan al entrar a un pedido y volver
   const [busqueda, setBusqueda] = useEstadoRecordado("busqueda", "");
-  const [filtroCampo, setFiltroCampo] = useEstadoRecordado("filtroCampo", "todo");
+  const [filtroCampo, setFiltroCampo] = useEstadoRecordado("campoBusqueda", CAMPO_INICIAL);
   const [filterAnchorEl, setFilterAnchorEl] = useState(null);
   // Condiciones extra del cuadro de filtros (se cumplen todas): [{ campo, valor }]
   const [condiciones, setCondiciones] = useEstadoRecordado("condiciones", []);
@@ -434,11 +437,10 @@ const Pedidos = () => {
   };
 
   const handleFilterClick = (event) => {
-    // Las condiciones vacías (que quedaron de antes) se quitan; si no queda
-    // ninguna con valor, el cuadro abre con una por Vendedor
+    // Las condiciones vacías que quedaron de antes se quitan
     setCondiciones((prev) => {
       const conValor = prev.filter((c) => String(c.valor ?? "").trim());
-      return conValor.length ? conValor : [{ campo: "vendedor", valor: "" }];
+      return conValor.length === prev.length ? prev : conValor;
     });
     setFilterAnchorEl(event.currentTarget);
   };
@@ -450,11 +452,8 @@ const Pedidos = () => {
       setCondiciones((prev) => {
         const sinValor = (c) => !String(c.valor ?? "").trim();
         if (prev.some((c) => c.campo === campo && sinValor(c))) return prev;
-        // Una condición vacía sin columna (o la de Vendedor vacía que trae
-        // el cuadro) se reemplaza en vez de dejarla de sobra
-        const libre = prev.findIndex(
-          (c) => sinValor(c) && (!c.campo || c.campo === "vendedor"),
-        );
+        // Una condición vacía sin columna se usa en vez de dejarla de sobra
+        const libre = prev.findIndex((c) => sinValor(c) && !c.campo);
         if (libre >= 0) {
           return prev.map((c, k) => (k === libre ? { campo, valor: "" } : c));
         }
@@ -478,18 +477,15 @@ const Pedidos = () => {
     irAPrimeraPagina();
   };
   const agregarCondicion = () =>
-    // La primera viene por Vendedor; las demás sin columna, para escogerla
-    setCondiciones((prev) => [
-      ...prev,
-      { campo: prev.some((c) => c.campo === "vendedor") ? "" : "vendedor", valor: "" },
-    ]);
+    // Sin campo escogido: el usuario selecciona la columna que quiera
+    setCondiciones((prev) => [...prev, { campo: "", valor: "" }]);
   const quitarCondicion = (indice) => {
     setCondiciones((prev) => prev.filter((_, k) => k !== indice));
     irAPrimeraPagina();
   };
   const quitarTodosLosFiltros = () => {
     setCondiciones([]);
-    setFiltroCampo("todo");
+    setFiltroCampo(CAMPO_INICIAL);
     irAPrimeraPagina();
   };
 
@@ -563,7 +559,7 @@ const Pedidos = () => {
     setTotalRecords(0);
     setPaginationModel((prev) => ({ ...prev, page: 0 }));
     setBusqueda("");
-    setFiltroCampo("todo");
+    setFiltroCampo(CAMPO_INICIAL);
     setCondiciones([]);
     loadBlock(0, true);
   };
@@ -622,7 +618,7 @@ const Pedidos = () => {
                               fontWeight: 600,
                               whiteSpace: "nowrap",
                               color:
-                                filtroCampo !== "todo" || condicionesActivas.length > 0
+                                filtroCampo !== CAMPO_INICIAL || condicionesActivas.length > 0
                                   ? "primary.main"
                                   : "#d32f2f",
                               borderRight: "1px solid rgba(0,0,0,0.15)",
@@ -810,7 +806,7 @@ const Pedidos = () => {
                     <Button
                       size="small"
                       color="error"
-                      disabled={condiciones.length === 0 && filtroCampo === "todo"}
+                      disabled={condiciones.length === 0 && filtroCampo === CAMPO_INICIAL}
                       onClick={quitarTodosLosFiltros}
                       sx={{ textTransform: "none", fontWeight: 600 }}
                     >
@@ -819,11 +815,11 @@ const Pedidos = () => {
                   </Box>
                 </Popover>
 
-                {filtroCampo !== "todo" && (
+                {![CAMPO_INICIAL, "todo"].includes(filtroCampo) && (
                   <Chip
                     label={`Filtrando por: ${NOMBRES_FILTRO[filtroCampo] || "Todo"}`}
                     size="small"
-                    onDelete={() => setFiltroCampo("todo")}
+                    onDelete={() => setFiltroCampo(CAMPO_INICIAL)}
                     sx={{ ml: 1 }}
                   />
                 )}
