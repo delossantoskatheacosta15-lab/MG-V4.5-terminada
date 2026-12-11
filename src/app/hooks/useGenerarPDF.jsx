@@ -94,6 +94,10 @@ const useGenerarPDF = (
     let direcembarque = "";
     let RUBRO1 = "";
     let RUBRO2 = "";
+    // Pedido original (P.ORI): al separar o pasar pendientes a un pedido
+    // nuevo, el número del pedido del que salió queda en RUBRO3. El servicio
+    // de impresión no lo trae, por eso se toma del encabezado del pedido.
+    let RUBRO3 = String(clienteP?.RUBRO3 || "").trim();
     let pendiente = "";
 
     if (datosPedido.length > 0) {
@@ -103,6 +107,7 @@ const useGenerarPDF = (
       fecha_hora_credito = datosPedido[0].fecha_hora_credito || "";
       RUBRO1 = datosPedido[0].rubro1 || "";
       RUBRO2 = datosPedido[0].rubro2 || "";
+      RUBRO3 = String(datosPedido[0].rubro3 || RUBRO3 || "").trim();
       direcembarque = datosPedido[0].direcembarque || "";
       pendiente = datosPedido[0].pendiente || "";
 
@@ -224,7 +229,7 @@ const useGenerarPDF = (
 
       pdf.setFontSize(8);
       pdf.text(`DOC2:  ${RUBRO1}`, 290, 89);
-      pdf.text(`P.ORI:  ${RUBRO1}`, 450, 89);
+      pdf.text(`P.ORI:  ${RUBRO3}`, 450, 89);
       pdf.text(
         `CIUDAD PPAL:  ${clienteP.CIUDAD || ""}--${clienteP.DEPTO || ""}`,
         12,
