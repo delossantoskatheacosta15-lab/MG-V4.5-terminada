@@ -22,11 +22,23 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
     return new Date(dateString).toLocaleDateString("es-ES", options);
   };
 
+  // Texto largo en un solo renglón: se corta con "…" y se ve completo al
+  // pasar el mouse
+  const textoCompletoAlPasar = (params) =>
+    params.value ? (
+      <span
+        title={String(params.value)}
+        style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+      >
+        {params.value}
+      </span>
+    ) : null;
+
   const columnsF = [
     {
       field: "FACTURA",
       headerName: "FACTURA",
-      width: 150,
+      width: 140,
       renderCell: (params) => {
         const { value } = params;
         if (!value) return null;
@@ -39,7 +51,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
             rel="noopener noreferrer"
             underline="hover"
             title="Abrir PDF de remisión"
-            sx={{ fontWeight: 500 }}
+            sx={{ fontWeight: 500, whiteSpace: "nowrap" }}
           >
             {value}
           </MuiLink>
@@ -49,14 +61,14 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
     {
       field: "FECHA_DESPACHO",
       headerName: "FECHA",
-      width: 190,
+      width: 110,
       renderCell: (params) => fDate(params.value),
     },
-    { field: "ANULADA", headerName: "AN", width: 100 },
+    { field: "ANULADA", headerName: "AN", width: 40, disableColumnMenu: true },
     {
       field: "PRECIO_TOTAL",
       headerName: "V. FACT",
-      width: 130,
+      width: 75,
       type: "number",
       valueFormatter: (value) => {
         const numero = Number(value) || 0;
@@ -67,15 +79,15 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
     {
       field: "PEDIDO",
       headerName: "PEDIDO",
-      width: 130,
+      width: 85,
       cellClassName: "pedido-cell",
     },
-    { field: "ARTICULO", headerName: "ARTÍCULO", width: 150 },
-    { field: "DESCRIPCION", headerName: "DESCRIPCIÓN", width: 700 },
+    { field: "ARTICULO", headerName: "ARTÍCULO", width: 80 },
+    { field: "DESCRIPCION", headerName: "DESCRIPCIÓN", width: 200, renderCell: textoCompletoAlPasar },
     {
       field: "CANTIDAD",
       headerName: "CANT",
-      width: 120,
+      width: 50, disableColumnMenu: true,
       type: "number",
       valueFormatter: (value) => {
         const numero = Number(value) || 0;
@@ -93,7 +105,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
     {
       field: "PRECIO_UNITARIO",
       headerName: "PRECIO UNI.",
-      width: 160,
+      width: 75,
       type: "number",
       valueFormatter: (value) => {
         const numero = Number(value) || 0;
@@ -104,7 +116,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
     {
       field: "PORCIVA",
       headerName: "%IVA",
-      width: 100,
+      width: 50, disableColumnMenu: true,
       type: "number",
       valueFormatter: (value) => {
         const numero = Number(value) || 0;
@@ -115,7 +127,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
     {
       field: "PORDESC",
       headerName: "%DESC",
-      width: 120,
+      width: 55, disableColumnMenu: true,
       type: "number",
       valueFormatter: (value) => {
         const numero = Number(value) || 0;
@@ -133,13 +145,13 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
     {
       field: "VDESC",
       headerName: "V DESC",
-      width: 100,
+      width: 50, disableColumnMenu: true,
       type: "number",
     },
     {
       field: "TOTAL_MERCADERIA",
       headerName: "V. TOTAL ",
-      width: 140,
+      width: 75,
       type: "number",
       valueFormatter: (value) => {
         const numero = Number(value) || 0;
@@ -147,10 +159,10 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
         return redondeado.toLocaleString("es-CO", { useGrouping: "always" });
       },
     },
-    { field: "IDRUTERO", headerName: "ID RUTERO", width: 130 },
-    { field: "IDGUIA", headerName: "ID GUÍA", width: 130 },
-    { field: "OBSERVACIONES", headerName: "OBSERVACIONES", width: 400 },
-    { field: "RUBRO1", headerName: "DOCS 2", width: 200 },
+    { field: "IDRUTERO", headerName: "ID RUTERO", width: 50 },
+    { field: "IDGUIA", headerName: "ID GUÍA", width: 50 },
+    { field: "OBSERVACIONES", headerName: "OBSERVACIONES", width: 150, renderCell: textoCompletoAlPasar },
+    { field: "RUBRO1", headerName: "DOCS 2", width: 50, renderCell: textoCompletoAlPasar },
   ];
 
   return (
@@ -181,8 +193,15 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
             paginationModel: { page: 0, pageSize: 10 },
           },
         }}
+        // Un renglón por fila, del mismo alto que la ficha de Pedidos
+        getRowHeight={() => 44}
         sx={{
           minHeight: "400px", // ✅ Altura mínima también en el DataGrid
+          "& .MuiDataGrid-cell, & .MuiDataGrid-cell > *": {
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+          },
         }}
         slots={{
           noRowsOverlay: () => {
