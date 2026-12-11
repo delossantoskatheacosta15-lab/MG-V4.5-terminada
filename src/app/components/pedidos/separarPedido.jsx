@@ -209,8 +209,8 @@ const SepararPedido = ({
           String(datosPedido.DIVISION_GEOGRAFICA1 || "").trim() || "",
         DIVISION_GEOGRAFICA2:
           String(datosPedido.DIVISION_GEOGRAFICA2 || "").trim() || "",
-        U_CREADOPOR: String(auth?.USUARIO || "").trim() || "",
-        U_EDITADOPOR: String(auth?.USUARIO || "").trim() || "",
+        U_CREADOPOR: String((auth?.PER_Usuario || auth?.USUARIO) || "").trim() || "",
+        U_EDITADOPOR: String((auth?.PER_Usuario || auth?.USUARIO) || "").trim() || "",
         RUBRO1: String(datosPedido.RUBRO1 || "").trim() || "",
         RUBRO2: String(datosPedido.RUBRO2 || "").trim() || "",
         RUBRO3: String(pedidoId || "").trim() || "",

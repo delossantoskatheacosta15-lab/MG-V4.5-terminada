@@ -240,8 +240,8 @@ const Pendientes = ({
           String(pedidoOriginal.DIVISION_GEOGRAFICA1 || "").trim() || "",
         DIVISION_GEOGRAFICA2:
           String(pedidoOriginal.DIVISION_GEOGRAFICA2 || "").trim() || "",
-        U_CREADOPOR: String(auth?.USUARIO || "").trim() || "",
-        U_EDITADOPOR: String(auth?.USUARIO || "").trim() || "",
+        U_CREADOPOR: String((auth?.PER_Usuario || auth?.USUARIO) || "").trim() || "",
+        U_EDITADOPOR: String((auth?.PER_Usuario || auth?.USUARIO) || "").trim() || "",
         RUBRO1: String(pedidoOriginal.RUBRO1 || "").trim(),
         RUBRO2: String(pedidoOriginal.RUBRO2 || "").trim(),
         RUBRO3: String(pedidoOriginalId || "").trim(),
@@ -449,7 +449,7 @@ const Pendientes = ({
             String(
               datosOriginalActual.VENDEDOR || pedidoOriginal.VENDEDOR || "",
             ).trim() || "",
-          U_EDITADOPOR: String(auth?.USUARIO || "").trim() || "",
+          U_EDITADOPOR: String((auth?.PER_Usuario || auth?.USUARIO) || "").trim() || "",
           RUBRO1: String(
             datosOriginalActual.RUBRO1 || pedidoOriginal.RUBRO1 || "",
           ).trim(),
@@ -505,7 +505,7 @@ const Pendientes = ({
           `${
             Conexion.url
           }/pedidos/actualizacion_puntual/${pedidoOriginalId}?sw=1&usuario=${
-            auth?.USUARIO
+            (auth?.PER_Usuario || auth?.USUARIO)
           }`,
           {
             method: "POST",
@@ -532,8 +532,8 @@ const Pendientes = ({
           FECHA_PEDIDO: fechaActual,
           DIVISION_GEOGRAFICA1: pedidoOriginal.DIVISION_GEOGRAFICA1,
           DIVISION_GEOGRAFICA2: pedidoOriginal.DIVISION_GEOGRAFICA2,
-          U_CREADOPOR: auth?.USUARIO,
-          U_EDITADOPOR: auth?.USUARIO,
+          U_CREADOPOR: (auth?.PER_Usuario || auth?.USUARIO),
+          U_EDITADOPOR: (auth?.PER_Usuario || auth?.USUARIO),
           RUBRO1: pedidoOriginal.RUBRO1 || "",
           RUBRO2: pedidoOriginal.RUBRO2 || "",
           RUBRO3: pedidoOriginalId,

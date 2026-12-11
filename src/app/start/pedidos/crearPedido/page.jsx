@@ -226,7 +226,7 @@ const CrearPedido = () => {
           selectedClient.CIUDAD_CODIGO ||
           "",
         U_CREADOPOR: auth?.PER_Usuario,
-        U_EDITADOPOR: auth?.USUARIO || "",
+        U_EDITADOPOR: (auth?.PER_Usuario || auth?.USUARIO) || "",
         RUBRO1: selectedClient.RUBRO1 || selectedClient.RUBRO || "",
         RUBRO2: selectedClient.RUBRO2 || "",
         RUBRO3: selectedClient.RUBRO3 || "",

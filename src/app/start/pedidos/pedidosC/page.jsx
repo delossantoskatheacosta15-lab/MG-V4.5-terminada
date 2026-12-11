@@ -1691,7 +1691,7 @@ export const PedidosC = () => {
         const responseImpreso = await fetch(
           `${Conexion.url}/pedidos/actualizacion_puntual/${
             clienteP.PEDIDO
-          }?sw=2&usuario=${auth?.USUARIO || "sistema"}`,
+          }?sw=2&usuario=${(auth?.PER_Usuario || auth?.USUARIO) || "sistema"}`,
           {
             method: "POST",
             headers: {
@@ -5453,7 +5453,7 @@ export const PedidosC = () => {
                   pedidoSinEdicion
                 }
                 pedidoId={clienteP?.PEDIDO}
-                usuario={auth?.USUARIO}
+                usuario={(auth?.PER_Usuario || auth?.USUARIO)}
                 esEspecial={esEspecial}
                 onEspecialChange={(nuevoEstado) => {
                   setEsEspecial(nuevoEstado);
@@ -5470,7 +5470,7 @@ export const PedidosC = () => {
                 disabled={!clienteP?.PEDIDO || pedidoSoloConsulta}
                 esRedireccionDesdeCrear={esRedireccionDesdeCrear}
                 onCancelarExitoso={handleCancelarExitoso}
-                usuario={auth?.USUARIO}
+                usuario={(auth?.PER_Usuario || auth?.USUARIO)}
                 urlBase={Conexion.url}
               />
               <Disp
