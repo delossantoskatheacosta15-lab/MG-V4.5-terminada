@@ -5559,7 +5559,17 @@ export const PedidosC = () => {
                 <Grid size={{ xs: 4, sm: 3 }}>
                   <Typography variant="body1">
                     Autorización:
-                    <strong style={{ color: "#008000" }}>
+                    {/* Mismos colores que la lista de pedidos */}
+                    <strong
+                      style={{
+                        color:
+                          clienteP?.AUTORIZADONOM === "APROBADO"
+                            ? "#008000"
+                            : clienteP?.AUTORIZADONOM === "RETENIDO"
+                              ? "#d32f2f"
+                              : "#000000",
+                      }}
+                    >
                       {" "}
                       {clienteP?.AUTORIZADONOM || ""}
                     </strong>
