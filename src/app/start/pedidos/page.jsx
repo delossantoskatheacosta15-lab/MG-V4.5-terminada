@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/authContext";
 import Banner from "@/app/components/banner/Banner";
 import BotonExcel from "../../hooks/useExportoExcel";
-import { GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
+import { GridCloseIcon } from "@mui/x-data-grid";
 import DataGrid from "@/app/components/tablas/DataGridRecordado";
 import useEstadoRecordado from "@/app/hooks/useEstadoRecordado";
 import { esES } from "@mui/x-data-grid/locales";
@@ -586,7 +586,8 @@ const Pedidos = () => {
             <Paper
               elevation={1}
               sx={{
-                p: 2,
+                px: 2,
+                py: 1.5,
                 mb: 2,
                 display: "flex",
                 alignItems: "center",
@@ -604,7 +605,7 @@ const Pedidos = () => {
                   value={busqueda}
                   onChange={handleBusquedaChange}
                   inputRef={inputRef}
-                  sx={{ flex: 1 }}
+                  sx={{ flex: 1, maxWidth: 720 }}
                   slotProps={{
                     input: {
                       startAdornment: (
@@ -842,63 +843,36 @@ const Pedidos = () => {
                   ) : null,
                 )}
               </Box>
+              {/* Botones al lado del buscador */}
+              <Box sx={{ display: "flex", gap: 1.5, ml: "auto", flexShrink: 0 }}>
+                <Button
+                  title="Actualizar tabla pedidos"
+                  variant="outlined"
+                  onClick={handleActualizar}
+                  disabled={cargando}
+                  sx={{
+                    color: "#1976d2",
+                    borderColor: "#1976d2",
+                    "&:hover": {
+                      backgroundColor: "#1976d222",
+                      borderColor: "#115293",
+                      color: "#115293",
+                    },
+                  }}
+                >
+                  {cargando ? "Cargando..." : "Actualizar"}
+                </Button>
+                <Button
+                  title="Crear nuevo pedido"
+                  variant="outlined"
+                  onClick={handleNuevoPedido}
+                  disabled={cargando}
+                >
+                  Nuevo
+                </Button>
+                <BotonExcel datos={filteredOrders} disabled={cargando} />
+              </Box>
             </Paper>
-            <Grid2
-              container
-              spacing={2}
-              sx={{
-                alignItems: "center",
-                justifyContent: "space-between",
-                mb: 2,
-                width: "100%"
-              }}>
-              <Grid2 sx={{ flexGrow: 1 }}>
-                <h2 style={{ margin: 0, overflow: "hidden" }}>
-                  <strong>PEDIDOS</strong>
-                </h2>
-              </Grid2>
-
-              <Grid2 sx={{ flexGrow: 1 }}>
-                <Grid2 container spacing={2} sx={{
-                  justifyContent: "flex-end"
-                }}>
-                  <Grid2>
-                    <Button
-                      title="Actualizar tabla pedidos"
-                      variant="outlined"
-                      fullWidth
-                      onClick={handleActualizar}
-                      disabled={cargando}
-                      sx={{
-                        color: "#1976d2",
-                        borderColor: "#1976d2",
-                        "&:hover": {
-                          backgroundColor: "#1976d222",
-                          borderColor: "#115293",
-                          color: "#115293",
-                        },
-                      }}
-                    >
-                      {cargando ? "Cargando..." : "Actualizar"}
-                    </Button>
-                  </Grid2>
-                  <Grid2>
-                    <Button
-                      title="Crear nuevo pedido"
-                      variant="outlined"
-                      fullWidth
-                      onClick={handleNuevoPedido}
-                      disabled={cargando}
-                    >
-                      Nuevo
-                    </Button>
-                  </Grid2>
-                  <Grid2>
-                    <BotonExcel datos={filteredOrders} disabled={cargando} />
-                  </Grid2>
-                </Grid2>
-              </Grid2>
-            </Grid2>
             <Grid2 sx={{ flexGrow: 1, marginBottom: 2, width: "100%" }}>
               <Box sx={{ width: "100%" }}>
                 <DataGrid
@@ -936,7 +910,6 @@ const Pedidos = () => {
                     },
                   }}
                   slots={{
-                    toolbar: GridToolbar,
                     noRowsOverlay: () => {
                       if (cargando && filteredOrders.length === 0) {
                         return (
@@ -1003,7 +976,9 @@ const Pedidos = () => {
                     },
                   }}
                   autoHeight
-                  showToolbar />
+                  // Siempre compacta y sin barra de columnas/densidad/exportar
+                  density="compact"
+                />
                 {cargando && filteredOrders.length > 0 && (
                   <Box sx={{ px: 2, py: 1.5 }}>
                     <LinearProgress
