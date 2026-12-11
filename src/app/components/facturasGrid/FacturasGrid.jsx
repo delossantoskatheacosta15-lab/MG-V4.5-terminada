@@ -38,7 +38,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
     {
       field: "FACTURA",
       headerName: "FACTURA",
-      width: 140,
+      width: 105,
       renderCell: (params) => {
         const { value } = params;
         if (!value) return null;
@@ -61,14 +61,14 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
     {
       field: "FECHA_DESPACHO",
       headerName: "FECHA",
-      width: 110,
+      width: 108,
       renderCell: (params) => fDate(params.value),
     },
-    { field: "ANULADA", headerName: "AN", width: 40, disableColumnMenu: true },
+    { field: "ANULADA", headerName: "AN", width: 48 },
     {
       field: "PRECIO_TOTAL",
       headerName: "V. FACT",
-      width: 75,
+      width: 82,
       type: "number",
       valueFormatter: (value) => {
         const numero = Number(value) || 0;
@@ -79,15 +79,15 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
     {
       field: "PEDIDO",
       headerName: "PEDIDO",
-      width: 85,
+      width: 98,
       cellClassName: "pedido-cell",
     },
-    { field: "ARTICULO", headerName: "ARTÍCULO", width: 80 },
-    { field: "DESCRIPCION", headerName: "DESCRIPCIÓN", width: 200, renderCell: textoCompletoAlPasar },
+    { field: "ARTICULO", headerName: "CÓDIGO", width: 90 },
+    { field: "DESCRIPCION", headerName: "DESCRIPCIÓN", width: 142, renderCell: textoCompletoAlPasar },
     {
       field: "CANTIDAD",
       headerName: "CANT",
-      width: 50, disableColumnMenu: true,
+      width: 66,
       type: "number",
       valueFormatter: (value) => {
         const numero = Number(value) || 0;
@@ -104,8 +104,8 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
     },
     {
       field: "PRECIO_UNITARIO",
-      headerName: "PRECIO UNI.",
-      width: 75,
+      headerName: "P. UNIT",
+      width: 78,
       type: "number",
       valueFormatter: (value) => {
         const numero = Number(value) || 0;
@@ -115,8 +115,8 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
     },
     {
       field: "PORCIVA",
-      headerName: "%IVA",
-      width: 50, disableColumnMenu: true,
+      headerName: "IVA %",
+      width: 66,
       type: "number",
       valueFormatter: (value) => {
         const numero = Number(value) || 0;
@@ -126,8 +126,8 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
     },
     {
       field: "PORDESC",
-      headerName: "%DESC",
-      width: 55, disableColumnMenu: true,
+      headerName: "DTO %",
+      width: 70,
       type: "number",
       valueFormatter: (value) => {
         const numero = Number(value) || 0;
@@ -144,14 +144,14 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
     },
     {
       field: "VDESC",
-      headerName: "V DESC",
-      width: 50, disableColumnMenu: true,
+      headerName: "V. DTO",
+      width: 70,
       type: "number",
     },
     {
       field: "TOTAL_MERCADERIA",
-      headerName: "V. TOTAL ",
-      width: 75,
+      headerName: "V. TOTAL",
+      width: 90,
       type: "number",
       valueFormatter: (value) => {
         const numero = Number(value) || 0;
@@ -159,11 +159,24 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
         return redondeado.toLocaleString("es-CO", { useGrouping: "always" });
       },
     },
-    { field: "IDRUTERO", headerName: "ID RUTERO", width: 50 },
-    { field: "IDGUIA", headerName: "ID GUÍA", width: 50 },
-    { field: "OBSERVACIONES", headerName: "OBSERVACIONES", width: 150, renderCell: textoCompletoAlPasar },
-    { field: "RUBRO1", headerName: "DOCS 2", width: 50, renderCell: textoCompletoAlPasar },
+    { field: "IDRUTERO", headerName: "RUTERO", width: 86 },
+    { field: "IDGUIA", headerName: "GUÍA", width: 62 },
+    { field: "OBSERVACIONES", headerName: "NOTAS", width: 130, renderCell: textoCompletoAlPasar },
+    { field: "RUBRO1", headerName: "DOCS 2", width: 82, renderCell: textoCompletoAlPasar },
   ];
+
+  // En pantallas pequeñas cada columna puede bajar hasta el 70% de su ancho,
+  // así caben las 17 sin correr a la derecha. Factura y fecha siempre se ven
+  // completas; descripción y notas ceden más (se ven completas al pasar el mouse).
+  const MINIMOS = { FACTURA: 88, FECHA_DESPACHO: 88, PEDIDO: 78, DESCRIPCION: 100, OBSERVACIONES: 52 };
+  // Se reparten aquí (y no con el ajuste general de las tablas) para poder
+  // fijar esos mínimos
+  const columnas = columnsF.map((c) => ({
+    ...c,
+    width: undefined,
+    flex: c.width,
+    minWidth: MINIMOS[c.field] ?? Math.round(c.width * 0.7),
+  }));
 
   return (
     <Paper
@@ -182,7 +195,8 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
         recordarComo={recordarComo}
         density="compact"
         rows={cargando || !facturas ? [] : ordenarPorFechaDesc(facturas, "FECHA_DESPACHO")}
-        columns={columnsF}
+        columns={columnas}
+        ajustarColumnas={false}
         loading={cargando}
         autoHeight // ✅ Añadir esta prop
         getRowId={(row) => row.ID}
@@ -195,8 +209,28 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
         }}
         // Un renglón por fila, del mismo alto que la ficha de Pedidos
         getRowHeight={() => 44}
+        // Son 17 columnas: sin el menú ⋮ los títulos caben completos (se
+        // sigue ordenando con clic en el título)
+        disableColumnMenu
         sx={{
           minHeight: "400px", // ✅ Altura mínima también en el DataGrid
+          // Títulos en un solo renglón
+          "& .MuiDataGrid-columnHeaderTitle": {
+            whiteSpace: "nowrap",
+            fontWeight: "bold",
+          },
+          // Pantallas medianas y pequeñas: letra y márgenes un poco menores
+          // para que las 17 columnas y sus títulos quepan completos
+          "@media (max-width: 1800px)": {
+            fontSize: "0.8rem",
+            "& .MuiDataGrid-columnHeaderTitle": { fontSize: "0.74rem" },
+            "& .MuiDataGrid-cell, & .MuiDataGrid-columnHeader": { px: "5px !important" },
+          },
+          "@media (max-width: 1400px)": {
+            fontSize: "0.74rem",
+            "& .MuiDataGrid-columnHeaderTitle": { fontSize: "0.68rem" },
+            "& .MuiDataGrid-cell, & .MuiDataGrid-columnHeader": { px: "4px !important" },
+          },
           "& .MuiDataGrid-cell, & .MuiDataGrid-cell > *": {
             whiteSpace: "nowrap",
             overflow: "hidden",
