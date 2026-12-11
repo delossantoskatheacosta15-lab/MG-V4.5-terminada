@@ -434,10 +434,12 @@ const Pedidos = () => {
   };
 
   const handleFilterClick = (event) => {
-    // Si no hay condiciones, el cuadro abre con una por Vendedor
-    setCondiciones((prev) =>
-      prev.length === 0 ? [{ campo: "vendedor", valor: "" }] : prev,
-    );
+    // Las condiciones vacías (que quedaron de antes) se quitan; si no queda
+    // ninguna con valor, el cuadro abre con una por Vendedor
+    setCondiciones((prev) => {
+      const conValor = prev.filter((c) => String(c.valor ?? "").trim());
+      return conValor.length ? conValor : [{ campo: "vendedor", valor: "" }];
+    });
     setFilterAnchorEl(event.currentTarget);
   };
 
