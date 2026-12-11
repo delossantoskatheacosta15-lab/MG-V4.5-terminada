@@ -2,7 +2,7 @@
 
 import React, { useCallback, useState, useEffect } from "react";
 import PropTypes from "prop-types";
-import { DataGrid } from "@mui/x-data-grid";
+import DataGridRecordado from "../tablas/DataGridRecordado";
 import {
   Box,
   Paper,
@@ -41,14 +41,14 @@ const Pendientes = ({
     {
       field: "DESCRIPCION",
       headerName: "REFERENCIA",
-      width: 450,
+      width: 300,
       editable: false,
     },
     { field: "Em", headerName: "EMP", width: 75, editable: false },
     {
       field: "CPed",
       headerName: "CPed",
-      width: 60,
+      width: 70,
       type: "number",
       editable: false,
       valueFormatter: (value) => {
@@ -59,7 +59,7 @@ const Pendientes = ({
     {
       field: "AFACT",
       headerName: "AFACT",
-      width: 70,
+      width: 75,
       type: "number",
       editable: false,
       valueFormatter: (value) => {
@@ -70,7 +70,7 @@ const Pendientes = ({
     {
       field: "CDesp",
       headerName: "CDesp",
-      width: 70,
+      width: 75,
       type: "number",
       editable: false,
       valueFormatter: (value) => {
@@ -81,7 +81,7 @@ const Pendientes = ({
     {
       field: "PRECIO",
       headerName: "PRECIO",
-      width: 110,
+      width: 95,
       valueFormatter: (value) => {
         if (value == null) return "";
         const precio = Number(value).toFixed(0);
@@ -93,7 +93,7 @@ const Pendientes = ({
     {
       field: "PActual",
       headerName: "P. ACTUAL",
-      width: 110,
+      width: 100,
       valueFormatter: (value) => {
         if (value == null) return "";
         const precio = Number(value).toFixed(0);
@@ -105,7 +105,7 @@ const Pendientes = ({
     {
       field: "DIF",
       headerName: "DIF",
-      width: 80,
+      width: 70,
       valueFormatter: (value) => {
         if (value == null || value === undefined) return "";
         const valorAbsoluto = Math.abs(Number(value));
@@ -127,7 +127,7 @@ const Pendientes = ({
     {
       field: "PORC_DCTO",
       headerName: "DESC",
-      width: 60,
+      width: 70,
       valueFormatter: (value) => {
         if (value == null) return "";
         const precio = Number(value).toFixed(1);
@@ -139,7 +139,7 @@ const Pendientes = ({
     {
       field: "PORC_IMPUESTO",
       headerName: "IVA",
-      width: 30,
+      width: 55,
       valueFormatter: (value) => {
         const iva = Number(value).toFixed(1);
         return `${parseFloat(iva).toLocaleString("es-CO", { useGrouping: "always" })}`;
@@ -150,7 +150,7 @@ const Pendientes = ({
     {
       field: "DISP",
       headerName: "DISP",
-      width: 100,
+      width: 75,
       type: "number",
       renderCell: celdaDisp,
       editable: false,
@@ -173,6 +173,13 @@ const Pendientes = ({
         },
       );
 
+      // El backend responde 500 (o 404) cuando el pedido no tiene
+      // artículos pendientes: se muestra "No hay artículos pendientes"
+      if (response.status === 404 || response.status === 500) {
+        setProductosPendientes([]);
+        setError(false);
+        return;
+      }
       if (!response.ok) {
         throw new Error(`Error HTTP: ${response.status}`);
       }
@@ -685,9 +692,10 @@ const Pendientes = ({
         boxShadow: 4,
       }}
     >
-      <DataGrid
+      {/* Las columnas se acomodan al ancho: se ve todo sin correr a la derecha */}
+      <DataGridRecordado
+        recordarComo="articulosPendientes"
         density="compact"
-        rowHeight={44}
         rows={conIdFila(productosPendientes, "ARTICULO")}
         columns={columnsPendientes}
         pageSizeOptions={[20, 30, 40]}
