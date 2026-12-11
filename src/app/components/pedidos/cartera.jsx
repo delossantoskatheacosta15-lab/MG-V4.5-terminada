@@ -77,7 +77,7 @@ const CarteraModal = ({ open, onClose, pedidoId, nitcliente, onConfirm }) => {
             p: 1,
             border: "2px solid #000000",
           },
-        }
+        },
       }}
     >
       <DialogTitle sx={{ pb: 1 }}>
