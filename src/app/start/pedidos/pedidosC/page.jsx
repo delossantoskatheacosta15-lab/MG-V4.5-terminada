@@ -47,6 +47,7 @@ import {
   AccordionSummary,
   AccordionDetails,
   InputAdornment,
+  Tooltip,
 } from "@mui/material";
 import Swal from "sweetalert2";
 import { width } from "@mui/system";
@@ -1543,8 +1544,76 @@ export const PedidosC = () => {
     }
   };
 
+  // Solo se imprime un pedido APROBADO (AUTORIZADO = "S") que tenga algo a
+  // facturar. Devuelve el motivo por el que no se puede (o "" si se puede).
+  const motivoNoImprimir = (pedido, totalAFacturar) => {
+    if (!pedido?.PEDIDO) return "No hay un pedido cargado.";
+    const autorizado =
+      pedido.AUTORIZADO === "S" || pedido.AUTORIZADONOM === "APROBADO";
+    if (!autorizado) {
+      const nombre =
+        pedido.AUTORIZADONOM ||
+        { F: "RETENIDO", N: "NO TIENE" }[pedido.AUTORIZADO] ||
+        "sin autorización";
+      return `El pedido no está autorizado (Autorización: ${nombre}). Solo se pueden imprimir pedidos aprobados.`;
+    }
+    if (!(totalAFacturar > 0)) {
+      return "El pedido no tiene nada a facturar (el total a facturar es 0).";
+    }
+    return "";
+  };
+  const motivoBloqueoImpresion = motivoNoImprimir(
+    clienteP,
+    numericTotalAFacturar,
+  );
+
   const handleGenerarPDF = async () => {
     try {
+      // Se vuelve a revisar con los datos del servidor (otro usuario pudo
+      // cambiar la autorización o las cantidades mientras tanto)
+      if (clienteP?.PEDIDO) {
+        const [datosEncabezado, totalServidor] = await Promise.all([
+          obtenerEncabezadoPedido(clienteP.PEDIDO),
+          consultarTotalAFacturar(clienteP.PEDIDO),
+        ]);
+        const encabezado = Array.isArray(datosEncabezado)
+          ? datosEncabezado[0]
+          : datosEncabezado;
+        if (!encabezado || totalServidor === null) {
+          Swal.fire({
+            icon: "error",
+            title: "No se pudo imprimir",
+            text: "No se pudo revisar la autorización y el total a facturar del pedido. Intenta de nuevo.",
+            confirmButtonText: "Entendido",
+          });
+          return;
+        }
+        const motivo = motivoNoImprimir(
+          { ...encabezado, PEDIDO: clienteP.PEDIDO, AUTORIZADONOM: null },
+          totalServidor,
+        );
+        if (motivo) {
+          // Se muestra en pantalla la autorización al día
+          setClienteP((prev) => ({
+            ...prev,
+            AUTORIZADO: encabezado.AUTORIZADO,
+            AUTORIZADONOM:
+              { S: "APROBADO", F: "RETENIDO", N: "NO TIENE" }[
+                encabezado.AUTORIZADO
+              ] ||
+              encabezado.AUTORIZADO ||
+              prev.AUTORIZADONOM,
+          }));
+          Swal.fire({
+            icon: "warning",
+            title: "No se puede imprimir",
+            text: motivo,
+            confirmButtonText: "Entendido",
+          });
+          return;
+        }
+      }
+
       let datosParaImprimir =
         datosImpresion[0]?.PEDIDO === clienteP?.PEDIDO ? datosImpresion : [];
 
@@ -1640,10 +1709,18 @@ export const PedidosC = () => {
             return nuevoPedido;
           });
         } else {
-          console.warn("No se pudo marcar el pedido como impreso");
+          throw new Error(`HTTP ${responseImpreso.status}`);
         }
       } catch (error) {
+        // Si no queda marcado como impreso, no se imprime
         console.error("Error al marcar como impreso:", error);
+        Swal.fire({
+          icon: "error",
+          title: "No se pudo imprimir",
+          text: "No se pudo marcar el pedido como impreso. Intenta de nuevo.",
+          confirmButtonText: "Entendido",
+        });
+        return;
       }
 
       generarPDF(datosParaImprimir);
@@ -5332,23 +5409,29 @@ export const PedidosC = () => {
                 </Button>
               )}
 
-                <Button
-                  title="Generar PDF del pedido"
-                  aria-label="Generar PDF del pedido"
-                  variant="contained"
-                  sx={{
-                    color: "#ffffff",
-                    bgcolor: "#808080",
-                    "&:hover": { bgcolor: "#36454F" },
-                    width: "50px",
-                    minWidth: "50px",
-                    height: "35px",
-                  }}
-                  onClick={handleGenerarPDF}
-                  disabled={esRedireccionDesdeCrear || !clienteP?.PEDIDO}
+                <Tooltip
+                  title={motivoBloqueoImpresion || "Imprimir pedido"}
+                  arrow
                 >
-                  <PrintIcon />
-                </Button>
+                  <span>
+                  <Button
+                    aria-label="Imprimir pedido"
+                    variant="contained"
+                    sx={{
+                      color: "#ffffff",
+                      bgcolor: "#808080",
+                      "&:hover": { bgcolor: "#36454F" },
+                      width: "50px",
+                      minWidth: "50px",
+                      height: "35px",
+                    }}
+                    onClick={handleGenerarPDF}
+                    disabled={esRedireccionDesdeCrear || !!motivoBloqueoImpresion}
+                  >
+                    <PrintIcon />
+                  </Button>
+                  </span>
+                </Tooltip>
               <Especial
                 disabled={
                   esRedireccionDesdeCrear ||
