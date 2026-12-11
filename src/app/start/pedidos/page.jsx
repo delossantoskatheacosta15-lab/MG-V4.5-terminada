@@ -920,8 +920,11 @@ const Pedidos = () => {
                   rowSelectionModel={modeloSeleccion(selectedRows)}
                   getRowId={(row) => row.PEDIDO}
                   sx={{
+                    // Letra un poco más pequeña para que se vea toda la tabla
+                    fontSize: "0.78rem",
                     "& .MuiDataGrid-columnHeaderTitle": {
                       fontWeight: "bold",
+                      fontSize: "0.76rem",
                     },
                     "& .MuiDataGrid-virtualScroller": {
                       overflow: "hidden !important",
