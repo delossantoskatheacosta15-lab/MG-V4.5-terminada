@@ -194,8 +194,8 @@ function MenuColumnaPedidos({ onFiltrar, ...props }) {
   );
 }
 
-// "Buscar por:" viene por Vendedor
-const CAMPO_INICIAL = "vendedor";
+// "Buscar por:" viene en Todo; la persona escoge otro si quiere
+const CAMPO_INICIAL = "todo";
 
 const soloFecha = (valor) => fDate(valor).split(" ").slice(0, -1).join(" ");
 
@@ -245,7 +245,7 @@ const Pedidos = () => {
   const { setPedido } = useAuth();
   // Búsqueda y filtro se recuerdan al entrar a un pedido y volver
   const [busqueda, setBusqueda] = useEstadoRecordado("busqueda", "");
-  const [filtroCampo, setFiltroCampo] = useEstadoRecordado("campoBusqueda", CAMPO_INICIAL);
+  const [filtroCampo, setFiltroCampo] = useEstadoRecordado("buscarPor", CAMPO_INICIAL);
   const [filterAnchorEl, setFilterAnchorEl] = useState(null);
   // Condiciones extra del cuadro de filtros (se cumplen todas): [{ campo, valor }]
   const [condiciones, setCondiciones] = useEstadoRecordado("condiciones", []);
