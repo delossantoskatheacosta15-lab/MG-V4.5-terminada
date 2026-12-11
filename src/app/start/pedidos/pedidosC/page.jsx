@@ -3404,8 +3404,10 @@ export const PedidosC = () => {
     };
   };
 
-  // opciones.sinPreguntas = true (al cerrar con ✖): guarda sin preguntar nada.
-  // No actualiza disponibilidad ni envía a cartera (eso se hace con GUARDAR).
+  // opciones.sinPreguntas = true: guarda sin preguntar nada (antes de DISP).
+  // opciones.preguntarCartera = true (al cerrar con ✖): de todo lo anterior
+  // solo pregunta "¿Enviar a cartera?"; si dice Sí, actualiza la
+  // disponibilidad y lo envía.
   // Ojo: onClick pasa el evento como primer argumento, por eso se revisa === true.
   const guardarEncabezadoPedido = async (opciones) => {
     const sinPreguntas = opciones?.sinPreguntas === true;
@@ -3694,7 +3696,10 @@ export const PedidosC = () => {
         );
       };
 
-      if (actualizarDisp) {
+      // Actualiza la disponibilidad (se usa con "Sí" y también antes de
+      // enviar a cartera si no se había actualizado). Devuelve true si quedó.
+      const actualizarDisponibilidadAhora = async () => {
+        let ok = false;
         // Verificar cliente moroso/inactivo
         const tieneProblema = await verificarClienteMorosoInactivo(
           clienteP.CLIENTE,
@@ -3742,6 +3747,7 @@ export const PedidosC = () => {
             Swal.close();
 
             if (responseDisp.ok) {
+              ok = true;
               // Recargar productos para mostrar los nuevos valores de disponibilidad
               await recargarProductosDespuesDeGuardar(clienteP.PEDIDO);
             } else {
@@ -3765,15 +3771,25 @@ export const PedidosC = () => {
             });
           }
         }
+        return ok;
+      };
+
+      let dispActualizada = false;
+      if (actualizarDisp) {
+        dispActualizada = await actualizarDisponibilidadAhora();
       } else {
         // "No" → solo actualizar totales
         await enviarTotalesAlBackend(recalcularTotales());
       }
 
       // ¿Enviar a cartera? Solo si hay algo para facturar (total a facturar > 0)
-      const { isConfirmed: enviarCartera } = sinPreguntas ? { isConfirmed: false } : await Swal.fire({
+      // Al cerrar con ✖ también se pregunta (opciones.preguntarCartera).
+      const preguntarCartera = !sinPreguntas || opciones?.preguntarCartera === true;
+      const { isConfirmed: enviarCartera } = !preguntarCartera ? { isConfirmed: false } : await Swal.fire({
         title: "¿Enviar a cartera?",
-        text: "¿Deseas enviar este pedido a cartera?",
+        text: dispActualizada
+          ? "¿Deseas enviar este pedido a cartera?"
+          : "¿Deseas enviar este pedido a cartera? Antes se actualizará la disponibilidad.",
         icon: "question",
         showCancelButton: true,
         confirmButtonText: "Sí",
@@ -3790,6 +3806,11 @@ export const PedidosC = () => {
       if (!enviarCartera) {
         await avisoFinal();
       } else {
+        // Si no se actualizó la disponibilidad, se actualiza ahora para que
+        // cartera reciba el pedido con el total correcto.
+        if (!dispActualizada) {
+          dispActualizada = await actualizarDisponibilidadAhora();
+        }
         Swal.fire({
           title: "Enviando a cartera...",
           allowOutsideClick: false,
@@ -4890,7 +4911,10 @@ export const PedidosC = () => {
         // Si se está editando, primero se guarda (igual que con GUARDAR).
         // Si no se pudo guardar, el pedido se queda abierto para no perder nada.
         if (editandoEncabezado && !pedidoSinEdicion) {
-          const guardado = await guardarEncabezadoPedido({ sinPreguntas: true });
+          const guardado = await guardarEncabezadoPedido({
+            sinPreguntas: true,
+            preguntarCartera: true,
+          });
           if (!guardado?.success) return;
         }
         // Limpiar storage
