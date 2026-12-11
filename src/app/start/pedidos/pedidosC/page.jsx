@@ -3821,6 +3821,25 @@ export const PedidosC = () => {
             if (!respuestaCartera.ok) {
               throw new Error(`Error ${respuestaCartera.status}`);
             }
+            // Mostrar de una vez lo que decidió cartera (autorización y
+            // comentario), sin recargar la página
+            try {
+              const datosEnc = await obtenerEncabezadoPedido(clienteP.PEDIDO);
+              const enc = Array.isArray(datosEnc) ? datosEnc[0] : datosEnc;
+              if (enc) {
+                setClienteP((prev) => ({
+                  ...prev,
+                  AUTORIZADO: enc.AUTORIZADO ?? prev.AUTORIZADO,
+                  AUTORIZADONOM:
+                    { S: "APROBADO", F: "RETENIDO", N: "NO TIENE" }[
+                      enc.AUTORIZADO
+                    ] || prev.AUTORIZADONOM,
+                  COMENTARIO_CXC: enc.COMENTARIO_CXC ?? prev.COMENTARIO_CXC,
+                }));
+              }
+            } catch {
+              // si no se pudo consultar, se verá al recargar
+            }
             Swal.close();
             await avisoFinal({
               icon: "success",
@@ -5577,6 +5596,25 @@ export const PedidosC = () => {
                       {clienteP?.AUTORIZADONOM || ""}
                     </strong>
                   </Typography>
+                  {/* Comentario de cartera (p. ej. "AUTORIZADO SISTEMA WEB") */}
+                  {String(clienteP?.COMENTARIO_CXC || "").trim() && (
+                    <Typography variant="body2" sx={{ fontSize: "0.8rem" }}>
+                      Aut. sistema:
+                      <strong
+                        style={{
+                          color: String(clienteP.COMENTARIO_CXC)
+                            .trim()
+                            .toUpperCase()
+                            .startsWith("AUTORIZADO")
+                            ? "#008000"
+                            : "#000000",
+                        }}
+                      >
+                        {" "}
+                        {String(clienteP.COMENTARIO_CXC).trim()}
+                      </strong>
+                    </Typography>
+                  )}
                 </Grid>
 
                 <Grid size={{ xs: 4, sm: 1.5 }}>
