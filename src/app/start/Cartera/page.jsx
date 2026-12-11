@@ -953,7 +953,7 @@ const PedidosPendientesCartera = () => {
 
   // Estados locales
   const [busqueda, setBusqueda] = useEstadoRecordado("busqueda", "");
-  const [filtroEstado, setFiltroEstado] = useEstadoRecordado("filtroEstado", "retenidos");
+  const [filtroEstado, setFiltroEstado] = useEstadoRecordado("mostrarPedidos", "todos"); // por defecto: Todos
   const [columnVisibilityModel, setColumnVisibilityModel] = useState({});
   const [cargandoModal, setCargandoModal] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
