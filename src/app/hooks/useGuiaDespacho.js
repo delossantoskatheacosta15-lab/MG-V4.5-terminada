@@ -71,6 +71,8 @@ export const useGuiaDespacho = () => {
     fecha: "", // Fecha de creación
     hora: "", // Hora de creación
     digitadoPor: "", // Usuario que creó la guía
+    vendedor: "", // Vendedor del cliente (va en el PDF junto al remitente)
+    departamento: "", // Departamento del cliente (el PDF muestra CIUDAD-DEPARTAMENTO)
   });
 
   const [todosLosClientes, setTodosLosClientes] = useState([]); // Lista completa de clientes
@@ -174,6 +176,8 @@ export const useGuiaDespacho = () => {
       fecha,
       hora,
       digitadoPor,
+      vendedor: "",
+      departamento: "",
     });
 
     // 9. Resetear tab activo
@@ -631,6 +635,8 @@ export const useGuiaDespacho = () => {
             codigoCiudad: clienteEncontrado.CODCIU || "",
             destino: clienteEncontrado.DIRECCION || "",
             telefono: clienteEncontrado.TELEFONO1 || "",
+            vendedor: clienteEncontrado.NOMVENDEDOR || "",
+            departamento: clienteEncontrado.DEPARTAMENTO || "",
           }));
 
           await cargarFacturasDisponibles(codigoCliente);
@@ -813,6 +819,10 @@ export const useGuiaDespacho = () => {
           destino: guia.direccionguia || "",
           notas: guia.notasguia || "",
           transportador: guia.codtransportadorguia?.toString() || "",
+          // El conductor se guarda en codtransportador_ruta (0 = sin conductor)
+          conductor: guia.codtransportador_ruta
+            ? guia.codtransportador_ruta.toString()
+            : "",
           codigoCiudad: guia.codciudadguia || "",
           digitadoPor: guia.guiadigitadapor || "",
           fecha: guia.fechaguia
@@ -1018,6 +1028,7 @@ export const useGuiaDespacho = () => {
     const camposEncabezado = [
       "codCliente",
       "transportador",
+      "conductor",
       "destino",
       "codigoCiudad",
       "notas",
@@ -1037,7 +1048,7 @@ export const useGuiaDespacho = () => {
           valorguia: 0,
           guiadigitadapor: datosGuia.digitadoPor || obtenerNombreUsuario(),
           notasguia: datosGuia.notas,
-          codtransportador_ruta: 0,
+          codtransportador_ruta: parseInt(datosGuia.conductor) || 0,
         },
       };
     }
@@ -1558,7 +1569,7 @@ export const useGuiaDespacho = () => {
         valorguia: 0,
         guiadigitadapor: datosGuia.digitadoPor || obtenerNombreUsuario(),
         notasguia: datosGuia.notas || "",
-        codtransportador_ruta: 0,
+        codtransportador_ruta: parseInt(datosGuia.conductor) || 0,
       };
 
       const responseEncabezado = await fetch(`${Conexion.url}/guias/nueva`, {
@@ -1769,6 +1780,8 @@ export const useGuiaDespacho = () => {
           codigoCiudad: clienteEncontrado.CODCIU || "",
           destino: clienteEncontrado.DIRECCION || "",
           telefono: clienteEncontrado.TELEFONO1 || "",
+          vendedor: clienteEncontrado.NOMVENDEDOR || "",
+            departamento: clienteEncontrado.DEPARTAMENTO || "",
         }));
 
         buscarCliente(codigoCliente);
@@ -1781,6 +1794,8 @@ export const useGuiaDespacho = () => {
           codigoCiudad: "",
           destino: "",
           telefono: "",
+          vendedor: "",
+          departamento: "",
         }));
       }
 

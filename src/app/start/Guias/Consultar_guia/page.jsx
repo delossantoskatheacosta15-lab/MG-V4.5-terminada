@@ -287,7 +287,9 @@ export default function GuiaDespachoModerna() {
             destino: guia.direccionguia || "",
             telefono: guia.telefono || "",
             transportador: guia.codtransportadorguia?.toString() || "",
-            conductor: guia.codconductor?.toString() || "",
+            conductor: guia.codtransportador_ruta
+              ? guia.codtransportador_ruta.toString()
+              : "",
             notas: guia.notasguia || "",
             fecha: fechaCreacion
               .toLocaleDateString("es-ES", {

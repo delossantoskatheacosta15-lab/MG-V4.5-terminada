@@ -257,7 +257,13 @@ const PaginaOriginal = ({
     ["DESTINATARIO:", datosGuia?.nombreCliente || "", { color: "red" }],
     ["TELÉFONOS:", datosGuia?.telefono || ""],
     ["DIRECCIÓN DESTINATARIO:", datosGuia?.destino || ""],
-    ["CIUDAD Y DEPARTAMENTO:", datosGuia?.ciudad || ""],
+    [
+      "CIUDAD Y DEPARTAMENTO:",
+      [datosGuia?.ciudad, datosGuia?.departamento]
+        .filter(Boolean)
+        .join("-")
+        .toUpperCase(),
+    ],
     ["OBSERVACIONES:", datosGuia?.notas || ""],
     ["TRANSPORTADOR:", nombreTransportador || datosGuia?.transportador || ""],
     ["CONDUCTOR:", nombreConductor || datosGuia?.conductor || ""],
@@ -271,7 +277,7 @@ const PaginaOriginal = ({
             <Text style={g.remitenteEtiqueta}>REMITENTE:</Text>
             <Text style={g.remitenteEmpresa}>MIGUEL GOMEZ Y CIA S.A.S</Text>
             <Text style={g.remitenteTelefonos}>PBX: 444 15 99   FAX: 288 55 86</Text>
-            <Linea style={g.remitenteDigitador}>{datosGuia?.digitadoPor || ""}</Linea>
+            <Linea style={g.remitenteDigitador}>{datosGuia?.vendedor || ""}</Linea>
           </View>
           {camposDestinatario.map(([etiqueta, valor, extra], i) => (
             <View style={g.fila} key={etiqueta}>
