@@ -1398,9 +1398,15 @@ const CrearCotizacion = () => {
               onChange={(e) => setNotas(e.target.value)}
               variant="outlined"
               fullWidth
+              // Ocupa todo el alto de la tarjeta, parejo con la del cliente
+              sx={{ flex: 1 }}
               slotProps={{
                 input: {
-                  sx: { alignItems: "start" },
+                  sx: {
+                    alignItems: "start",
+                    height: "100%",
+                    "& textarea": { height: "100% !important", overflow: "auto !important" },
+                  },
                 }
               }}
             />
