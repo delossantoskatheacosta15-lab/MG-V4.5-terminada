@@ -1296,11 +1296,8 @@ const CrearCotizacion = () => {
           sx={{
             width: { xs: "100%", md: "80%" },
             display: "flex",
-            flexDirection: {
-              xs: "column",
-              md: "row",
-            },
-            gap: { xs: 0, md: 3 },
+            // Cliente a todo el ancho y Observaciones debajo
+            flexDirection: "column",
             mx: "auto",
             px: 2,
             overflowX: "hidden",
@@ -1310,8 +1307,14 @@ const CrearCotizacion = () => {
           <ClienteInfo
             cliente={selectedClient}
             tiposPedido={tiposPedido}
-            anchoDireccion={{ xl: 5 }}
-            anchoTipoPedido={{ xl: 7 }}
+            // Todo en una fila: NIT, nombre, dirección, tipo de pedido y GUARDAR
+            enUnaFila
+            anchos={{
+              nit: { sm: 4, lg: 1.5 },
+              nombre: { sm: 8, lg: 3 },
+              direccion: { sm: 5, lg: 3 },
+              tipoPedido: { sm: 7, lg: 4.5 },
+            }}
             selectedOrderType={selectedOrderType}
             handleSelectOrderType={handleSelectOrderType}
             accionTipoPedido={
@@ -1398,15 +1401,9 @@ const CrearCotizacion = () => {
               onChange={(e) => setNotas(e.target.value)}
               variant="outlined"
               fullWidth
-              // Ocupa todo el alto de la tarjeta, parejo con la del cliente
-              sx={{ flex: 1 }}
               slotProps={{
                 input: {
-                  sx: {
-                    alignItems: "start",
-                    height: "100%",
-                    "& textarea": { height: "100% !important", overflow: "auto !important" },
-                  },
+                  sx: { alignItems: "start" },
                 }
               }}
             />

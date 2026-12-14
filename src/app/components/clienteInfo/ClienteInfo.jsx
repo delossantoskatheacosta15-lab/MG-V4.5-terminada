@@ -32,11 +32,12 @@ const ClienteInfo = ({
   accionTitulo = null,
   // false: no escoger la primera dirección; el usuario la elige (Crear Pedido)
   autoSeleccionarDireccion = true,
-  // Ancho (de 12, por tamaño de pantalla: { lg: 5 }) de dirección y tipo de
-  // pedido cuando la tarjeta es angosta (p. ej. Crear Cotización); sin esto
-  // quedan como en Crear Pedido
-  anchoDireccion = null,
-  anchoTipoPedido = null,
+  // Anchos (de 12, por tamaño de pantalla, p. ej. { lg: 3 }) de nit, nombre,
+  // direccion y tipoPedido; sin esto quedan como en Crear Pedido
+  anchos = {},
+  // true: NIT y nombre a la misma altura que los campos de dirección y tipo
+  // (cuando todo va en una sola fila, p. ej. Crear Cotización)
+  enUnaFila = false,
 }) => {
   const [cargandoDirecciones, setCargandoDirecciones] = useState(false);
 
@@ -116,26 +117,29 @@ const ClienteInfo = ({
         {accionTitulo}
       </Box>
 
-      <Grid container spacing={1.5}>
+      {/* Todo en una sola cuadrícula: con anchos se puede dejar en una fila */}
+      <Grid container columnSpacing={1} rowSpacing={1.5}>
         {/*Nombre y NIT */}
-        <Grid size={12}>
-          <Grid container spacing={1}>
-            {/* NIT (mismo ancho que la dirección, para que todo quede en
-                columna) */}
-            <Grid size={{ xs: 12, sm: 4, ...(anchoDireccion || {}) }}>
+            {/* NIT */}
+            <Grid size={{ xs: 12, sm: 4, ...anchos.nit }}>
               <Box
                 sx={{
                   display: "flex",
-                  alignItems: "center"
+                  alignItems: enUnaFila ? "flex-start" : "center",
                 }}>
                 <BadgeIcon
-                  sx={{ mr: 1, fontSize: "1.2rem", color: "primary.main" }}
+                  sx={{
+                    mr: 1,
+                    fontSize: "1.2rem",
+                    color: "primary.main",
+                    mt: enUnaFila ? 0.5 : 0,
+                  }}
                 />
                 <Box sx={{ flex: 1 }}>
                   <Typography
                     variant="body2"
                     color="textSecondary"
-                    sx={{ fontSize: "0.7rem", lineHeight: 1 }}
+                    sx={{ fontSize: "0.7rem", lineHeight: 1, mb: enUnaFila ? 0.5 : 0 }}
                   >
                     NIT/ID
                   </Typography>
@@ -145,6 +149,12 @@ const ClienteInfo = ({
                       fontWeight: "bold",
                       fontSize: "0.85rem",
                       lineHeight: 1.2,
+                      // A la altura del texto de los campos de al lado
+                      ...(enUnaFila && {
+                        minHeight: 40,
+                        display: "flex",
+                        alignItems: "center",
+                      }),
                     }}
                   >
                     {cliente.CLIENTE || "No especificado"}
@@ -152,21 +162,26 @@ const ClienteInfo = ({
                 </Box>
               </Box>
             </Grid>
-            {/* Nombre (empieza donde empieza el tipo de pedido) */}
-            <Grid size={{ xs: 12, sm: 8, ...(anchoTipoPedido || {}) }}>
+            {/* Nombre */}
+            <Grid size={{ xs: 12, sm: 8, ...anchos.nombre }}>
               <Box
                 sx={{
                   display: "flex",
-                  alignItems: "center"
+                  alignItems: enUnaFila ? "flex-start" : "center",
                 }}>
                 <EmojiPeopleIcon
-                  sx={{ mr: 1, fontSize: "1.2rem", color: "primary.main" }}
+                  sx={{
+                    mr: 1,
+                    fontSize: "1.2rem",
+                    color: "primary.main",
+                    mt: enUnaFila ? 0.5 : 0,
+                  }}
                 />
                 <Box sx={{ flex: 1 }}>
                   <Typography
                     variant="body2"
                     color="textSecondary"
-                    sx={{ fontSize: "0.7rem", lineHeight: 1 }}
+                    sx={{ fontSize: "0.7rem", lineHeight: 1, mb: enUnaFila ? 0.5 : 0 }}
                   >
                     NOMBRE
                   </Typography>
@@ -176,6 +191,12 @@ const ClienteInfo = ({
                       fontWeight: "bold",
                       fontSize: "0.85rem",
                       lineHeight: 1.2,
+                      // A la altura del texto de los campos de al lado
+                      ...(enUnaFila && {
+                        minHeight: 40,
+                        display: "flex",
+                        alignItems: "center",
+                      }),
                     }}
                   >
                     {cliente.NOMBREALIAS || "No especificado"}
@@ -183,17 +204,13 @@ const ClienteInfo = ({
                 </Box>
               </Box>
             </Grid>
-          </Grid>
-        </Grid>
 
         {/*Dirección y tipo de pedido */}
-        <Grid size={12}>
-          <Grid container spacing={1}>
             {/* Dirección de Embarque - AHORA ES UN SELECTOR */}
             <Grid
               size={{
                 xs: 12,
-                ...(anchoDireccion || { sm: accionDireccion ? 6 : 4 }),
+                ...(anchos.direccion || { sm: accionDireccion ? 6 : 4 }),
               }}
             >
               <Box
@@ -270,7 +287,7 @@ const ClienteInfo = ({
 
             {/* Tipo de pedido */}
             {tiposPedido && tiposPedido.length > 0 && (
-              <Grid size={{ xs: 12, ...(anchoTipoPedido || { sm: 4 }) }}>
+              <Grid size={{ xs: 12, ...(anchos.tipoPedido || { sm: 4 }) }}>
                 <Box
                   sx={{
                     display: "flex",
@@ -318,8 +335,6 @@ const ClienteInfo = ({
                 </Box>
               </Grid>
             )}
-          </Grid>
-        </Grid>
       </Grid>
     </Paper>
   );

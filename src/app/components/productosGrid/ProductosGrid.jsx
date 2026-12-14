@@ -185,9 +185,9 @@ const ProductosGrid = ({
       ? [
           {
             field: "DESC_FINANCIERO",
-            headerName: "DESC. FINANCIERO",
+            headerName: "DESC. FIN",
             description: "Descuento financiero (%) de esta línea",
-            width: 155,
+            width: 95,
             editable: true,
             type: "number",
             valueGetter: (value) => Number(value) || 0,
