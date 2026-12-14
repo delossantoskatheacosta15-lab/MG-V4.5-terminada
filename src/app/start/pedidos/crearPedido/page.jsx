@@ -27,6 +27,7 @@ import ClientesModal from "@/app/components/modals/ClientesModal";
 import ProductosModal from "@/app/components/modals/ProductosModal";
 import ClienteInfo from "@/app/components/clienteInfo/ClienteInfo";
 import ProductosGrid from "@/app/components/productosGrid/ProductosGrid";
+import { crearPedidoConProductos } from "@/app/utils/crearPedidoConProductos";
 import DetallesAdicionalesCliente from "@/app/components/clienteInfo/DetallesAdicionalesCliente";
 
 function TabPanel(props) {
@@ -193,88 +194,14 @@ const CrearPedido = () => {
         },
       });
 
-      const direccionParaEnviar =
-        selectedClient.DIRECCION_FACTURA ||
-        selectedClient.DIRECCION ||
-        selectedClient.DIRECCION_ENTREGA ||
-        selectedClient.DIR ||
-        selectedClient.DIRECCION1 ||
-        selectedClient.address ||
-        "";
-
-      const datosCliente = {
-        FECHA: new Date().toISOString(),
-        CLIENTE: selectedClient.CLIENTE || "",
-        NOMBRE_CLIENTE:
-          selectedClient.NOMBRE_CLIENTE ||
-          selectedClient.NOMBREALIAS ||
-          selectedClient.NOMBRE ||
-          selectedClient.NOMBRE_RAZON ||
-          "CLIENTE SIN NOMBRE",
-        DIREC_EMBARQUE: direccionEmbarque?.DIRECCION,
-        DESC_DIREC_EMBARQUE: direccionEmbarque?.DESCRIPCION,
-        DIRECCION_FACTURA: direccionEmbarque?.DESCRIPCION,
-        CONDICION_PAGO: parseInt(selectedClient.CONDICION_PAGO) || 0,
-        VENDEDOR: selectedClient.VENDEDOR || "",
-        DIVISION_GEOGRAFICA1:
-          selectedClient.DIVISION_GEOGRAFICA1 ||
-          selectedClient.DEPTO_CODIGO ||
-          "",
-        DIVISION_GEOGRAFICA2:
-          selectedClient.DIVISION_GEOGRAFICA2 ||
-          selectedClient.CIUDAD_CODIGO ||
-          "",
-        U_CREADOPOR: auth?.PER_Usuario,
-        U_EDITADOPOR: (auth?.PER_Usuario || auth?.USUARIO) || "",
-        RUBRO1: selectedClient.RUBRO1 || selectedClient.RUBRO || "",
-        RUBRO2: selectedClient.RUBRO2 || "",
-        RUBRO3: selectedClient.RUBRO3 || "",
-        RUBRO4: selectedClient.RUBRO4 || "",
-        RUBRO5: selectedClient.RUBRO5 || "",
-        OBSERVACIONES: notas || "",
-        EMBARCAR_A:
-          selectedClient.NOMBRE_CLIENTE ||
-          selectedClient.NOMBREALIAS ||
-          selectedClient.NOMBRE ||
-          selectedClient.NOMBRE_RAZON ||
-          "CLIENTE SIN NOMBRE",
-      };
-
-      if (selectedArticles.length > 0) {
-        const totalCalculado = convertirTotalANumero(total);
-        datosCliente.TOTAL_A_FACTURAR = totalCalculado;
-      }
-
-      const response = await fetch(
-        `${Conexion.url}/pedidos/encabezado_pedido/${selectedOrderTypeData.prefijo}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify(datosCliente),
-        },
-      );
-
-      const responseText = await response.text();
-
-      if (!response.ok) {
-        throw new Error(`Error ${response.status}: ${responseText}`);
-      }
-
-      let nuevoPedidoId;
-      try {
-        const responseData = JSON.parse(responseText);
-        nuevoPedidoId =
-          responseData.numped || responseData.NUMPED || responseData;
-      } catch (e) {
-        nuevoPedidoId = responseText;
-      }
-
-      if (!nuevoPedidoId) {
-        throw new Error("No se pudo obtener el ID del pedido");
-      }
+      const { idPedido, lineasOk } = await crearPedidoConProductos({
+        cliente: selectedClient,
+        direccionEmbarque,
+        notas,
+        articulos: selectedArticles,
+        prefijo: selectedOrderTypeData.prefijo,
+        usuario: auth?.PER_Usuario || auth?.USUARIO || "",
+      });
 
       // El pedido ya existe: se continúa en la pantalla del pedido, en modo
       // editar, para agregar los productos. El borrador de esta pantalla ya
@@ -282,7 +209,6 @@ const CrearPedido = () => {
       pedidoCreadoRef.current = true;
       localStorage.removeItem("pedidoEnProgreso");
       sessionStorage.removeItem("pedidoBackup");
-      const idPedido = String(nuevoPedidoId).trim();
       const vieneDeCotizacion =
         vieneDeCotizacionRef.current ||
         sessionStorage.getItem("crearPedidoDesdeCotizacion") === "1";
@@ -292,50 +218,15 @@ const CrearPedido = () => {
         sessionStorage.setItem(`volverA:${idPedido}`, "cotizaciones");
       }
 
-      // Si el pedido viene de una cotización ya trae productos: se guardan
-      // de una vez en el pedido nuevo para que no se pierdan.
-      if (selectedArticles.length > 0) {
-        const hoy = new Date().toISOString().split("T")[0];
-        const lineasPedido = selectedArticles.map((article) => ({
-          ARTICULO: article.ARTICULO || "",
-          PRECIO_UNITARIO: parseFloat(article.PRECIO) || 0,
-          CANTIDAD_PEDIDA: parseFloat(article.cantped) || 0,
-          PORC_DESCUENTO: parseFloat(article.PORC_DCTO) || 0,
-          PORC_IMPUESTO1: parseFloat(article.PORC_IMPUESTO) || 0,
-          BODEGA: "1",
-          FECHA_ENTREGA: hoy,
-          FECHA_PROMETIDA: hoy,
-        }));
-        let lineasOk = false;
-        try {
-          const respLineas = await fetch(
-            `${Conexion.url}/pedidos/${encodeURIComponent(idPedido)}/lineas-masivas/`,
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Accept: "application/json",
-              },
-              body: JSON.stringify(lineasPedido),
-            },
-          );
-          lineasOk = respLineas.ok;
-          if (!lineasOk) {
-            console.warn("No se guardaron las líneas:", await respLineas.text());
-          }
-        } catch (errLineas) {
-          console.warn("No se guardaron las líneas:", errLineas.message);
-        }
-        if (!lineasOk) {
-          await Swal.fire({
-            icon: "warning",
-            title: "Pedido creado sin productos",
-            text: `El pedido ${idPedido} se creó, pero no se pudieron guardar los productos de la cotización. Agrégalos con "Ingresar productos".`,
-            confirmButtonText: "Ir al pedido",
-          });
-        }
+      // Si traía productos (de una cotización) y no se guardaron, se avisa
+      if (!lineasOk) {
+        await Swal.fire({
+          icon: "warning",
+          title: "Pedido creado sin productos",
+          text: `El pedido ${idPedido} se creó, pero no se pudieron guardar los productos de la cotización. Agrégalos con "Ingresar productos".`,
+          confirmButtonText: "Ir al pedido",
+        });
       }
-
 
       router.push(
         `/start/pedidos/pedidosC?pedidoId=${encodeURIComponent(idPedido)}&nuevo=1${

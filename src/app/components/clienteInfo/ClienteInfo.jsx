@@ -32,6 +32,11 @@ const ClienteInfo = ({
   accionTitulo = null,
   // false: no escoger la primera dirección; el usuario la elige (Crear Pedido)
   autoSeleccionarDireccion = true,
+  // Ancho (de 12, por tamaño de pantalla: { lg: 5 }) de dirección y tipo de
+  // pedido cuando la tarjeta es angosta (p. ej. Crear Cotización); sin esto
+  // quedan como en Crear Pedido
+  anchoDireccion = null,
+  anchoTipoPedido = null,
 }) => {
   const [cargandoDirecciones, setCargandoDirecciones] = useState(false);
 
@@ -184,7 +189,12 @@ const ClienteInfo = ({
         <Grid size={12}>
           <Grid container spacing={1}>
             {/* Dirección de Embarque - AHORA ES UN SELECTOR */}
-            <Grid size={{ xs: 12, sm: accionDireccion ? 6 : 4 }}>
+            <Grid
+              size={{
+                xs: 12,
+                ...(anchoDireccion || { sm: accionDireccion ? 6 : 4 }),
+              }}
+            >
               <Box
                 sx={{
                   display: "flex",
@@ -259,7 +269,7 @@ const ClienteInfo = ({
 
             {/* Tipo de pedido */}
             {tiposPedido && tiposPedido.length > 0 && (
-              <Grid size={{ xs: 12, sm: 4 }}>
+              <Grid size={{ xs: 12, ...(anchoTipoPedido || { sm: 4 }) }}>
                 <Box
                   sx={{
                     display: "flex",

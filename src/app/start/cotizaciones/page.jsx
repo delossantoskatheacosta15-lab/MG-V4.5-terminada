@@ -91,29 +91,33 @@ const Cotizaciones = () => {
     router.push("/start/cotizaciones/crearCotizacion");
   };
 
-  const handleEditarCotizacion = (cotizacion) => {
-    if (!cotizacion) return;
-    localStorage.setItem("cotizacionTemp", JSON.stringify(cotizacion));
+  // Abre la cotización guardada (la original, sin los campos de la tabla)
+  const abrirCotizacion = (fila) => {
+    if (!fila) return;
+    const guardadas = JSON.parse(localStorage.getItem("cotizaciones") || "[]");
+    const original =
+      guardadas.find((c) => c && fila.id != null && c.id === fila.id) || fila;
+    localStorage.setItem("cotizacionTemp", JSON.stringify(original));
     router.push("/start/cotizaciones/crearCotizacion");
   };
 
-  const handleGenerarPedidoDesdeCotizacion = (cotizacion) => {
-    if (!cotizacion) return;
-    localStorage.setItem("pedidoDesdeCotizacion", JSON.stringify(cotizacion));
+  const handleEditarCotizacion = (fila) => abrirCotizacion(fila);
+
+  // El pedido se crea desde la cotización: allí se escoge el tipo de pedido
+  // y con GUARDAR se crea el pedido y se abre
+  const handleGenerarPedidoDesdeCotizacion = (fila) => {
+    if (!fila) return;
     Swal.fire({
       title: "¿Generar pedido desde la cotización?",
-      text: "Está a punto de generar un pedido a partir de esta cotización. ¿Desea continuar?",
-      icon: "warning",
+      text: "Se abrirá la cotización: escoge el tipo de pedido y dale GUARDAR para crear el pedido.",
+      icon: "question",
       showCancelButton: true,
       confirmButtonColor: "#1976d2",
       cancelButtonColor: "#d32f2f",
-      confirmButtonText: "Sí, generar",
+      confirmButtonText: "Sí, abrir",
       cancelButtonText: "Cancelar",
-      focusCancel: true,
     }).then((result) => {
-      if (result.isConfirmed) {
-        router.push("/start/pedidos/crearPedido");
-      }
+      if (result.isConfirmed) abrirCotizacion(fila);
     });
   };
 
@@ -153,7 +157,7 @@ const Cotizaciones = () => {
           title="Editar cotización"
           aria-label="Editar cotización"
           sx={{ color: "#0549f5" }}
-          onClick={() => handleEditarCotizacion(params.row.ID)}
+          onClick={() => handleEditarCotizacion(params.row)}
         >
           <EditIcon />
         </IconButton>
