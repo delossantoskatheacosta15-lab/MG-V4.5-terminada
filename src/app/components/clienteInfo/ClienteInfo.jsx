@@ -120,8 +120,9 @@ const ClienteInfo = ({
         {/*Nombre y NIT */}
         <Grid size={12}>
           <Grid container spacing={1}>
-            {/* NIT */}
-            <Grid size={{ xs: 12, sm: 4 }}>
+            {/* NIT (mismo ancho que la dirección, para que todo quede en
+                columna) */}
+            <Grid size={{ xs: 12, sm: 4, ...(anchoDireccion || {}) }}>
               <Box
                 sx={{
                   display: "flex",
@@ -151,8 +152,8 @@ const ClienteInfo = ({
                 </Box>
               </Box>
             </Grid>
-            {/* Nombre */}
-            <Grid size={{ xs: 12, sm: 8 }}>
+            {/* Nombre (empieza donde empieza el tipo de pedido) */}
+            <Grid size={{ xs: 12, sm: 8, ...(anchoTipoPedido || {}) }}>
               <Box
                 sx={{
                   display: "flex",
@@ -273,10 +274,15 @@ const ClienteInfo = ({
                 <Box
                   sx={{
                     display: "flex",
-                    alignItems: "center"
+                    alignItems: "flex-start"
                   }}>
                   <CategoryIcon
-                    sx={{ mr: 1, fontSize: "1.2rem", color: "primary.main" }}
+                    sx={{
+                      mr: 1,
+                      fontSize: "1.2rem",
+                      color: "primary.main",
+                      mt: 0.5,
+                    }}
                   />
                   <Box sx={{ flex: 1 }}>
                     <Typography

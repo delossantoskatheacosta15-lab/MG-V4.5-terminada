@@ -1379,7 +1379,7 @@ const CrearCotizacion = () => {
           <Paper
             elevation={3}
             sx={{
-              padding: 3,
+              padding: 2,
               flex: 1,
               minWidth: { xs: "100%", sm: 0 },
               display: "flex",
