@@ -1389,37 +1389,6 @@ const CrearCotizacion = () => {
                 }
               }}
             />
-            <TextField
-              label="Descuento Financiero"
-              size="small"
-              type="number"
-              value={descuentoFinanciero === 0 ? "" : descuentoFinanciero}
-              onChange={(e) => {
-                const value = e.target.value;
-                if (value === "") {
-                  setDescuentoFinanciero(0);
-                  return;
-                }
-                let num = parseFloat(value);
-                if (isNaN(num)) {
-                  setDescuentoFinanciero(0);
-                  return;
-                }
-                if (num < 0) num = 0;
-                if (num > 100) num = 100;
-                setDescuentoFinanciero(num);
-              }}
-              variant="outlined"
-              fullWidth
-              slotProps={{
-                htmlInput: {
-                  step: "0.1",
-                  min: 0,
-                  max: 100,
-                  inputMode: "decimal",
-                }
-              }}
-            />
           </Paper>
         </Box>
 
@@ -1497,6 +1466,9 @@ const CrearCotizacion = () => {
                     setSelectedArticles={setSelectedArticles}
                     processRowUpdate={processRowUpdate}
                     calculateTotals={calculateTotals}
+                    descuentoFinanciero={descuentoFinanciero}
+                    onDescuentoFinancieroChange={setDescuentoFinanciero}
+                    mostrarSubtotal
                     onProductDeleted={() => {
                       Swal.fire({
                         icon: "success",

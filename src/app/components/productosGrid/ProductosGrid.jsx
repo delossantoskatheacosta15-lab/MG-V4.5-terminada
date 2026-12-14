@@ -19,7 +19,37 @@ const ProductosGrid = ({
   cargando = false,
   errorCarga = false,
   onProductDeleted,
+  // Solo Crear Cotización: el descuento financiero (uno para toda la
+  // cotización) se ve y se edita en la columna D. FIN, al lado de %DESC
+  descuentoFinanciero,
+  onDescuentoFinancieroChange,
+  // Solo Crear Cotización: columna SUBTOTAL por línea, al lado de EXIST_REAL
+  mostrarSubtotal = false,
 }) => {
+  const conDescuentoFinanciero = typeof onDescuentoFinancieroChange === "function";
+  const formatoMiles = (valor) =>
+    Math.round(Number(valor) || 0).toLocaleString("es-CO", {
+      useGrouping: "always",
+    });
+  // Precio × cantidad, menos el descuento de la línea y el financiero
+  const subtotalLinea = (row) =>
+    (parseFloat(row.PRECIO) || 0) *
+    (parseFloat(row.cantped) || 0) *
+    (1 - (parseFloat(row.PORC_DCTO) || 0) / 100) *
+    (1 - (conDescuentoFinanciero ? Number(descuentoFinanciero) || 0 : 0) / 100);
+
+  // Si lo que se editó fue D. FIN, cambia el descuento de toda la cotización
+  // y la fila queda igual; si no, se guarda la fila como siempre
+  const actualizarFila = (newRow, oldRow) => {
+    if (conDescuentoFinanciero && "__descuentoFinanciero" in newRow) {
+      let valor = parseFloat(newRow.__descuentoFinanciero);
+      if (isNaN(valor) || valor < 0) valor = 0;
+      if (valor > 100) valor = 100;
+      onDescuentoFinancieroChange(valor);
+      return oldRow;
+    }
+    return processRowUpdate(newRow, oldRow);
+  };
   // Función para eliminar producto
   const handleDeleteClick = useCallback(
     (articuloId) => () => {
@@ -164,6 +194,29 @@ const ProductosGrid = ({
         />
       ),
     },
+    ...(conDescuentoFinanciero
+      ? [
+          {
+            field: "DESC_FINANCIERO",
+            headerName: "D. FIN",
+            description: "Descuento financiero (%) de toda la cotización",
+            width: 70,
+            editable: true,
+            type: "number",
+            valueGetter: () => Number(descuentoFinanciero) || 0,
+            valueSetter: (value, row) => ({
+              ...row,
+              __descuentoFinanciero: value,
+            }),
+            renderEditCell: (params) => (
+              <GridEditInputCell
+                {...params}
+                inputProps={{ min: 0, max: 100, step: 0.1, inputMode: "decimal" }}
+              />
+            ),
+          },
+        ]
+      : []),
     {
       field: "PORC_IMPUESTO",
       headerName: "%IVA",
@@ -187,6 +240,20 @@ const ProductosGrid = ({
       width: 60,
       type: "number",
     },
+    ...(mostrarSubtotal
+      ? [
+          {
+            field: "SUBTOTAL_LINEA",
+            headerName: "SUBTOTAL",
+            description: "Precio × cantidad, con %DESC y descuento financiero, sin IVA",
+            width: 100,
+            type: "number",
+            sortable: false,
+            valueGetter: (value, row) => subtotalLinea(row),
+            valueFormatter: (value) => formatoMiles(value),
+          },
+        ]
+      : []),
     {
       field: "PRECIOMASIVA",
       headerName: "MASIVA",
@@ -251,7 +318,7 @@ const ProductosGrid = ({
           },
         }}
         pageSizeOptions={[10, 20, 30]}
-        processRowUpdate={processRowUpdate}
+        processRowUpdate={actualizarFila}
         onProcessRowUpdateError={(error) => {
           Swal.fire({
             icon: "error",
