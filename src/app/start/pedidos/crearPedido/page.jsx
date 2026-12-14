@@ -76,7 +76,6 @@ const CrearPedido = () => {
   const [openProductModal, setOpenProductModal] = useState(false);
   const [selectedOrderType, setSelectedOrderType] = useState("");
   const [selectedArticles, setSelectedArticles] = useState([]);
-  const [rowModesModel, setRowModesModel] = useState({});
   const [selectedOrderTypeData, setSelectedOrderTypeData] = useState(null);
   const [selectedClient, setSelectedClient] = useState(cliente?.[0] || {});
   const [tabValue, setTabValue] = useState(0);
@@ -1209,8 +1208,6 @@ const CrearPedido = () => {
                   <ProductosGrid
                     selectedArticles={selectedArticles}
                     setSelectedArticles={setSelectedArticles}
-                    rowModesModel={rowModesModel}
-                    setRowModesModel={setRowModesModel}
                     processRowUpdate={handleProcessRowUpdate}
                     calculateTotals={calculateTotals}
                     disabled={!encabezadoCreado}

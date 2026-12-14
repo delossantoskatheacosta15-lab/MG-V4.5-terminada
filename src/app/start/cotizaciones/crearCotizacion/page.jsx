@@ -153,7 +153,6 @@ const CrearCotizacion = () => {
   const [openProductModal, setOpenProductModal] = useState(false);
   const [quantities, setQuantities] = useState({});
   const [selectedArticles, setSelectedArticles] = useState([]);
-  const [rowModesModel, setRowModesModel] = useState({});
   const [selectedClient, setSelectedClient] = useState(cliente?.[0] || {});
   const [tabValue, setTabValue] = useState(0);
   const [cotizacion, setCotizacion] = useState(null);
@@ -409,13 +408,8 @@ const CrearCotizacion = () => {
       setSelectedArticles(newArticlesList);
       calculateTotals(newArticlesList);
 
-      Swal.fire({
-        icon: "success",
-        title: "Producto actualizado",
-        text: "Los cambios se guardaron correctamente",
-        timer: 1500,
-        showConfirmButton: false,
-      });
+      // Sin mensaje: si la cotización ya se guardó una vez, el cambio se
+      // guarda solo por debajo (ver guardado automático)
       return updatedRow;
     },
     [selectedArticles],
@@ -520,7 +514,30 @@ const CrearCotizacion = () => {
     [descuentoFinanciero],
   );
 
-  const guardarCotizacion = () => {
+  const generarNuevoId = () => {
+    const prefijo = auth?.PREFIJO || "";
+    if (prefijo == "") {
+      return `${fechaHora}`;
+    } else {
+      return `${prefijo}${fechaHora}`;
+    }
+  };
+
+  // Lo que escribe el usuario en la cotización; sirve para saber si hay
+  // cambios sin guardar (los totales salen de esto, no cuentan aparte)
+  const resumenCotizacion = () =>
+    JSON.stringify({
+      cliente: selectedClient,
+      articulos: selectedArticles,
+      notas,
+      descuentoFinanciero,
+      direccionEmbarque,
+    });
+  const ultimoGuardadoRef = useRef(null);
+
+  // silencioso: guarda por debajo, sin mensaje (guardado automático y al
+  // enviar). Devuelve la cotización guardada.
+  const guardarCotizacion = ({ silencioso = false } = {}) => {
     const esEdicion = !!cotizacion?.id;
     const nuevoId = esEdicion ? cotizacion.id : generarNuevoId();
     let descuentoTotal = 0;
@@ -579,6 +596,9 @@ const CrearCotizacion = () => {
     localStorage.setItem("cotizacionTemp", JSON.stringify(nuevaCotizacion));
     setCotizacion(nuevaCotizacion);
     setModoEdicion(true);
+    ultimoGuardadoRef.current = resumenCotizacion();
+
+    if (silencioso) return nuevaCotizacion;
 
     const mensaje = esEdicion
       ? {
@@ -602,25 +622,38 @@ const CrearCotizacion = () => {
       showConfirmButton: false,
       timer: 2000,
     });
+    return nuevaCotizacion;
   };
 
-  const generarNuevoId = () => {
-    const prefijo = auth?.PREFIJO || "";
-    if (prefijo == "") {
-      return `${fechaHora}`;
-    } else {
-      return `${prefijo}${fechaHora}`;
+  // Guardado automático: después del primer guardado (o al abrir una
+  // cotización ya guardada), cada cambio se guarda solo, sin mensaje
+  const guardarCotizacionRef = useRef(guardarCotizacion);
+  useEffect(() => {
+    guardarCotizacionRef.current = guardarCotizacion;
+  });
+  const resumenActual = resumenCotizacion();
+  const hayCotizacionGuardada = !!cotizacion?.id && modoEdicion;
+  useEffect(() => {
+    if (!hayCotizacionGuardada) return;
+    // Al abrir una cotización guardada, lo que se ve es lo guardado
+    if (ultimoGuardadoRef.current === null) {
+      ultimoGuardadoRef.current = resumenActual;
+      return;
     }
-  };
+    if (resumenActual === ultimoGuardadoRef.current) return;
+    const espera = setTimeout(
+      () => guardarCotizacionRef.current({ silencioso: true }),
+      600,
+    );
+    return () => clearTimeout(espera);
+  }, [hayCotizacionGuardada, resumenActual]);
 
   const handleGenerarPedidoDesdeCotizacionInterno = () => {
     if (!cotizacion) return;
 
-    // IMPORTANTE: Incluir la dirección actual al generar el pedido
-    const cotizacionConDireccion = {
-      ...cotizacion,
-      direccionEmbarque: direccionEmbarque, // Asegurar que incluya la dirección actual
-    };
+    // Guarda primero lo que se haya cambiado (por si no se alcanzó a guardar)
+    // y el pedido sale de lo guardado, con la dirección actual
+    const cotizacionConDireccion = guardarCotizacion({ silencioso: true });
 
     localStorage.setItem(
       "pedidoDesdeCotizacion",
@@ -629,7 +662,7 @@ const CrearCotizacion = () => {
 
     Swal.fire({
       title: "¿Generar pedido desde la cotización?",
-      text: "Está a punto de generar un pedido a partir de esta cotización. Si aún no ha guardado los cambios recientes, estos no se incluirán. ¿Desea continuar?",
+      text: "Está a punto de generar un pedido a partir de esta cotización. Los cambios ya quedaron guardados. ¿Desea continuar?",
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#1976d2",
@@ -1115,7 +1148,7 @@ const CrearCotizacion = () => {
             <Button
               title="Guardar Cotización"
               aria-label="Guardar Cotización"
-              onClick={guardarCotizacion}
+              onClick={() => guardarCotizacion()}
               variant="contained"
               sx={{
                 color: "#00796b",
@@ -1354,8 +1387,6 @@ const CrearCotizacion = () => {
                   <ProductosGrid
                     selectedArticles={selectedArticles}
                     setSelectedArticles={setSelectedArticles}
-                    rowModesModel={rowModesModel}
-                    setRowModesModel={setRowModesModel}
                     processRowUpdate={processRowUpdate}
                     calculateTotals={calculateTotals}
                     onProductDeleted={() => {

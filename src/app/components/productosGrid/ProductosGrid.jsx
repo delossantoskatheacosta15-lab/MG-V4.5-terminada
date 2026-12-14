@@ -4,7 +4,7 @@ import {
   DataGrid,
   GridActionsCellItem,
   GridEditInputCell,
-  GridRowModes,
+  useGridApiRef,
 } from "@mui/x-data-grid";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { useCallback } from "react";
@@ -14,8 +14,6 @@ import { Box, CircularProgress, Typography } from "@mui/material";
 const ProductosGrid = ({
   selectedArticles = [],
   setSelectedArticles = () => {},
-  rowModesModel = {},
-  setRowModesModel = () => {},
   processRowUpdate = () => {},
   calculateTotals = () => {},
   cargando = false,
@@ -50,65 +48,57 @@ const ProductosGrid = ({
     [setSelectedArticles, calculateTotals, onProductDeleted],
   );
 
-  // Función para que al dar Enter se desplace de forma vertical
+  // Mientras se edita CANT, PRECIO o %DESC, las flechas ↑ ↓ (y Enter, hacia
+  // abajo) guardan la casilla y pasan a la misma casilla de la fila de arriba
+  // o de abajo, ya lista para escribir (en vez de sumar/restar al número)
+  const apiRef = useGridApiRef();
   const handleCellKeyDown = useCallback(
     (params, event) => {
-      if (event.key === "Enter") {
-        event.defaultMuiPrevented = true;
-
-        const { id, field } = params;
-        const currentRowIndex = selectedArticles.findIndex(
-          (row) => row.id === id,
-        );
-
-        if (currentRowIndex === -1) return;
-
-        if (currentRowIndex < selectedArticles.length - 1) {
-          const nextRowId = selectedArticles[currentRowIndex + 1].id;
-
-          setRowModesModel((prev) => ({
-            ...prev,
-            [id]: { mode: GridRowModes.View },
-          }));
-
-          setTimeout(() => {
-            setRowModesModel((prev) => ({
-              ...prev,
-              [nextRowId]: { mode: GridRowModes.Edit, fieldToFocus: field },
-            }));
-
-            setTimeout(() => {
-              const input = document.querySelector(
-                `[data-id="${nextRowId}"] [data-field="${field}"] input`,
-              );
-              if (input) {
-                input.select();
-              }
-            }, 100);
-          }, 0);
-        } else {
-          setRowModesModel((prev) => ({
-            ...prev,
-            [id]: { mode: GridRowModes.View },
-          }));
-        }
-      }
-    },
-    [selectedArticles, setRowModesModel],
-  );
-
-  const handleRowModesModelChange = useCallback(
-    (newRowModesModel) => {
-      setRowModesModel(newRowModesModel);
-    },
-    [setRowModesModel],
-  );
-
-  const handleRowEditStop = (params, event) => {
-    if (params.reason === "rowFocusOut") {
+      const editando = params.cellMode === "edit";
+      const esEnter = event.key === "Enter";
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && !esEnter)
+        return;
+      // Enter solo se cambia mientras se escribe; las flechas también con la
+      // casilla solo seleccionada, pero únicamente en las columnas editables
+      if (esEnter ? !editando : !editando && !params.isEditable) return;
+      const api = apiRef.current;
+      if (!api) return;
+      event.preventDefault();
       event.defaultMuiPrevented = true;
-    }
-  };
+      const ids = api.getSortedRowIds();
+      const destino =
+        ids.indexOf(params.id) + (event.key === "ArrowUp" ? -1 : 1);
+      if (destino < 0 || destino >= ids.length) {
+        // Enter en la última fila: solo guarda la casilla
+        if (esEnter) api.stopCellEditMode({ id: params.id, field: params.field });
+        return;
+      }
+      const idDestino = ids[destino];
+      if (editando) api.stopCellEditMode({ id: params.id, field: params.field });
+      const { page, pageSize } = api.state.pagination.paginationModel;
+      const paginaDestino = Math.floor(destino / pageSize);
+      if (paginaDestino !== page) api.setPage(paginaDestino);
+      setTimeout(() => {
+        api.scrollToIndexes({ rowIndex: destino % pageSize });
+        api.setCellFocus(idDestino, params.field);
+        if (api.isCellEditable(api.getCellParams(idDestino, params.field))) {
+          api.startCellEditMode({ id: idDestino, field: params.field });
+          // El número queda seleccionado: lo que se escriba lo reemplaza
+          const seleccionar = (intento = 0) => {
+            const raiz = api.rootElementRef?.current || document;
+            const input = raiz.querySelector(
+              ".MuiDataGrid-cell--editing input",
+            );
+            if (input) input.select();
+            else if (intento < 10)
+              requestAnimationFrame(() => seleccionar(intento + 1));
+          };
+          requestAnimationFrame(() => seleccionar());
+        }
+      }, 0);
+    },
+    [apiRef],
+  );
 
   // COLUMNAS
   const orderColumns = [
@@ -227,6 +217,7 @@ const ProductosGrid = ({
   return (
     <Box sx={{ width: "100%", height: "auto" }}>
       <DataGrid
+        apiRef={apiRef}
         density="compact"
         rows={cargando ? [] : selectedArticles}
         columns={orderColumns}
@@ -245,6 +236,13 @@ const ProductosGrid = ({
           "& .MuiDataGrid-cell:focus-within input": {
             backgroundColor: "#e3f2fd",
           },
+          // Sin flechitas para subir/bajar el número al editar
+          "& .MuiDataGrid-cell--editing input": {
+            textAlign: "right",
+            MozAppearance: "textfield",
+          },
+          "& .MuiDataGrid-cell--editing input::-webkit-outer-spin-button, & .MuiDataGrid-cell--editing input::-webkit-inner-spin-button":
+            { WebkitAppearance: "none", margin: 0 },
         }}
         getRowId={(row) => row.id || row.ARTICULO}
         initialState={{
@@ -253,9 +251,6 @@ const ProductosGrid = ({
           },
         }}
         pageSizeOptions={[10, 20, 30]}
-        rowModesModel={rowModesModel}
-        onRowModesModelChange={handleRowModesModelChange}
-        onRowEditStop={handleRowEditStop}
         processRowUpdate={processRowUpdate}
         onProcessRowUpdateError={(error) => {
           Swal.fire({
@@ -266,14 +261,6 @@ const ProductosGrid = ({
         }}
         getRowHeight={() => "auto"}
         onCellKeyDown={handleCellKeyDown}
-        onCellDoubleClick={(params) => {
-          if (params.field !== "actions") {
-            setRowModesModel((prev) => ({
-              ...prev,
-              [params.id]: { mode: GridRowModes.Edit },
-            }));
-          }
-        }}
         slots={{
           noRowsOverlay: () => {
             if (cargando) {
