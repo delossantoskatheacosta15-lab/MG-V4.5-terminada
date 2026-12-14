@@ -34,6 +34,7 @@ import {
 import Swal from "sweetalert2";
 import CloseIcon from "@mui/icons-material/Close";
 import { formatoDinero } from "@/app/utils/formatoDinero";
+import { esc } from "@/app/utils/escaparHtml";
 
 // Componente auxiliar para mostrar el contenido de cada pestaña
 function CustomTabPanel(props) {
@@ -229,11 +230,11 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
               title: esMoroso ? "Cliente Moroso" : "Cliente Inactivo",
               html: `
                 <div style="text-align: center;">
-                  <p><strong>Pedido:</strong> ${numeroPedido || "N/A"}</p>
-                  <p><strong>Cliente:</strong> ${clienteInfo.CLIENTE}</p>
-                  <p><strong>Nombre:</strong> ${
-                    clienteInfo.NOMBREALIAS || ""
-                  }</p>
+                  <p><strong>Pedido:</strong> ${esc(numeroPedido || "N/A")}</p>
+                  <p><strong>Cliente:</strong> ${esc(clienteInfo.CLIENTE)}</p>
+                  <p><strong>Nombre:</strong> ${esc(
+                    clienteInfo.NOMBREALIAS || "",
+                  )}</p>
                   <p style="color: ${
                     esMoroso ? "#d32f2f" : "#757575"
                   }; font-weight: bold; margin-top: 15px;">

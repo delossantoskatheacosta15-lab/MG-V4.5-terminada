@@ -9,6 +9,7 @@ import { Conexion } from "@/conexion";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/authContext";
 import { formatoDinero } from "@/app/utils/formatoDinero";
+import { esc } from "@/app/utils/escaparHtml";
 
 const SepararPedido = ({
   pedidoId,
@@ -441,9 +442,9 @@ const SepararPedido = ({
         <h2 style="font-size: 20px; margin-bottom:15px; color:#333;">Artículos a Separar</h2>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
           <p style="font-size:14px; margin:0;">
-            Línea seleccionada: <strong style="color:#d32f2f">${
-              lineaSeleccionada.LINEA
-            } (${lineaSeleccionada.CLASIFICACION})</strong>
+            Línea seleccionada: <strong style="color:#d32f2f">${esc(
+              lineaSeleccionada.LINEA,
+            )} (${esc(lineaSeleccionada.CLASIFICACION)})</strong>
           </p>
           <p style="font-size:12px; margin:0; background:#e8f0fe; padding:5px 10px; border-radius:4px;">
             <strong>${totalArticulos}</strong> artículo(s) a separar
@@ -472,10 +473,10 @@ const SepararPedido = ({
                     font-size:12px;
                   "
                 >
-                  <div style="color:#1976d2; font-weight:bold;">${
-                    articulo.ARTICULO || "—"
-                  }</div>
-                  <div>${articulo.LINEA || "—"}</div>
+                  <div style="color:#1976d2; font-weight:bold;">${esc(
+                    articulo.ARTICULO || "—",
+                  )}</div>
+                  <div>${esc(articulo.LINEA || "—")}</div>
                   <div style="text-align:right;">${formatearNumero(
                     articulo.CANTIDAD_PEDIDA,
                   )}</div>
@@ -552,7 +553,7 @@ const SepararPedido = ({
               title: "Separación parcial",
               html: `
                 <div style="text-align: left;">
-                  <p>Se creó el pedido <strong>${resultado.nuevoPedidoId}</strong> pero ${resultado.errores} de ${resultado.totalArticulos} artículo(s) no pudieron ser agregados.</p>
+                  <p>Se creó el pedido <strong>${esc(resultado.nuevoPedidoId)}</strong> pero ${esc(resultado.errores)} de ${esc(resultado.totalArticulos)} artículo(s) no pudieron ser agregados.</p>
                   <p style="color:#d32f2f; margin-top:10px;">Los artículos NO fueron eliminados del pedido original por seguridad.</p>
                 </div>
               `,
@@ -666,8 +667,8 @@ const SepararPedido = ({
                         (linea, index) => `
                         <div 
                           class="linea-item" 
-                          data-clasificacion='${linea.CLASIFICACION || ""}'
-                          data-linea='${linea.LINEA || ""}'
+                          data-clasificacion='${esc(linea.CLASIFICACION || "")}'
+                          data-linea='${esc(linea.LINEA || "")}'
                           style="
                             padding:8px 12px;
                             border-bottom: ${
@@ -683,7 +684,7 @@ const SepararPedido = ({
                           onmouseover="this.style.backgroundColor='#f5f9ff'"
                           onmouseout="this.style.backgroundColor='white'"
                         >
-                          ${linea.LINEA || "—"}
+                          ${esc(linea.LINEA || "—")}
                         </div>
                       `,
                       )
@@ -739,7 +740,7 @@ const SepararPedido = ({
 
                 selectedInfo.style.display = "block";
                 selectedDetails.innerHTML = `
-                  <span style="font-weight:bold;">${linea || "—"}</span>
+                  <span style="font-weight:bold;">${esc(linea || "—")}</span>
                 `;
 
                 content.style.display = "none";

@@ -4,6 +4,7 @@ import { Button, CircularProgress, Box } from "@mui/material";
 import Swal from "sweetalert2";
 import { Conexion } from "@/conexion";
 import { useAuth } from "@/context/authContext";
+import { esc } from "@/app/utils/escaparHtml";
 
 export const Disp = ({
   pedidoId,
@@ -44,9 +45,9 @@ export const Disp = ({
             title: esMoroso ? "Cliente Moroso" : "Cliente Inactivo",
             html: `
               <div style="text-align: center;">
-                <p><strong>Pedido:</strong> ${pedidoId || "N/A"}</p>
-                <p><strong>Cliente:</strong> ${clienteId}</p>
-                <p><strong>Nombre:</strong> ${clienteInfo.NOMBREALIAS || clienteInfo.NOMBRE_RAZON || ""}</p>
+                <p><strong>Pedido:</strong> ${esc(pedidoId || "N/A")}</p>
+                <p><strong>Cliente:</strong> ${esc(clienteId)}</p>
+                <p><strong>Nombre:</strong> ${esc(clienteInfo.NOMBREALIAS || clienteInfo.NOMBRE_RAZON || "")}</p>
                 <p style="color: ${esMoroso ? "#d32f2f" : "#757575"}; font-weight: bold; margin-top: 15px;">
                   ${
                     esMoroso

@@ -54,6 +54,7 @@ import { width } from "@mui/system";
 import { sub } from "date-fns";
 import { AddToPhotosOutlined } from "@mui/icons-material";
 import { SearchIcon } from "lucide-react";
+import { esc } from "@/app/utils/escaparHtml";
 
 const encodeParams = (obj) => {
   try {
@@ -2111,7 +2112,7 @@ export const PedidosC = () => {
                 title: "Pedido en proceso",
                 html: `
                   <div style="text-align: center">
-                    <p>El pedido <strong>${pedidoId}</strong> aún no está disponible.</p>
+                    <p>El pedido <strong>${esc(pedidoId)}</strong> aún no está disponible.</p>
                     <p>Puedes:</p>
                     <ol style="text-align: left; margin-left: 20px;">
                       <li>Esperar unos segundos y volver a intentar</li>
@@ -2385,8 +2386,8 @@ export const PedidosC = () => {
         title: "Datos no disponibles",
         html: `
         <div style="text-align: center">
-          <p><strong>${resultado.message}</strong></p>
-          ${resultado.sugerencia ? `<p>${resultado.sugerencia}</p>` : ""}
+          <p><strong>${esc(resultado.message)}</strong></p>
+          ${resultado.sugerencia ? `<p>${esc(resultado.sugerencia)}</p>` : ""}
         </div>
       `,
         confirmButtonText: "Entendido",
@@ -3330,14 +3331,14 @@ export const PedidosC = () => {
         <p>Hay <strong>${
           productosNuevosPendientes.length
         } producto(s)</strong> nuevos que se agregarán al pedido:</p>
-        <p><strong>${clienteP.PEDIDO}</strong></p>
+        <p><strong>${esc(clienteP.PEDIDO)}</strong></p>
         <div style="text-align: left; margin: 15px 0; padding: 10px; background: #f5f5f5; border-radius: 5px; max-height: 200px; overflow-y: auto;">
           ${productosNuevosPendientes
             .map(
               ([articulo, cambio]) =>
-                `<p>• ${articulo} - ${
-                  cambio.productoInfo?.descripcion || "Sin descripción"
-                }: ${cambio.productoInfo?.cantidad || 1} unidad(es)</p>`,
+                `<p>• ${esc(articulo)} - ${esc(
+                  cambio.productoInfo?.descripcion || "Sin descripción",
+                )}: ${esc(cambio.productoInfo?.cantidad || 1)} unidad(es)</p>`,
             )
             .join("")}
         </div>
@@ -3906,7 +3907,7 @@ export const PedidosC = () => {
         html: `
     <div style="text-align: center">
       <p><strong>No se pudo guardar el pedido</strong></p>
-      <p>${error.message || "Error desconocido"}</p>
+      <p>${esc(error.message || "Error desconocido")}</p>
       <p><small>Verifica los datos e intenta nuevamente</small></p>
     </div>
   `,
@@ -5007,9 +5008,9 @@ export const PedidosC = () => {
             title: esMoroso ? "Cliente Moroso" : "Cliente Inactivo",
             html: `
             <div style="text-aling: center;">
-            <p><strong>Pedido:</strong> ${numeroPedido || "N/A"}</p>
-            <p><strong>Cliente:</strong> ${clienteInfo.CLIENTE}</p>
-            <p><strong>Nombre:</strong> ${clienteInfo.NOMBREALIAS}</p>
+            <p><strong>Pedido:</strong> ${esc(numeroPedido || "N/A")}</p>
+            <p><strong>Cliente:</strong> ${esc(clienteInfo.CLIENTE)}</p>
+            <p><strong>Nombre:</strong> ${esc(clienteInfo.NOMBREALIAS)}</p>
             <p style="color: ${
               esMoroso ? "#d32f2f" : "#757575"
             }; font-weight: bold; margin-top: 15px;">
@@ -5127,7 +5128,7 @@ export const PedidosC = () => {
         : await Swal.fire({
         icon: "question",
         title: "Tienes cambios sin guardar",
-        html: `<p>En el pedido <strong>${id}</strong> quedaron <strong>${cantidad}</strong> cambio(s) sin guardar (${cuando}).</p><p>¿Quieres continuar donde ibas?</p>`,
+        html: `<p>En el pedido <strong>${esc(id)}</strong> quedaron <strong>${esc(cantidad)}</strong> cambio(s) sin guardar (${esc(cuando)}).</p><p>¿Quieres continuar donde ibas?</p>`,
         showCancelButton: true,
         confirmButtonText: "Sí, continuar",
         cancelButtonText: "Descartar cambios",

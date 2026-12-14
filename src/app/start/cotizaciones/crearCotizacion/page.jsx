@@ -33,6 +33,7 @@ import DetallesAdicionalesCliente from "@/app/components/clienteInfo/DetallesAdi
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { abrirPdf } from "@/app/utils/abrirPdf";
+import { esc } from "@/app/utils/escaparHtml";
 
 function TabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -971,8 +972,8 @@ const CrearCotizacion = () => {
           title: esMoroso ? "Cliente Moroso" : "Cliente Inactivo",
           html: `
           <div style="text-align: center;">
-            <p><strong>Cliente:</strong> ${clienteInfo.CLIENTE}</p>
-            <p><strong>Nombre:</strong> ${clienteInfo.NOMBREALIAS || clienteInfo.NOMBRE_RAZON || ""}</p>
+            <p><strong>Cliente:</strong> ${esc(clienteInfo.CLIENTE)}</p>
+            <p><strong>Nombre:</strong> ${esc(clienteInfo.NOMBREALIAS || clienteInfo.NOMBRE_RAZON || "")}</p>
             <p style="color: ${esMoroso ? "#d32f2f" : "#757575"}; font-weight: bold; margin-top: 15px;">
               ${
                 esMoroso

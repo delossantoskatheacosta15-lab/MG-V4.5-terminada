@@ -9,6 +9,7 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Swal from "sweetalert2";
+import { esc } from "@/app/utils/escaparHtml";
 
 const PREFIJO = "pedidoEdicion:";
 const MAXIMO_MS = 7 * 24 * 60 * 60 * 1000; // igual que en pedidosC
@@ -68,7 +69,7 @@ export default function AvisoBorradorPedido() {
       const respuesta = await Swal.fire({
         icon: "question",
         title: "Tienes un pedido a medio editar",
-        html: `<p>En el pedido <strong>${borrador.pedido}</strong> quedaron <strong>${borrador.cambios}</strong> cambio(s) sin guardar (${cuando}).</p><p>¿Quieres continuar donde ibas?</p>`,
+        html: `<p>En el pedido <strong>${esc(borrador.pedido)}</strong> quedaron <strong>${esc(borrador.cambios)}</strong> cambio(s) sin guardar (${esc(cuando)}).</p><p>¿Quieres continuar donde ibas?</p>`,
         showCancelButton: true,
         confirmButtonText: "Sí, continuar",
         cancelButtonText: "Descartar cambios",
