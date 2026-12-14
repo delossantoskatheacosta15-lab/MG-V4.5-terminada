@@ -3705,24 +3705,25 @@ export const PedidosC = () => {
 
       // Actualiza la disponibilidad (se usa con "Sí" y también antes de
       // enviar a cartera si no se había actualizado). Devuelve true si quedó.
+      // Si ya se vio que el cliente está moroso/inactivo, no se repite el aviso
+      let clienteConRestriccion = false;
       const actualizarDisponibilidadAhora = async () => {
         let ok = false;
+        if (clienteConRestriccion) return false;
         // Verificar cliente moroso/inactivo
+        // (igual que el botón DISP: si está moroso o inactivo no se actualiza
+        // la disponibilidad; el aviso ya lo explica y se espera a que lo cierren)
         const tieneProblema = await verificarClienteMorosoInactivo(
           clienteP.CLIENTE,
           clienteP.PEDIDO,
+          { esperar: true },
         );
 
         if (tieneProblema) {
+          clienteConRestriccion = true;
           // Cliente con problemas → solo actualizar totales (usando los valores manuales)
           const totalesRecalculados = recalcularTotales();
           await enviarTotalesAlBackend(totalesRecalculados);
-          await Swal.fire({
-            icon: "warning",
-            title: "Cliente con restricciones",
-            text: "No se puede actualizar la disponibilidad. El pedido se guardó correctamente.",
-            confirmButtonText: "Entendido",
-          });
         } else {
           Swal.fire({
             title: "Actualizando disponibilidad...",
@@ -4983,31 +4984,36 @@ export const PedidosC = () => {
     });
   };
 
+  // Avisa si el cliente está moroso o inactivo y devuelve true en ese caso.
+  // - Al abrir un pedido (sin opciones): el aviso sale un momento después,
+  //   para no cruzarse con los avisos de carga.
+  // - Al guardar ({ esperar: true }): el aviso sale de una vez y se espera a
+  //   que lo cierren antes de seguir (antes lo tapaba "¿Enviar a cartera?").
   const verificarClienteMorosoInactivo = async (
     codigoCliente,
     numeroPedido,
+    { esperar = false } = {},
   ) => {
-    if (!codigoCliente) return;
+    if (!codigoCliente) return false;
 
     try {
       const response = await fetch(
         `${Conexion.url}/clientes/listar/${codigoCliente}`,
       );
-      if (!response.ok) return;
+      if (!response.ok) return false;
 
       const [clienteInfo] = await response.json();
-      if (!clienteInfo) return;
+      if (!clienteInfo) return false;
 
       const esMoroso = clienteInfo.MOROSO === "S";
       const esInactivo = clienteInfo.ACTIVO === "N";
+      if (!esMoroso && !esInactivo) return false;
 
-      if (esMoroso || esInactivo) {
-        setTimeout(() => {
-          Swal.fire({
-            icon: "warning",
-            title: esMoroso ? "Cliente Moroso" : "Cliente Inactivo",
-            html: `
-            <div style="text-aling: center;">
+      const aviso = {
+        icon: "warning",
+        title: esMoroso ? "Cliente Moroso" : "Cliente Inactivo",
+        html: `
+            <div style="text-align: center;">
             <p><strong>Pedido:</strong> ${esc(numeroPedido || "N/A")}</p>
             <p><strong>Cliente:</strong> ${esc(clienteInfo.CLIENTE)}</p>
             <p><strong>Nombre:</strong> ${esc(clienteInfo.NOMBREALIAS)}</p>
@@ -5020,15 +5026,27 @@ export const PedidosC = () => {
                 : "Cliente marcado como inactivo"
             }
             </p>
+            ${
+              esperar
+                ? "<p><strong>No se puede actualizar la disponibilidad.</strong> El pedido se guardó correctamente.</p>"
+                : ""
+            }
             </div>
             `,
-            confirmButtonText: "ENTENDIDO",
-            confirmButtonColor: esMoroso ? "#d32f2f" : "#757575",
-          });
-        }, 800);
+        confirmButtonText: "ENTENDIDO",
+        confirmButtonColor: esMoroso ? "#d32f2f" : "#757575",
+        allowOutsideClick: !esperar,
+      };
+      if (esperar) {
+        Swal.close();
+        await Swal.fire(aviso);
+      } else {
+        setTimeout(() => Swal.fire(aviso), 800);
       }
+      return true;
     } catch (error) {
       console.log("No se pudo verificar cliente:", error);
+      return false;
     }
   };
 
