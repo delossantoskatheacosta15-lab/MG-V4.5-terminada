@@ -29,6 +29,7 @@ import ClientesModal from "@/app/components/modals/ClientesModal";
 import ProductosModal from "@/app/components/modals/ProductosModal";
 import ClienteInfo from "@/app/components/clienteInfo/ClienteInfo";
 import { crearPedidoConProductos } from "@/app/utils/crearPedidoConProductos";
+import { descuentoFinancieroLinea } from "@/app/utils/descuentoFinanciero";
 import ProductosGrid from "@/app/components/productosGrid/ProductosGrid";
 import DetallesAdicionalesCliente from "@/app/components/clienteInfo/DetallesAdicionalesCliente";
 import jsPDF from "jspdf";
@@ -144,7 +145,6 @@ const CrearCotizacion = () => {
   const isSmallScreen = useMediaQuery("(max-width: 600px)");
   const alertaMostradaRef = useRef(false);
   const [notas, setNotas] = useState("");
-  const [descuentoFinanciero, setDescuentoFinanciero] = useState(0);
   const [total, setTotal] = useState("0");
   const [subTotal, setSubTotal] = useState("0");
   const [subTotalRaw, setSubTotalRaw] = useState(0);
@@ -170,7 +170,7 @@ const CrearCotizacion = () => {
     if (selectedArticles.length > 0) {
       calculateTotals(selectedArticles);
     }
-  }, [descuentoFinanciero, selectedArticles]);
+  }, [selectedArticles]);
 
   useEffect(() => {
     const cotizacionTemp = localStorage.getItem("cotizacionTemp");
@@ -190,9 +190,18 @@ const CrearCotizacion = () => {
           : cotizacionesParsed;
 
         setCotizacion(cotizacion);
-        setSelectedArticles(cotizacion.articulos || []);
+        // Cada línea lleva su descuento financiero; las cotizaciones viejas
+        // tenían uno solo para todas y se le pasa a cada línea
+        setSelectedArticles(
+          (cotizacion.articulos || []).map((art) => ({
+            ...art,
+            DESC_FINANCIERO: descuentoFinancieroLinea(
+              art,
+              cotizacion.descuentoFinanciero,
+            ),
+          })),
+        );
         setNotas(cotizacion.notas || "");
-        setDescuentoFinanciero(cotizacion.descuentoFinanciero || 0);
         setSubTotal(cotizacion.subTotal || 0);
         setTotal(cotizacion.total || 0);
 
@@ -390,6 +399,12 @@ const CrearCotizacion = () => {
           "El descuento no puede estar vacío y debe ser un porcentaje entre 0 y 100.",
         );
       }
+      const descuentoFin = Number(newRow.DESC_FINANCIERO ?? 0);
+      if (isNaN(descuentoFin) || descuentoFin < 0 || descuentoFin > 100) {
+        throw new Error(
+          "El descuento financiero debe ser un porcentaje entre 0 y 100.",
+        );
+      }
 
       const index = selectedArticles.findIndex(
         (row) => row.ARTICULO === newRow.ARTICULO,
@@ -479,41 +494,31 @@ const CrearCotizacion = () => {
     setOpenProductModal(false);
   }, []);
 
-  const calculateTotals = useCallback(
-    (articles) => {
-      // Calcular subtotal con descuentos comerciales (sin descuento financiero)
-      let subTotalConDescuentos = 0;
-      let totalCalculado = 0;
+  const calculateTotals = useCallback((articles) => {
+    // Por línea: precio × cantidad, menos %DESC y el descuento financiero de
+    // la línea; el total suma el IVA
+    let subTotalFinal = 0;
+    let totalFinal = 0;
 
-      articles.forEach((art) => {
-        const basePrice = parseFloat(art.PRECIO) || 0;
-        const quantity = parseFloat(art.cantped) || 0;
-        const discount = parseFloat(art.PORC_DCTO) / 100 || 0;
-        const iva = parseFloat(art.PORC_IMPUESTO) / 100 || 0;
+    articles.forEach((art) => {
+      const basePrice = parseFloat(art.PRECIO) || 0;
+      const quantity = parseFloat(art.cantped) || 0;
+      const discount = parseFloat(art.PORC_DCTO) / 100 || 0;
+      const iva = parseFloat(art.PORC_IMPUESTO) / 100 || 0;
+      const descuentoFin = descuentoFinancieroLinea(art) / 100;
 
-        const valorBruto = basePrice * quantity;
-        const valorConDescuento = valorBruto * (1 - discount);
+      const valorNeto =
+        basePrice * quantity * (1 - discount) * (1 - descuentoFin);
+      subTotalFinal += valorNeto;
+      totalFinal += valorNeto * (1 + iva);
+    });
 
-        subTotalConDescuentos += valorConDescuento;
+    setSubTotal(Number(subTotalFinal.toFixed(0)).toLocaleString("es-CO"));
+    setTotal(Number(totalFinal.toFixed(0)).toLocaleString("es-CO"));
 
-        const totalArticle = valorConDescuento * (1 + iva);
-        totalCalculado += totalArticle;
-      });
-
-      // Aplicar descuento financiero sobre el subtotal con descuentos comerciales
-      const descuentoFinancieroDecimal = (descuentoFinanciero || 0) / 100;
-      const subTotalFinal =
-        subTotalConDescuentos * (1 - descuentoFinancieroDecimal);
-      const totalFinal = totalCalculado * (1 - descuentoFinancieroDecimal);
-
-      setSubTotal(Number(subTotalFinal.toFixed(0)).toLocaleString("es-CO"));
-      setTotal(Number(totalFinal.toFixed(0)).toLocaleString("es-CO"));
-
-      setSubTotalRaw(subTotalFinal);
-      setTotalRaw(totalFinal);
-    },
-    [descuentoFinanciero],
-  );
+    setSubTotalRaw(subTotalFinal);
+    setTotalRaw(totalFinal);
+  }, []);
 
   const generarNuevoId = () => {
     const prefijo = auth?.PREFIJO || "";
@@ -531,7 +536,6 @@ const CrearCotizacion = () => {
       cliente: selectedClient,
       articulos: selectedArticles,
       notas,
-      descuentoFinanciero,
       direccionEmbarque,
     });
   const ultimoGuardadoRef = useRef(null);
@@ -566,7 +570,8 @@ const CrearCotizacion = () => {
       cliente: selectedClient,
       articulos: selectedArticles,
       notas,
-      descuentoFinanciero,
+      // El descuento financiero ya va en cada línea (DESC_FINANCIERO)
+      descuentoFinanciero: 0,
       subTotal: subTotalRaw,
       total: totalRaw,
       descuentoTotal: descuentoTotal,
@@ -797,7 +802,6 @@ const CrearCotizacion = () => {
       articulos: selectedArticles,
       notas: notas,
       fecha: new Date().toISOString(),
-      descuentoFinanciero: descuentoFinanciero,
       subTotalRaw: subTotalRaw,
       totalRaw: totalRaw,
       direccionEmbarque: direccionEmbarque, // Incluir dirección en el PDF si quieres
@@ -827,6 +831,7 @@ const CrearCotizacion = () => {
       { field: "DESCRIPCION", headerName: "DESCRIPCIÓN" },
       { field: "PORC_IMPUESTO", headerName: "%IVA" },
       { field: "PORC_DCTO", headerName: "%DTO" },
+      { field: "DESC_FINANCIERO", headerName: "%DTO FIN" },
       { field: "PRECIO", headerName: "VALOR UNI" },
       { field: "Total", headerName: "TOTAL" },
     ];
@@ -871,8 +876,16 @@ const CrearCotizacion = () => {
       }, 0) || 0;
 
     // Usar subTotalBruto en lugar de subTotalRaw
-    const descuentoFinancieroValor =
-      subTotalConDescuentos * (descuentoFinanciero / 100);
+    // Cada línea tiene su descuento financiero (las viejas, el general)
+    const descuentoFinancieroValor = (articulos || []).reduce((suma, item) => {
+      const bruto = Number(item.PRECIO || 0) * Number(item.cantped || 0);
+      const conDescuento = bruto * (1 - Number(item.PORC_DCTO || 0) / 100);
+      return (
+        suma +
+        conDescuento *
+          (descuentoFinancieroLinea(item, descuentoFinanciero) / 100)
+      );
+    }, 0);
 
     const formatearConDecimales = (valor) => {
       const num = Number(valor) || 0;
@@ -915,6 +928,9 @@ const CrearCotizacion = () => {
         row.DESCRIPCION || "",
         formatearConDecimales(row.PORC_IMPUESTO),
         formatearConDecimales(row.PORC_DCTO),
+        formatearConDecimales(
+          descuentoFinancieroLinea(row, descuentoFinanciero),
+        ),
         formatearMiles(row.PRECIO),
         formatearMiles(totalLinea),
       ];
@@ -964,7 +980,6 @@ const CrearCotizacion = () => {
           410,
           118,
         );
-        pdf.text(`Desc Finan: ${descuentoFinanciero} %`, 410, 131);
         pdf.text(
           `MUNICIPIO:    ${cliente?.CIUDAD || ""}-${cliente?.DEPARTAMENTO || ""}`,
           12,
@@ -977,7 +992,6 @@ const CrearCotizacion = () => {
           410,
           118,
         );
-        pdf.text(`Desc Finan: ${descuentoFinanciero} %`, 410, 135);
         pdf.text(
           `MUNICIPIO:    ${cliente?.CIUDAD || ""}-${cliente?.DEPARTAMENTO || ""}`,
           12,
@@ -1001,8 +1015,9 @@ const CrearCotizacion = () => {
         3: { cellWidth: "auto" },
         4: { cellWidth: 32, halign: "right" },
         5: { cellWidth: 32, halign: "right" },
-        6: { cellWidth: 55, halign: "right" },
+        6: { cellWidth: 46, halign: "right" },
         7: { cellWidth: 55, halign: "right" },
+        8: { cellWidth: 55, halign: "right" },
       },
       styles,
       tableWidth: pdf.internal.pageSize.width - 30,
@@ -1466,8 +1481,7 @@ const CrearCotizacion = () => {
                     setSelectedArticles={setSelectedArticles}
                     processRowUpdate={processRowUpdate}
                     calculateTotals={calculateTotals}
-                    descuentoFinanciero={descuentoFinanciero}
-                    onDescuentoFinancieroChange={setDescuentoFinanciero}
+                    mostrarDescuentoFinanciero
                     mostrarSubtotal
                     onProductDeleted={() => {
                       Swal.fire({

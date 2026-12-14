@@ -23,6 +23,7 @@ import {
   useMediaQuery,
 } from "@mui/material";
 import Swal from "sweetalert2";
+import { descuentoFinancieroLinea } from "@/app/utils/descuentoFinanciero";
 import EditIcon from "@mui/icons-material/Edit";
 import PrintIcon from "@mui/icons-material/Print";
 import { format } from "date-fns";
@@ -333,8 +334,16 @@ const Cotizaciones = () => {
     });
 
     // Usar subTotalConDescuentos para calcular el descuento financiero
-    const descuentoFinancieroValor =
-      subTotalConDescuentos * (descuentoFinanciero / 100);
+    // Cada línea tiene su descuento financiero (las viejas, el general)
+    const descuentoFinancieroValor = (articulos || []).reduce((suma, item) => {
+      const bruto = Number(item.PRECIO || 0) * Number(item.cantped || 0);
+      const conDescuento = bruto * (1 - Number(item.PORC_DCTO || 0) / 100);
+      return (
+        suma +
+        conDescuento *
+          (descuentoFinancieroLinea(item, descuentoFinanciero) / 100)
+      );
+    }, 0);
 
     const columnsParaPDF = [
       { field: "ARTICULO", headerName: "CODIGO" },
@@ -343,6 +352,7 @@ const Cotizaciones = () => {
       { field: "DESCRIPCION", headerName: "DESCRIPCIÓN" },
       { field: "PORC_IMPUESTO", headerName: "%IVA" },
       { field: "PORC_DCTO", headerName: "%DTO" },
+      { field: "DESC_FINANCIERO", headerName: "%DTO FIN" },
       { field: "PRECIO", headerName: "VALOR UNI" },
       { field: "Total", headerName: "TOTAL" },
     ];
@@ -404,6 +414,11 @@ const Cotizaciones = () => {
           if (col.field === "cantped") {
             return formatearMilesYDecimales(cantidad);
           }
+          if (col.field === "DESC_FINANCIERO") {
+            return formatearConDecimales(
+              descuentoFinancieroLinea(row, descuentoFinanciero),
+            );
+          }
           if (["PORC_DCTO", "PORC_IMPUESTO"].includes(col.field)) {
             return formatearConDecimales(raw);
           }
@@ -457,7 +472,6 @@ const Cotizaciones = () => {
         410,
         118,
       );
-      pdf.text(`Desc Finan: ${descuentoFinanciero} %`, 410, 135);
       pdf.text(
         `MUNICIPIO:    ${cliente?.CIUDAD || ""}-${cliente?.DEPARTAMENTO || ""}`,
         12,
@@ -481,8 +495,9 @@ const Cotizaciones = () => {
         3: { cellWidth: "auto" },
         4: { cellWidth: 32, halign: "right" },
         5: { cellWidth: 32, halign: "right" },
-        6: { cellWidth: 55, halign: "right" },
+        6: { cellWidth: 46, halign: "right" },
         7: { cellWidth: 55, halign: "right" },
+        8: { cellWidth: 55, halign: "right" },
       },
       styles,
       tableWidth: pdf.internal.pageSize.width - 30,
