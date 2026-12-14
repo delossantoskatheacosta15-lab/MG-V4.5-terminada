@@ -5609,8 +5609,13 @@ export const PedidosC = () => {
                   </Typography>
                 </Grid>
 
-                <Grid size={{ xs: 4, sm: 3 }}>
-                  <Typography variant="body1">
+                <Grid size={{ xs: 8, sm: 4 }}>
+                  {/* En pantallas medianas la letra baja un poco para que
+                      "NO TIENE - AUTORIZADO SISTEMA WEB" quepa en un renglón */}
+                  <Typography
+                    variant="body1"
+                    sx={{ fontSize: { sm: "0.875rem", xl: "1rem" } }}
+                  >
                     Autorización:
                     {/* Mismos colores que la lista de pedidos */}
                     <strong
@@ -5626,11 +5631,9 @@ export const PedidosC = () => {
                       {" "}
                       {clienteP?.AUTORIZADONOM || ""}
                     </strong>
-                  </Typography>
-                  {/* Comentario de cartera (p. ej. "AUTORIZADO SISTEMA WEB") */}
-                  {String(clienteP?.COMENTARIO_CXC || "").trim() && (
-                    <Typography variant="body2" sx={{ fontSize: "0.8rem" }}>
-                      Aut. sistema:
+                    {/* Comentario de cartera en la misma línea:
+                        "NO TIENE - AUTORIZADO SISTEMA" */}
+                    {String(clienteP?.COMENTARIO_CXC || "").trim() && (
                       <strong
                         style={{
                           color: String(clienteP.COMENTARIO_CXC)
@@ -5641,11 +5644,11 @@ export const PedidosC = () => {
                             : "#000000",
                         }}
                       >
-                        {" "}
+                        {" - "}
                         {String(clienteP.COMENTARIO_CXC).trim()}
                       </strong>
-                    </Typography>
-                  )}
+                    )}
+                  </Typography>
                 </Grid>
 
                 <Grid size={{ xs: 4, sm: 1.5 }}>
@@ -5654,7 +5657,7 @@ export const PedidosC = () => {
                     <strong> {clienteP?.IMPRESONOM || ""}</strong>
                   </Typography>
                 </Grid>
-                <Grid size={{ xs: 2, sm: 1.5 }}>
+                <Grid size={{ xs: 2, sm: 1 }}>
                   <Typography variant="body1">
                     Especial:
                     <strong style={{ color: "#d32f2f" }}>
