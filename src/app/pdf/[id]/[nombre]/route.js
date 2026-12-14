@@ -24,6 +24,7 @@ export async function GET(request, { params }) {
       "Content-Type": "application/pdf",
       "Content-Disposition": `inline; filename="${nombreSimple}"; filename*=UTF-8''${encodeURIComponent(nombreArchivo)}`,
       "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
     },
   });
 }
