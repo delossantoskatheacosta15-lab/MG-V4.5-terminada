@@ -10,6 +10,25 @@ import Swal from "sweetalert2";
 import * as XLSX from "xlsx";
 import UploadFileIcon from "@mui/icons-material/UploadFile";
 
+// Otras formas de escribir los títulos del Excel (en mayúscula, solo letras
+// y números) y el título que usa la app
+const TITULOS_EQUIVALENTES = {
+  CANTIDAD: "CANT",
+  CANTIDADES: "CANT",
+  CANTPED: "CANT",
+  DESCUENTO: "DESC",
+  DCTO: "DESC",
+  DTO: "DESC",
+  DESCFIN: "DESC_FIN",
+  DESCFINAN: "DESC_FIN",
+  DESCFINANCIERO: "DESC_FIN",
+  DESCUENTOFIN: "DESC_FIN",
+  DESCUENTOFINANCIERO: "DESC_FIN",
+  DCTOFIN: "DESC_FIN",
+  DTOFIN: "DESC_FIN",
+  DFIN: "DESC_FIN",
+};
+
 const UseImportoExcel = ({
   onImportData,
   existingProducts = [],
@@ -77,6 +96,8 @@ const UseImportoExcel = ({
       }
 
       const productosFormateados = data.map((row, index) => ({
+        // Todas las columnas del Excel (IVA, DESC_FIN...) y luego las de siempre
+        ...row,
         ARTICULO: row.CODIGO ? String(row.CODIGO).trim() : `ART_${index}`,
         DESCRIPCION: row.REFERENCIA || "",
         CODIGO: row.CODIGO ? String(row.CODIGO).trim() : "",
@@ -149,16 +170,19 @@ const UseImportoExcel = ({
             return;
           }
 
-          // Títulos sin tildes y en mayúscula: "Código" o "CÓDIGO" cuentan como CODIGO
-          const headers = rawData[headerRowIndex].map((h) =>
-            h
-              ? String(h)
-                  .normalize("NFD")
-                  .replace(/[\u0300-\u036f]/g, "")
-                  .trim()
-                  .toUpperCase()
-              : "",
-          );
+          // Títulos sin tildes y en mayúscula: "Código" o "CÓDIGO" cuentan como
+          // CODIGO. También se aceptan otras formas de escribirlos (sin
+          // importar espacios, puntos o guiones): "cantidad" cuenta como CANT,
+          // "descuento" como DESC y "desc.fin" como DESC_FIN
+          const headers = rawData[headerRowIndex].map((h) => {
+            if (!h) return "";
+            const titulo = String(h)
+              .normalize("NFD")
+              .replace(/[\u0300-\u036f]/g, "")
+              .trim()
+              .toUpperCase();
+            return TITULOS_EQUIVALENTES[titulo.replace(/[^A-Z0-9]/g, "")] || titulo;
+          });
 
           const dataRows = rawData
             .slice(headerRowIndex + 1)

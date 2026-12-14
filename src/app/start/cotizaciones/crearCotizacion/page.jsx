@@ -342,6 +342,10 @@ const CrearCotizacion = () => {
         const quantityOrdered = parseFloat(row["CANT"]) || 0;
         const taxPercentage = parseFloat(row["IVA"]) || 0;
         const discountPercentage = parseFloat(row["DESC"]) || 0;
+        const descuentoFin = Math.min(
+          Math.max(parseFloat(row["DESC_FIN"]) || 0, 0),
+          100,
+        );
         const codigo = row["CODIGO"] ? String(row["CODIGO"]).trim() : null;
         const uniqueId = `${codigo || "temp"}_${Date.now()}_${index}_${Math.random().toString(36).substr(2, 9)}`;
 
@@ -352,6 +356,7 @@ const CrearCotizacion = () => {
           PRECIO: price,
           PORC_IMPUESTO: taxPercentage,
           PORC_DCTO: discountPercentage,
+          DESC_FINANCIERO: descuentoFin,
           DESCRIPCION: row["REFERENCIA"] || "",
           SUBLINEA: row["SUBLINEA"] || "",
           UNIDAD_EMPAQUE: row["EMP"] || "",
