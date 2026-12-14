@@ -58,7 +58,7 @@ const Footer = () => {
               }}>
               © 2026 Miguel Gómez & Cía. Todos los derechos reservados.
               <br />
-              Departamento de Sistemas MG - Versión 5
+              Departamento de Sistemas MG - Versión 5.5
             </Typography>
           </Container>
         </Box>
