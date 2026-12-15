@@ -186,6 +186,8 @@ const ProductosGrid = ({
           {
             field: "DESC_FINANCIERO",
             headerName: "DESC. FIN",
+            headerClassName: "columna-resaltada",
+            cellClassName: "columna-resaltada",
             description: "Descuento financiero (%) de esta línea",
             width: 95,
             editable: true,
@@ -228,6 +230,8 @@ const ProductosGrid = ({
           {
             field: "SUBTOTAL_LINEA",
             headerName: "SUBTOTAL",
+            headerClassName: "columna-resaltada",
+            cellClassName: "columna-resaltada",
             description: "Precio × cantidad, menos %DESC y descuento financiero, sin IVA",
             width: 100,
             type: "number",
@@ -285,6 +289,10 @@ const ProductosGrid = ({
           width: "100%",
           "& .MuiDataGrid-cell:focus-within input": {
             backgroundColor: "#e3f2fd",
+          },
+          // DESC. FIN y SUBTOTAL: verde clarito, del tono de la app
+          "& .columna-resaltada": {
+            backgroundColor: "#e6f4f1",
           },
           // Sin flechitas para subir/bajar el número al editar
           "& .MuiDataGrid-cell--editing input": {
