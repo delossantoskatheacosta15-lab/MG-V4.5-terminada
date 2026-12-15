@@ -299,7 +299,7 @@ const PedidosSinSubirMovil = () => {
                         wordBreak: "break-word",
                       }}
                     >
-                      {cargando ? "CARGANDO..." : "Actualizar"}
+                      {cargando ? "Cargando..." : "Actualizar"}
                     </Button>
                   </Grid2>
 

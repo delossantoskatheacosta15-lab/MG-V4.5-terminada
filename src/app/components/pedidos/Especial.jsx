@@ -117,7 +117,7 @@ const Especial = ({
       disabled={disabled || cargando}
     >
       {cargando ? (
-        <CircularProgress size={20} sx={{ color: "#ffffff" }} />
+        <CircularProgress size={20} color="inherit" />
       ) : esEspecial ? (
         <LockIcon fontSize="small" />
       ) : (

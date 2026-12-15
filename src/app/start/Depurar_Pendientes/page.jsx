@@ -867,7 +867,7 @@ const DepuracionPendientes = () => {
                     disabled={cargandoClientes || !vendedorSeleccionado}
                     sx={{
                       bgcolor: "neutro.main",
-                      color: "white",
+                      color: "neutro.contrastText",
                       borderRadius: 2,
                       width: 40,
                       height: 40,
@@ -899,7 +899,7 @@ const DepuracionPendientes = () => {
                     }
                     sx={{
                       bgcolor: "pdf.main",
-                      color: "white",
+                      color: "pdf.contrastText",
                       borderRadius: 2,
                       width: 40,
                       height: 40,
@@ -926,13 +926,13 @@ const DepuracionPendientes = () => {
                 <IconButton
                   onClick={() => router.push("/start?abrirModal=guias")}
                   sx={{
-                    bgcolor: "error.main",
-                    color: "white",
+                    bgcolor: "pdf.main",
+                    color: "pdf.contrastText",
                     borderRadius: 2,
                     width: 40,
                     height: 40,
                     boxShadow: 2,
-                    "&:hover": { bgcolor: "error.dark" },
+                    "&:hover": { bgcolor: "pdf.dark" },
                   }}
                 >
                   <CloseIcon />

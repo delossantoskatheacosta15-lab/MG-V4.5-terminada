@@ -365,3 +365,9 @@ body .swal2-popup {
   --swal2-confirm-button-background-color: #00796b;
   --swal2-cancel-button-background-color: #37474f;
 }
+
+body .swal2-popup .swal2-styled {
+  border-radius: 10px;
+  font-weight: 600;
+  text-transform: none;
+}

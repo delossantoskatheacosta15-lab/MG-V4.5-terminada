@@ -21,12 +21,12 @@ const baseTheme = createTheme({
     secondary: {
       main: "#9bddcd",
     },
-    // Botones de PDF: color="pdf"
+    // Botones de PDF: rojo clarito con letra roja, color="pdf"
     pdf: {
-      main: "#c62828",
-      light: "#e05252",
-      dark: "#9b1c1c",
-      contrastText: "#ffffff",
+      main: "#fbe3e3",
+      light: "#fdf1f1",
+      dark: "#f5cccc",
+      contrastText: "#b3261e",
     },
     // Botones de apoyo (Actualizar, Volver, Cancelar): color="neutro"
     neutro: {
@@ -46,8 +46,36 @@ const baseTheme = createTheme({
     },
   },
   components: {
-    // Botones rellenos planos, sin sombra
-    MuiButton: { defaultProps: { disableElevation: true } },
+    // Botones rellenos: planos, redondeados y sin mayúsculas. Lo principal va
+    // en verde fuerte; PDF, cerrar y anular en rojo clarito; el resto en gris oscuro
+    MuiButton: {
+      defaultProps: { disableElevation: true },
+      styleOverrides: {
+        root: {
+          variants: [
+            {
+              props: { variant: "contained" },
+              style: {
+                textTransform: "none",
+                fontWeight: 600,
+                letterSpacing: 0,
+                borderRadius: 10,
+              },
+            },
+            {
+              // El rojo de "error" se deja fuerte para textos y campos
+              props: ({ ownerState }) =>
+                ownerState.variant === "contained" && ownerState.color === "error",
+              style: {
+                backgroundColor: "#fbe3e3",
+                color: "#b3261e",
+                "&:hover": { backgroundColor: "#f5cccc" },
+              },
+            },
+          ],
+        },
+      },
+    },
   },
   typography: {
     fontFamily: "Sora",

@@ -141,7 +141,7 @@ const Toolbar = ({
                 size="small"
                 sx={{
                   backgroundColor: "neutro.main",
-                  color: "#fff",
+                  color: "neutro.contrastText",
                   "&:hover": { backgroundColor: "neutro.dark" },
                   width: 36,
                   height: 36,
@@ -174,11 +174,11 @@ const Toolbar = ({
               onClick={onCerrar}
               size={isMobile ? "small" : "medium"}
               sx={{
-                backgroundColor: "error.main",
-                color: "#fff",
+                backgroundColor: "pdf.main",
+                color: "pdf.contrastText",
                 width: isMobile ? 36 : 40,
                 height: isMobile ? 36 : 40,
-                "&:hover": { backgroundColor: "error.dark" },
+                "&:hover": { backgroundColor: "pdf.dark" },
               }}
             >
               <HighlightOffIcon fontSize={isMobile ? "small" : "medium"} />
