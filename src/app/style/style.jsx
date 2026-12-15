@@ -21,6 +21,13 @@ const baseTheme = createTheme({
     secondary: {
       main: "#9bddcd",
     },
+    // Botones de apoyo (Actualizar, Volver, Cancelar): color="neutro"
+    neutro: {
+      main: "#37474f",
+      light: "#5f6f78",
+      dark: "#263238",
+      contrastText: "#ffffff",
+    },
     text: {
       primary: "#000000",
       secondary: "#555555", // Un color gris oscuro para texto secundario

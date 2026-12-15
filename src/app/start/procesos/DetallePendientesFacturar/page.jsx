@@ -25,6 +25,7 @@ import Swal from "sweetalert2";
 import { useRouter } from "next/navigation"; // 👈 NUEVO: para navegación
 import CloseIcon from "@mui/icons-material/Close"; // 👈 NUEVO: ícono de la X
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
+import RefreshIcon from "@mui/icons-material/Refresh";
 import TableViewIcon from "@mui/icons-material/TableView";
 import { fechaParaArchivo } from "@/app/utils/abrirPdf";
 
@@ -601,18 +602,12 @@ const DetalleDigitadosPorFacturar = () => {
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, ml: "auto", flexShrink: 0 }}>
                 <Button
                   title="Actualizar tabla"
-                  variant="outlined"
+                  variant="contained"
+                  disableElevation
+                  color="neutro"
+                  startIcon={<RefreshIcon />}
                   onClick={obtenerPedidos}
                   disabled={cargando}
-                  sx={{
-                    color: "#1976d2",
-                    borderColor: "#1976d2",
-                    "&:hover": {
-                      backgroundColor: "#1976d222",
-                      borderColor: "#115293",
-                      color: "#115293",
-                    },
-                  }}
                 >
                   {cargando ? "Cargando..." : "Actualizar"}
                 </Button>
@@ -620,7 +615,8 @@ const DetalleDigitadosPorFacturar = () => {
                     descargar datos viejos */}
                 <Button
                   title="Descargar reporte PDF"
-                  variant="outlined"
+                  variant="contained"
+                  disableElevation
                   startIcon={<PictureAsPdfIcon />}
                   onClick={generarPdfReporte}
                   disabled={cargando || pedidosFiltrados.length === 0}
@@ -629,8 +625,8 @@ const DetalleDigitadosPorFacturar = () => {
                 </Button>
                 <Button
                   title="Descargar reporte Excel"
-                  variant="outlined"
-                  color="success"
+                  variant="contained"
+                  disableElevation
                   startIcon={<TableViewIcon />}
                   onClick={exportarExcelReporte}
                   disabled={cargando || pedidosFiltrados.length === 0}
