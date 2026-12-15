@@ -5,15 +5,14 @@
 import Link from "next/link";
 import PropTypes from "prop-types";
 import { Conexion } from "@/conexion";
-import { useEffect, useState, useRef } from "react";
+import { Fragment, useEffect, useState, useRef } from "react";
 import { useAuth } from "@/context/authContext";
 import Banner from "@/app/components/banner/Banner";
 import useTecladoCaja from "@/app/hooks/useTecladoCaja";
 import ClientesModal from "@/app/components/modals/ClientesModal";
-import { Box, ButtonGroup, Button, Typography, InputBase } from "@mui/material";
+import { Box, Button, Typography, InputBase } from "@mui/material";
 import {
   GridRowModes,
-  DataGrid,
   GridActionsCellItem,
   GridRowEditStopReasons,
   GridEditInputCell,
@@ -24,6 +23,8 @@ import {
   Close as CancelIcon,
   Save as SaveIcon,
 } from "@mui/icons-material";
+import DataGrid from "@/app/components/tablas/DataGridRecordado";
+import BackspaceIcon from "@mui/icons-material/Backspace";
 import Swal from "sweetalert2";
 import { CircularProgress } from "@mui/material";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
@@ -57,13 +58,11 @@ const columns = [
     field: "DESCRIPCION",
     headerName: "REFERENCIA",
     width: 500,
-    headerClassName: "header-bold",
   },
   {
     field: "SUBLINEA",
     headerName: "SUBLÍNEA",
     width: 300,
-    headerClassName: "header-bold",
   },
   {
     field: "TOTAL_DISP",
@@ -74,7 +73,6 @@ const columns = [
       return `${parseFloat(total).toLocaleString("es-CO", { useGrouping: "always" })}`;
     },
     type: "number",
-    headerClassName: "header-bold",
   },
   {
     field: "PRECIO",
@@ -86,7 +84,6 @@ const columns = [
     },
     editable: true,
     type: "number",
-    headerClassName: "header-bold",
   },
   {
     field: "EXIST_REAL",
@@ -97,8 +94,16 @@ const columns = [
       return `${parseFloat(real).toLocaleString("es-CO", { useGrouping: "always" })}`;
     },
     type: "number",
-    headerClassName: "header-bold",
   },
+];
+
+// Teclado: cada fila tiene tres teclas [texto, valor] y, a la derecha, qué dato
+// del producto se está cambiando (la última fila lleva el botón de borrar)
+const TECLADO = [
+  { teclas: [["1", 1], ["2", 2], ["3", 3]], modo: ["Ctdad", "CPed"] },
+  { teclas: [["4", 4], ["5", 5], ["6", 6]], modo: ["%Desc", "PORC_DCTO"] },
+  { teclas: [["7", 7], ["8", 8], ["9", 9]], modo: ["Precio", "PRECIO"] },
+  { teclas: [["+/-", 0], ["0", 0], [",", 0]] },
 ];
 
 const PedidosCaja = () => {
@@ -361,10 +366,10 @@ const PedidosCaja = () => {
   };
 
   const columnsP = [
-    { field: "DESCRIPCION", headerName: "Referencia", width: 500 },
+    { field: "DESCRIPCION", headerName: "REFERENCIA", width: 220 },
     {
       field: "CPed",
-      headerName: "Cant",
+      headerName: "CANT",
       width: 80,
       type: "number",
       editable: true,
@@ -411,11 +416,18 @@ const PedidosCaja = () => {
         />
       ),
     },
-    { field: "PRECIO", headerName: "Precio", width: 130 },
+    {
+      field: "PRECIO",
+      headerName: "PRECIO",
+      width: 130,
+      valueFormatter: (value) =>
+        Math.round(Number(value) || 0).toLocaleString("es-CO", { useGrouping: "always" }),
+    },
     {
       field: "actions",
       type: "actions",
-      headerName: "Actions",
+      headerName: "ACCIONES",
+      width: 110,
       cellClassName: "actions",
       getActions: ({ id }) => {
         const isInEditMode = rowModesModel[id]?.mode === GridRowModes.Edit;
@@ -689,14 +701,14 @@ const PedidosCaja = () => {
       <Box
         sx={{
           display: "flex",
-          flexDirection: "row",
+          flexDirection: { xs: "column", md: "row" },
           height: "100%",
           justifyContent: "space-between",
         }}
       >
         <Box
           sx={{
-            width: "30%",
+            width: { xs: "100%", md: "30%" },
             display: "flex",
             flexDirection: "column",
             gap: 2,
@@ -705,7 +717,7 @@ const PedidosCaja = () => {
           <Box
             sx={{
               mb: 1,
-              height: 600,
+              height: 320,
               width: "100%",
               "& .MuiDataGrid-cell--editable": {
                 bgcolor: (theme) =>
@@ -722,6 +734,8 @@ const PedidosCaja = () => {
             }}
           >
             <DataGrid
+              recordarComo="pedido"
+              disableColumnMenu
               density="compact"
               rows={productosP}
               columns={columnsP}
@@ -758,304 +772,95 @@ const PedidosCaja = () => {
               mt: 1,
             }}
           >
-            <ButtonGroup
-              variant="text"
-              aria-label="text button group"
-              sx={{ height: 20 }}
-            >
-              <Button sx={{ flexDirection: "row" }}>
-                <Typography
-                  variant="outline"
-                  sx={{ paddingRight: 2, color: "#000000" }}
-                  gutterBottom
-                >
-                  {" "}
-                  Total:${" "}
-                </Typography>
-                <Typography gutterBottom> {sumaSaldoTotalDESC} </Typography>
-              </Button>
-            </ButtonGroup>
+            <Typography sx={{ fontWeight: 700, fontSize: "1.25rem", mb: 1, px: 1 }}>
+              TOTAL: <Box component="span" sx={{ color: "primary.main" }}>${sumaSaldoTotalDESC}</Box>
+            </Typography>
 
             <Box
               sx={{
-                display: "flex",
-                flexDirection: "row",
-                justifyContent: "space-between",
+                display: "grid",
+                gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                gap: 1,
+                px: 1,
+                mb: 1,
+                "& .MuiButton-root": { minWidth: 0, px: 0.5, fontSize: "0.8rem", lineHeight: 1.2 },
               }}
             >
-              <ButtonGroup variant="outlined" aria-label="text button group">
-                <Button sx={{ display: "flex", flexDirection: "column" }}>
-                  <Typography
-                    sx={{ display: "flex", color: "#000000" }}
-                    gutterBottom
-                  >
-                    {" "}
-                    Nota del Cliente{" "}
-                  </Typography>
-                </Button>
-                <Button sx={{ display: "flex", flexDirection: "column" }}>
-                  <Typography
-                    sx={{ display: "flex", color: "#000000" }}
-                    gutterBottom
-                  >
-                    {" "}
-                    Reembolso{" "}
-                  </Typography>
-                </Button>
-                <Button sx={{ display: "flex", flexDirection: "column" }}>
-                  <Typography
-                    sx={{ display: "flex", color: "#000000" }}
-                    gutterBottom
-                  >
-                    {" "}
-                    Informacion{" "}
-                  </Typography>
-                </Button>
-              </ButtonGroup>
+              <Button variant="contained" color="azul">Nota del Cliente</Button>
+              <Button variant="contained" color="error">Reembolso</Button>
+              <Button variant="contained" color="neutro">Información</Button>
             </Box>
 
             <Box
               sx={{
-                display: "flex",
-                flexDirection: "row",
-                justifyContent: "space-between",
-                width: "100%",
-                height: "230px",
-                overflow: "auto",
+                display: "grid",
+                gridTemplateColumns: "repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr)",
+                gap: 1,
+                px: 1,
+                pb: 2,
+                "& .MuiButton-root": { minWidth: 0, height: 48 },
               }}
             >
-              <ButtonGroup
-                orientation="vertical"
-                aria-label="vertical outlined button group"
-                variant="text"
-                sx={{ margin: "2px", width: "100%", height: "100%" }}
+              <Button
+                variant="contained"
+                color="azul"
+                startIcon={<PersonIcon />}
+                sx={{ gridColumn: "1 / -1" }}
+                onClick={handleOpenClientModal}
               >
-                <Button
-                  variant="contained"
-                  color="azul"
-                  startIcon={<PersonIcon />}
-                  sx={{ width: "100%", height: "30%" }}
-                  onClick={handleOpenClientModal}
-                >
-                  Cliente:{cliente.NOMBREALIAS}
-                </Button>
+                Cliente: {cliente?.NOMBREALIAS || "Sin seleccionar"}
+              </Button>
 
-                <ClientesModal
-                  open={openClientModal}
-                  onClose={handleCloseClientModal}
-                  setOpen={setOpenClientModal}
-                />
+              <ClientesModal
+                open={openClientModal}
+                onClose={handleCloseClientModal}
+                setOpen={setOpenClientModal}
+              />
 
-                <Button
-                  variant="contained"
-                  startIcon={<PaymentsIcon />}
-                  color={productosP && productosP.length > 0 ? "primary" : "neutro"}
-                  sx={{
-                    width: "100%",
-                    height: "100%",
-                  }}
-                  onClick={handlePagoClick}
-                >
-                  Pago
-                </Button>
-              </ButtonGroup>
+              {TECLADO.map(({ teclas, modo }) => (
+                <Fragment key={teclas[0][0]}>
+                  {teclas.map(([texto, valor]) => (
+                    <Button
+                      key={texto}
+                      variant="contained"
+                      color="neutro"
+                      value={valor}
+                      onClick={handleClick}
+                    >
+                      {texto}
+                    </Button>
+                  ))}
+                  {modo ? (
+                    <Button
+                      variant="contained"
+                      color={opcion === modo[1] ? "primary" : "azul"}
+                      onClick={() => setOpcion(modo[1])}
+                    >
+                      {modo[0]}
+                    </Button>
+                  ) : (
+                    <Button
+                      title="Borrar último número"
+                      aria-label="Borrar último número"
+                      variant="contained"
+                      color="error"
+                      onClick={handleDelete}
+                    >
+                      <BackspaceIcon />
+                    </Button>
+                  )}
+                </Fragment>
+              ))}
 
-              <ButtonGroup
-                orientation="vertical"
-                aria-label="vertical outlined button group"
-                variant="text"
-                sx={{ margin: "2px", width: "30%", height: "100%" }}
+              <Button
+                variant="contained"
+                startIcon={<PaymentsIcon />}
+                color={productosP && productosP.length > 0 ? "primary" : "neutro"}
+                sx={{ gridColumn: "1 / -1", fontSize: "1rem" }}
+                onClick={handlePagoClick}
               >
-                <Button
-                  variant="contained"
-                  color="neutro"
-                  sx={{ height: "100%" }}
-                  value={1}
-                  onClick={handleClick}
-                >
-                  {" "}
-                  1{" "}
-                </Button>
-                <Button
-                  variant="contained"
-                  color="neutro"
-                  sx={{ height: "100%" }}
-                  value={4}
-                  onClick={handleClick}
-                >
-                  {" "}
-                  4{" "}
-                </Button>
-                <Button
-                  variant="contained"
-                  color="neutro"
-                  sx={{ height: "100%" }}
-                  value={7}
-                  onClick={handleClick}
-                >
-                  {" "}
-                  7{" "}
-                </Button>
-                <Button
-                  variant="contained"
-                  color="neutro"
-                  sx={{ height: "100%" }}
-                  value={0}
-                  onClick={handleClick}
-                >
-                  {" "}
-                  +/-{" "}
-                </Button>
-              </ButtonGroup>
-
-              <ButtonGroup
-                orientation="vertical"
-                aria-label="vertical contained button group"
-                variant="text"
-                sx={{ margin: "2px", width: "30%", height: "100%" }}
-              >
-                <Button
-                  variant="contained"
-                  color="neutro"
-                  sx={{ height: "100%" }}
-                  value={2}
-                  onClick={handleClick}
-                >
-                  {" "}
-                  2{" "}
-                </Button>
-                <Button
-                  variant="contained"
-                  color="neutro"
-                  sx={{ height: "100%" }}
-                  value={5}
-                  onClick={handleClick}
-                >
-                  {" "}
-                  5{" "}
-                </Button>
-                <Button
-                  variant="contained"
-                  color="neutro"
-                  sx={{ height: "100%" }}
-                  value={8}
-                  onClick={handleClick}
-                >
-                  {" "}
-                  8{" "}
-                </Button>
-                <Button
-                  variant="contained"
-                  color="neutro"
-                  sx={{ height: "100%" }}
-                  value={0}
-                  onClick={handleClick}
-                >
-                  {" "}
-                  0{" "}
-                </Button>
-              </ButtonGroup>
-
-              <ButtonGroup
-                orientation="vertical"
-                aria-label="vertical contained button group"
-                variant="text"
-                sx={{ margin: "2px", width: "30%", height: "100%" }}
-              >
-                <Button
-                  variant="contained"
-                  color="neutro"
-                  sx={{ height: "100%" }}
-                  value={3}
-                  onClick={handleClick}
-                >
-                  {" "}
-                  3{" "}
-                </Button>
-                <Button
-                  variant="contained"
-                  color="neutro"
-                  sx={{ height: "100%" }}
-                  value={6}
-                  onClick={handleClick}
-                >
-                  {" "}
-                  6{" "}
-                </Button>
-                <Button
-                  variant="contained"
-                  color="neutro"
-                  sx={{ height: "100%" }}
-                  value={9}
-                  onClick={handleClick}
-                >
-                  {" "}
-                  9{" "}
-                </Button>
-                <Button
-                  variant="contained"
-                  color="neutro"
-                  sx={{ height: "100%" }}
-                  value={0}
-                  onClick={handleClick}
-                >
-                  {" "}
-                  ,{" "}
-                </Button>
-              </ButtonGroup>
-
-              <ButtonGroup
-                orientation="vertical"
-                aria-label="vertical contained button group"
-                variant="text"
-                sx={{ margin: "2px", width: "30%", height: "100%" }}
-              >
-                <Button
-                  variant="contained"
-                  color={opcion === "CPed" ? "primary" : "neutro"}
-                  sx={{
-                    height: "100%",
-                  }}
-                  onClick={() => setOpcion("CPed")}
-                >
-                  {" "}
-                  Ctdad{" "}
-                </Button>
-
-                <Button
-                  variant="contained"
-                  color={opcion === "PORC_DCTO" ? "primary" : "neutro"}
-                  sx={{
-                    height: "100%",
-                  }}
-                  onClick={() => setOpcion("PORC_DCTO")}
-                >
-                  {" "}
-                  %Desc{" "}
-                </Button>
-
-                <Button
-                  variant="contained"
-                  color={opcion === "PRECIO" ? "primary" : "neutro"}
-                  sx={{
-                    height: "100%",
-                  }}
-                  onClick={() => setOpcion("PRECIO")}
-                >
-                  {" "}
-                  Precio{" "}
-                </Button>
-
-                <Button
-                  variant="contained"
-                  color="error"
-                  sx={{ height: "100%" }}
-                  onClick={handleDelete}
-                >
-                  {" "}
-                  X{" "}
-                </Button>
-              </ButtonGroup>
+                Pago
+              </Button>
             </Box>
           </Box>
         </Box>
@@ -1063,7 +868,7 @@ const PedidosCaja = () => {
         <Box
           sx={{
             display: "flex",
-            width: "70%",
+            width: { xs: "100%", md: "70%" },
             alignItems: "center",
             height: "auto",
             justifyContent: "space-between",

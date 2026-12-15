@@ -112,7 +112,7 @@ const RegistroTransportador = ({ onClose }) => {
       <form onSubmit={handleSubmit}>
         <TextField
           fullWidth
-          label="Nombre Transportador *"
+          label="Nombre Transportador"
           value={formData.nombretransp}
           onChange={(e) =>
             setFormData({ ...formData, nombretransp: e.target.value })
@@ -123,7 +123,7 @@ const RegistroTransportador = ({ onClose }) => {
         />
         <TextField
           fullWidth
-          label="Tipo Transportador *"
+          label="Tipo Transportador"
           value={formData.tipotransp}
           onChange={(e) =>
             setFormData({ ...formData, tipotransp: e.target.value })
@@ -248,7 +248,7 @@ const ActualizarTransportador = ({ transportador, onClose }) => {
       <form onSubmit={handleSubmit}>
         <TextField
           fullWidth
-          label="Nombre Transportador *"
+          label="Nombre Transportador"
           value={formData.nombretransp}
           onChange={(e) =>
             setFormData({ ...formData, nombretransp: e.target.value })
@@ -259,7 +259,7 @@ const ActualizarTransportador = ({ transportador, onClose }) => {
         />
         <TextField
           fullWidth
-          label="Tipo Transportador *"
+          label="Tipo Transportador"
           value={formData.tipotransp}
           onChange={(e) =>
             setFormData({ ...formData, tipotransp: e.target.value })

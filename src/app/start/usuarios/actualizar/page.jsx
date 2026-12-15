@@ -145,7 +145,7 @@ const UsuarioActualizar = ({ usuario, onClose }) => {
           spacing={2}
         >
           <Grid2 size={{ xs: 12 }}>
-            <h3 style={{ textAlign: "center", margin: "16px 0" }}>
+            <h3 style={{ textAlign: "center", margin: "16px 0", fontWeight: 700 }}>
               ACTUALIZACIÓN DE USUARIO
             </h3>
           </Grid2>

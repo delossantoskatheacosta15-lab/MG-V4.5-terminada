@@ -6461,8 +6461,6 @@ export const PedidosC = () => {
                       minWidth: 40,
                       width: "auto",
                       height: 30,
-                      borderRadius: "5%",
-                      boxShadow: 2,
                     }}
                     onClick={() => {
                       Swal.fire({

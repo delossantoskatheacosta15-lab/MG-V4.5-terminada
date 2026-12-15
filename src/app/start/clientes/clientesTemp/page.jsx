@@ -517,10 +517,8 @@ const ClientesTemp = () => {
                 alignItems: "center",
                 flex: { sm: "1 1 auto" }
               }}>
-              <Typography variant="h5" component="h1" sx={{
-                fontWeight: "bold"
-              }}>
-                Clientes
+              <Typography component="h1" sx={{ fontWeight: 700, fontSize: "1rem" }}>
+                CLIENTES
               </Typography>
 
               <TextField

@@ -438,7 +438,7 @@ const SepararPedido = ({
       },
       html: `
       <style>.mi-borde-negro {border:2px solid #000000 !important;}</style>
-      <div style="font-family: Arial, sans-serif;">
+      <div style="font-family: inherit;">
         <h2 style="font-size: 20px; margin-bottom:15px; color:#333;">Artículos a Separar</h2>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
           <p style="font-size:14px; margin:0;">
@@ -627,7 +627,7 @@ const SepararPedido = ({
           },
           html: `
           <style>.mi-borde-negro {border: 2px solid #000000 !important}</style>
-            <div style="font-family: Arial, sans-serif;">
+            <div style="font-family: inherit;">
               <p style="margin-bottom:15px; font-size:14px;">Seleccione la línea del pedido que desea separar</p>
 
               <div style="margin-top:15px; border:1px solid #ddd; border-radius:4px;">

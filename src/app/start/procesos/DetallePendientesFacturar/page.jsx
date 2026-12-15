@@ -548,7 +548,7 @@ const DetalleDigitadosPorFacturar = () => {
                   },
                 }}
               />
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, ml: "auto", flexShrink: 0 }}>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, ml: "auto", flexWrap: { xs: "wrap", sm: "nowrap" }, flexShrink: { xs: 1, sm: 0 } }}>
                 <Button
                   title="Actualizar tabla"
                   variant="contained"

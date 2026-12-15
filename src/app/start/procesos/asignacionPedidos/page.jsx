@@ -464,9 +464,10 @@ function AsignacionPedidos() {
               }}
             >
               <Typography
-                variant="h5"
+                component="h2"
                 sx={{
-                  fontWeight: "bold",
+                  fontWeight: 700,
+                  fontSize: "1rem",
                   flex: 1,
                   minWidth: 200
                 }}>

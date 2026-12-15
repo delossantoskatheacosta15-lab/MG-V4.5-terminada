@@ -386,9 +386,8 @@ const ProductosPorBodega = () => {
             {/* Segunda fila: título debajo del selector */}
             <Grid2 sx={{ mb: 2 }}>
               <Typography
-                variant="h5"
                 component="h2"
-                sx={{ fontWeight: "bold" }}
+                sx={{ fontWeight: 700, fontSize: "1rem", textTransform: "uppercase" }}
               >
                 {bodega
                   ? `Productos de la bodega ${bodega}`

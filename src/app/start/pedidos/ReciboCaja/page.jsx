@@ -83,7 +83,8 @@ const ReciboCaja = () => {
               textAlign: "center",
               margin: "20px 0",
               color: "#00796b",
-              fontSize: 50,
+              fontSize: { xs: 24, md: 32 },
+              fontWeight: 700,
               marginBottom: "15px"
             }}>
             Valor a Cancelar: {formatoDinero(caja.total)}
@@ -97,16 +98,20 @@ const ReciboCaja = () => {
           <Box
             sx={{
               display: "flex",
-              flexDirection: "row",
+              flexDirection: { xs: "column", md: "row" },
               alignItems: "center",
               justifyContent: "space-between",
+              gap: 3,
+              width: "100%",
+              boxSizing: "border-box",
+              p: { xs: 2, md: 3 },
             }}
           >
-            <Box sx={{ with: "50%", margin: 5 }}>
+            <Box sx={{ width: { xs: "100%", md: "50%" } }}>
               <h3
-                style={{ fontSize: 40, margin: 0, marginBottom: 6, padding: 0 }}
+                style={{ fontSize: "1rem", fontWeight: 700, margin: 0, marginBottom: 12, padding: 0 }}
               >
-                ¿Como le gustaria recibir su recibo?
+                ¿CÓMO LE GUSTARÍA RECIBIR SU RECIBO?
               </h3>
 
               <Button
@@ -114,8 +119,8 @@ const ReciboCaja = () => {
                 startIcon={<PrintIcon />}
                 color="azul"
                 sx={{
-                  width: 550,
-                  marginBottom: 5,
+                  width: "100%",
+                  marginBottom: 3,
                 }}
                 onClick={generarPDF}
               >
@@ -128,8 +133,8 @@ const ReciboCaja = () => {
                   p: "2px 4px",
                   display: "flex",
                   alignItems: "center",
-                  width: 550,
-                  height: 100,
+                  width: "100%",
+                  height: 64,
                 }}
               >
                 <IconButton
@@ -167,7 +172,7 @@ const ReciboCaja = () => {
               </Paper>
             </Box>
 
-            <Box sx={{ width: "50%", bord: 20 }}>
+            <Box sx={{ width: { xs: "100%", md: "50%" } }}>
               <Card sx={{ width: "100%", height: "100%" }}>
                 <CardContent
                   sx={{
@@ -182,7 +187,8 @@ const ReciboCaja = () => {
                     gutterBottom
                     sx={{
                       color: "text.secondary",
-                      fontSize: 17,
+                      fontSize: { xs: 12, sm: 14 },
+                      whiteSpace: "nowrap",
                       flexDirection: "column"
                     }}>
                     ...........Miguel Gómez & Cia.................
@@ -279,7 +285,7 @@ const ReciboCaja = () => {
             </Box>
           </Box>
 
-          <Box sx={{ width: "100%", padding: 0, margin: 0, paddingTop: 12 }}>
+          <Box sx={{ width: "100%", padding: 0, margin: 0, paddingTop: 2 }}>
             <Button
               component={Link}
               href="../../pedidos/pedidosCaja"
@@ -287,7 +293,8 @@ const ReciboCaja = () => {
               startIcon={<ShoppingCartIcon />}
               sx={{
                 width: "100%",
-                height: 200,
+                height: 56,
+                fontSize: "1rem",
                 padding: 0,
                 margin: 0,
               }}

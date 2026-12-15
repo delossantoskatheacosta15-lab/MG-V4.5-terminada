@@ -3,7 +3,7 @@
 import React from "react";
 import PropTypes from "prop-types";
 import Grid from "@mui/material/Grid";
-import { DataGrid } from "@mui/x-data-grid";
+import DataGrid from "@/app/components/tablas/DataGridRecordado";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/authContext";
 import PrintIcon from "@mui/icons-material/Print";
@@ -332,7 +332,7 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
     { field: "Em", headerName: "EMP", width: 75 },
     {
       field: "CPed",
-      headerName: "CANT PED",
+      headerName: "C. PED",
       width: 110,
       type: "number",
       valueFormatter: (value) => (value == null ? "" : value.toLocaleString()),
@@ -346,7 +346,7 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
     },
     {
       field: "CDesp",
-      headerName: "CANT DESP",
+      headerName: "C. DESP",
       width: 105,
       type: "number",
       valueFormatter: (value) => (value == null ? "" : value.toLocaleString()),
@@ -481,7 +481,7 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
           >
             <Box
               className="container"
-              sx={{ px: { xs: 1, sm: 2, md: 3 } }}
+              sx={{ px: { xs: 0, sm: 1 } }}
             >
               <Box
                 sx={{
@@ -493,7 +493,7 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
                 }}
               >
                 {/* Tarjeta con información del encabezado del pedido */}
-                <Box sx={{ width: { xs: "100%", md: "80%" } }}>
+                <Box sx={{ width: { xs: "100%", md: "100%" } }}>
                   <Paper
                     elevation={3}
                     sx={{
@@ -531,7 +531,17 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
                           sx={{ color: "#000" }}
                         >
                           Autorización:{" "}
-                          <strong style={{ color: "#00796b" }}>
+                          {/* Mismos colores que el pedido */}
+                          <strong
+                            style={{
+                              color:
+                                clienteP?.AUTORIZADONOM === "APROBADO"
+                                  ? "#008000"
+                                  : clienteP?.AUTORIZADONOM === "RETENIDO"
+                                    ? "#d32f2f"
+                                    : "#000000",
+                            }}
+                          >
                             {clienteP?.AUTORIZADONOM || ""}
                           </strong>
                         </Typography>
@@ -679,7 +689,7 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
                 </Box>
 
                 {/* Área de pestañas: Detalle Líneas y Artículos Pendientes */}
-                <Box sx={{ width: { xs: "100%", md: "80%" } }}>
+                <Box sx={{ width: { xs: "100%", md: "100%" } }}>
                   <Box sx={{ display: "flex", alignItems: "center", mb: 1 }}>
                     <Tabs
                       value={value}
@@ -754,8 +764,9 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
                       sx={{ width: "100%", boxShadow: 4 }}
                     >
                       <DataGrid
+                        recordarComo="modal-lineas"
+                        disableColumnMenu
                         density="compact"
-                        rowHeight={44}
                         rows={productosP}
                         columns={columnsP}
                         getRowId={(row) =>
@@ -804,8 +815,9 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
                       sx={{ width: "100%", boxShadow: 4 }}
                     >
                       <DataGrid
+                        recordarComo="modal-pendientes"
+                        disableColumnMenu
                         density="compact"
-                        rowHeight={44}
                         rows={productosConDISP0}
                         columns={columnsP}
                         getRowId={(row) => row.ARTICULO}
@@ -844,7 +856,7 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
                 </Box>
 
                 {/* Pie con totales: subtotal, total pedido y total a facturar */}
-                <Box sx={{ width: { xs: "100%", md: "80%" } }}>
+                <Box sx={{ width: { xs: "100%", md: "100%" } }}>
                   <Paper
                     elevation={3}
                     sx={{
@@ -917,7 +929,7 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
                   sx={{
                     display: "flex",
                     justifyContent: "flex-end",
-                    width: { xs: "100%", md: "80%" },
+                    width: { xs: "100%", md: "100%" },
                     gap: 1,
                     mt: 2,
                   }}

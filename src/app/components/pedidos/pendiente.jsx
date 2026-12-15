@@ -47,7 +47,7 @@ const Pendientes = ({
     { field: "Em", headerName: "EMP", width: 75, editable: false },
     {
       field: "CPed",
-      headerName: "CPed",
+      headerName: "C. PED",
       width: 70,
       type: "number",
       editable: false,
@@ -58,7 +58,7 @@ const Pendientes = ({
     },
     {
       field: "AFACT",
-      headerName: "AFACT",
+      headerName: "A FACT",
       width: 75,
       type: "number",
       editable: false,
@@ -69,7 +69,7 @@ const Pendientes = ({
     },
     {
       field: "CDesp",
-      headerName: "CDesp",
+      headerName: "C. DESP",
       width: 75,
       type: "number",
       editable: false,

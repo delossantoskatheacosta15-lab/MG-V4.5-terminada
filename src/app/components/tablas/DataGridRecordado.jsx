@@ -84,6 +84,7 @@ const estiloAjustable = {
     "& > *": { minWidth: 0, maxWidth: "100%", whiteSpace: "normal", overflowWrap: "anywhere" },
   },
   "& .MuiDataGrid-columnHeaderTitle": {
+    fontWeight: "bold",
     whiteSpace: "normal",
     lineHeight: 1.15,
     wordBreak: "keep-all",

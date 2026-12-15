@@ -915,7 +915,6 @@ const ModalDetalleCartera = ({
                     backgroundColor: "#fcf6ec",
                     borderLeft: "4px solid #ffffff",
                     borderRadius: "4px",
-                    fontFamily: "'Courier New', monospace",
                   }}
                 >
                   <Typography

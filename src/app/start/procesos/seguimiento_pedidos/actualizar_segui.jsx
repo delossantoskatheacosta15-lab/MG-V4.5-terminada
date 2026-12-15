@@ -288,8 +288,6 @@ const estilosModal = {
 };
 
 const estilosBotonCancelar = {
-  borderColor: "#808080",
-  color: "#808080",
   px: 3,
   py: 1,
   borderRadius: 2,
@@ -302,7 +300,6 @@ const estilosBotonCancelar = {
 };
 
 const estilosBotonGuardar = {
-  backgroundColor: "#1976d2",
   px: 3,
   py: 1,
   borderRadius: 2,
@@ -311,6 +308,5 @@ const estilosBotonGuardar = {
   "&:hover": {
     transform: "scale(1.08)",
     boxShadow: "0 4px 10px rgba(0,0,0,0.2)",
-    backgroundColor: "#115293",
   },
 };

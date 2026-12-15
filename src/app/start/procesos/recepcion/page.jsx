@@ -297,9 +297,9 @@ function RecepcionPedidos() {
       <Box className="container">
         <Grid2 container direction="column" sx={{ bgcolor: "#fff", p: 2 }}>
           <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, gap: 1, mb: 2, alignItems: "center" }}>
-            <Typography variant="h5" sx={{
-              fontWeight: "bold"
-            }}>Recibir pedido de </Typography>
+            <Typography component="h2" sx={{ fontWeight: 700, fontSize: "1rem" }}>
+              RECIBIR PEDIDO DE
+            </Typography>
 
             <Box component="form" onSubmit={asignarPedido} sx={{ display: "flex", gap: 1, flex: 1 }}>
               <Autocomplete

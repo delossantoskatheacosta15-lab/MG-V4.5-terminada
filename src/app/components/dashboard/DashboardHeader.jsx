@@ -61,7 +61,7 @@ const DashboardHeader = ({
           </Select>
         </div>
 
-        <div className="flex gap-1">
+        <div className="flex gap-2">
           <Button
             title="Actualizar dashboard"
             variant="contained"

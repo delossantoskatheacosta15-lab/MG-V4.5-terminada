@@ -803,6 +803,7 @@ const BuscarProductos = () => {
                       display: "flex",
                       flexDirection: { xs: "column", sm: "row", md: "row" },
                       alignItems: "center",
+                      gap: 1,
                       width: "100%",
                     }}
                   >
@@ -866,7 +867,6 @@ const BuscarProductos = () => {
                       startIcon={<SearchIcon />}
                       sx={{
                         minWidth: { xs: "100%", sm: "auto" },
-                        mt: { xs: 1, sm: 0 },
                       }}
                     >
                       Buscar
