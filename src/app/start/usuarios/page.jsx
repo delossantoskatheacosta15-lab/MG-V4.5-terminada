@@ -303,7 +303,8 @@ function Usuarios() {
                   <Grid2>
                     <Button
                       title="Crear nuevo usuario"
-                      variant="outlined"
+                      variant="contained"
+                      disableElevation
                       onClick={handleOpen}
                       sx={{ whiteSpace: "normal", wordBreak: "break-word" }}
                     >
