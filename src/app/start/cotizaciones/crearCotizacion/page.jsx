@@ -855,43 +855,10 @@ const CrearCotizacion = () => {
       fontSize: 7,
     };
 
-    let descuentoTotal = 0;
-    let ivaTotal = 0;
-    let subTotalConDescuentos = 0;
-
-    articulos.forEach((item) => {
-      const precioUnitario = Number(item.PRECIO || 0);
-      const cantidad = Number(item.cantped || 0);
-      const porcDescuento = Number(item.PORC_DCTO || 0);
-
-      const valorBruto = precioUnitario * cantidad;
-      const valorDescuento = valorBruto * (porcDescuento / 100);
-      const valorConDescuento = valorBruto - valorDescuento;
-      const valorIva = ivaLinea(item, descuentoFinanciero);
-
-      descuentoTotal += valorDescuento;
-      ivaTotal += valorIva;
-      subTotalConDescuentos += valorConDescuento;
-    });
-
-    const subTotalBruto =
-      articulos?.reduce((sum, item) => {
-        const precio = Number(item.PRECIO) || 0;
-        const cantidad = Number(item.cantped) || 0;
-        return sum + precio * cantidad;
-      }, 0) || 0;
-
-    // Usar subTotalBruto en lugar de subTotalRaw
-    // Cada línea tiene su descuento financiero (las viejas, el general)
-    const descuentoFinancieroValor = (articulos || []).reduce((suma, item) => {
-      const bruto = Number(item.PRECIO || 0) * Number(item.cantped || 0);
-      const conDescuento = bruto * (1 - Number(item.PORC_DCTO || 0) / 100);
-      return (
-        suma +
-        conDescuento *
-          (descuentoFinancieroLinea(item, descuentoFinanciero) / 100)
-      );
-    }, 0);
+    const ivaTotal = (articulos || []).reduce(
+      (suma, item) => suma + ivaLinea(item, descuentoFinanciero),
+      0,
+    );
 
     const formatearConDecimales = (valor) => {
       const num = Number(valor) || 0;
@@ -1038,23 +1005,17 @@ const CrearCotizacion = () => {
       pdf.text(`TOTAL ITEMS:    ${articulos?.length || 0}`, 370, y + 20);
       pdf.text(`SubTotal:`, marginLeft, y + 20);
       textRight(`${formatearMiles(subTotalRaw)}`, marginRight, y + 20);
-      pdf.text(`Desc:`, marginLeft, y + 35);
-      textRight(`${formatearMiles(descuentoTotal)}`, marginRight, y + 35);
-      pdf.text(`IVA:`, marginLeft, y + 50);
+      // Los descuentos no van aquí: el SubTotal ya los tiene restados (los de
+      // cada producto salen en %DTO y %DTO FIN), así SubTotal + IVA = TOTAL
+      pdf.text(`IVA:`, marginLeft, y + 35);
       textRight(
         `${formatearMiles(ivaParaImprimir(ivaTotal, subTotalRaw, totalRaw))}`,
         marginRight,
-        y + 50,
-      );
-      pdf.text(`Desc Finan:`, marginLeft, y + 65);
-      textRight(
-        `${formatearMiles(descuentoFinancieroValor)}`,
-        marginRight,
-        y + 65,
+        y + 35,
       );
       pdf.setFontSize(9);
-      pdf.text(`TOTAL:`, marginLeft, y + 80);
-      textRight(`${formatearMiles(totalRaw)}`, marginRight, y + 80);
+      pdf.text(`TOTAL:`, marginLeft, y + 50);
+      textRight(`${formatearMiles(totalRaw)}`, marginRight, y + 50);
 
       pdf.setFontSize(10);
       pdf.text(
