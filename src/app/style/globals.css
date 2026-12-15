@@ -356,3 +356,12 @@ html .container:not(.dashboard-container) {
 }
 
 /* ... el resto de tus estilos personalizados existentes */
+
+/* Ventanas de aviso: mismos colores de los botones de la app cuando no se
+   escoge otro (verde MG para aceptar, gris oscuro para cancelar) */
+body,
+body .swal2-container,
+body .swal2-popup {
+  --swal2-confirm-button-background-color: #00796b;
+  --swal2-cancel-button-background-color: #37474f;
+}

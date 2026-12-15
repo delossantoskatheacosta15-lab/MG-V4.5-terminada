@@ -263,9 +263,9 @@ const Pago = () => {
           </h2>
           <Button
             component={Link}
-            variant="outlined"
+            variant="contained"
+            color="neutro"
             href="../pedidos/pedidosCaja/"
-            sx={{ bgcolor: "#B0DDFF", color: "#000000" }}
             onClick={Cerrar}
           >
             Atras
@@ -394,13 +394,12 @@ const Pago = () => {
               <Button
                 component={Link}
                 href="../pedidos/ReciboCaja/"
-                variant="outlined"
+                variant="contained"
+                color={restante === 0 ? "primary" : "neutro"}
                 onClick={actualizarInformacion}
                 sx={{
                   width: "100%",
                   height: 250,
-                  backgroundColor: restante === 0 ? "#00796b" : "transparent",
-                  color: restante === 0 ? "white" : "black",
                 }}
               >
                 Validar
@@ -514,7 +513,8 @@ const Pago = () => {
                 sx={{ margin: "2px", width: "50%", height: "100%" }}
               >
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100px" }}
                   value={1}
                   onClick={handleClick}
@@ -522,7 +522,8 @@ const Pago = () => {
                   1
                 </Button>
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100px" }}
                   value={4}
                   onClick={handleClick}
@@ -530,7 +531,8 @@ const Pago = () => {
                   4
                 </Button>
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100px" }}
                   value={7}
                   onClick={handleClick}
@@ -538,7 +540,8 @@ const Pago = () => {
                   7
                 </Button>
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100px" }}
                   value={0}
                   onClick={handleClick}
@@ -554,7 +557,8 @@ const Pago = () => {
                 sx={{ margin: "2px", width: "50%", height: "100%" }}
               >
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100px" }}
                   value={2}
                   onClick={handleClick}
@@ -562,7 +566,8 @@ const Pago = () => {
                   2
                 </Button>
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100px" }}
                   value={5}
                   onClick={handleClick}
@@ -570,7 +575,8 @@ const Pago = () => {
                   5
                 </Button>
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100px" }}
                   value={8}
                   onClick={handleClick}
@@ -578,7 +584,8 @@ const Pago = () => {
                   8
                 </Button>
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100px" }}
                   value={0}
                   onClick={handleClick}
@@ -594,7 +601,8 @@ const Pago = () => {
                 sx={{ margin: "2px", width: "50%", height: "100%" }}
               >
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100px" }}
                   value={3}
                   onClick={handleClick}
@@ -602,7 +610,8 @@ const Pago = () => {
                   3
                 </Button>
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100px" }}
                   value={6}
                   onClick={handleClick}
@@ -610,7 +619,8 @@ const Pago = () => {
                   6
                 </Button>
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100px" }}
                   value={9}
                   onClick={handleClick}
@@ -618,7 +628,8 @@ const Pago = () => {
                   9
                 </Button>
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100px" }}
                   value={","}
                   onClick={handleClick}
@@ -634,7 +645,8 @@ const Pago = () => {
                 sx={{ margin: "2px", width: "50%", height: "100%" }}
               >
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100px" }}
                   value={10}
                   onClick={handleClick}
@@ -642,7 +654,8 @@ const Pago = () => {
                   +10
                 </Button>
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100px" }}
                   value={20}
                   onClick={handleClick}
@@ -650,7 +663,8 @@ const Pago = () => {
                   +20
                 </Button>
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100px" }}
                   value={50}
                   onClick={handleClick}
@@ -658,7 +672,8 @@ const Pago = () => {
                   +50
                 </Button>
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="error"
                   sx={{ height: "100px" }}
                   onClick={handleDelete}
                 >

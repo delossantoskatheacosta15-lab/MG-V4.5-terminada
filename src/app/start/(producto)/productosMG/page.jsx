@@ -173,7 +173,7 @@ const ProductosMG = () => {
         title: "❌ Error al cargar los datos",
         text: "Por favor, revise su conexión e intente nuevamente.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
         focusConfirm: true,
         customClass: {
           container: "swal-top",
@@ -280,7 +280,8 @@ const ProductosMG = () => {
                     <Button
                       title="Actualizar tabla productos"
                       aria-label="Actualizar tabla productos"
-                      variant="outlined"
+                      variant="contained"
+                      color="neutro"
                       fullWidth
                       onClick={() =>
                         obtenerProductosPaginados(
@@ -290,13 +291,6 @@ const ProductosMG = () => {
                       }
                       disabled={cargando}
                       sx={{
-                        color: "#1976d2",
-                        borderColor: "#1976d2",
-                        "&:hover": {
-                          bgcolor: "#1976d222",
-                          borderColor: "#115293",
-                          color: "#115293",
-                        },
                         whiteSpace: "normal",
                         wordBreak: "break-word",
                       }}

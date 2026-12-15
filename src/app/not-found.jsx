@@ -43,7 +43,7 @@ const Error = () => {
             Error de referencia no detectado: desconocido no definido
           </Typography>
           <Link href="/start">
-            <Button>Volver al inicio</Button>
+            <Button variant="contained">Volver al inicio</Button>
           </Link>
         </Container>
       </Box>

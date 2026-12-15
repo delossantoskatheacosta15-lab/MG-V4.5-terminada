@@ -133,10 +133,6 @@ const CarteraModal = ({ open, onClose, pedidoId, nitcliente, onConfirm }) => {
           disabled={cargando}
           variant="contained"
           sx={{
-            bgcolor: "#00796b",
-            "&:hover": {
-              bgcolor: "#00514b",
-            },
             ml: 2,
           }}
         >
@@ -146,14 +142,7 @@ const CarteraModal = ({ open, onClose, pedidoId, nitcliente, onConfirm }) => {
           onClick={handleNoEnviar}
           disabled={cargando}
           variant="contained"
-          color="error"
-          sx={{
-            borderColor: "#d32f2f",
-            color: "white",
-            "&:hover": {
-              borderColor: "#b71c15",
-            },
-          }}
+          color="neutro"
         >
           No enviar
         </Button>

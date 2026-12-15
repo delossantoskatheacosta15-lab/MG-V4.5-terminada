@@ -69,8 +69,7 @@ const BotonExcel = ({ datos, disabled = false, nombreArchivo }) => {
     <Button
       title="Exportar tabla en excel"
       aria-label="Exportar tabla en excel"
-      variant="outlined"
-      color="success"
+      variant="contained"
       onClick={handleDownload}
       disabled={loading || disabled}
       sx={{

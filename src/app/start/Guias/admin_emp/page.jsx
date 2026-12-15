@@ -53,7 +53,7 @@ const RegistroEmpaque = ({ onClose }) => {
         title: "❌ Campo requerido",
         text: "Por favor complete el nombre del empaque.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
         focusConfirm: true,
       });
       return;
@@ -76,7 +76,7 @@ const RegistroEmpaque = ({ onClose }) => {
           title: "✅ Empaque registrado",
           text: "El tipo de empaque ha sido registrado exitosamente.",
           icon: "success",
-          confirmButtonColor: "#808080",
+          confirmButtonColor: "#00796b",
           focusConfirm: true,
         });
         onClose(true);
@@ -91,7 +91,7 @@ const RegistroEmpaque = ({ onClose }) => {
         text:
           error.message || "Ocurrió un error al intentar registrar el empaque.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
         focusConfirm: true,
       });
     } finally {
@@ -118,6 +118,8 @@ const RegistroEmpaque = ({ onClose }) => {
           sx={{ mt: 2, display: "flex", gap: 2, justifyContent: "flex-end" }}
         >
           <Button
+            variant="contained"
+            color="neutro"
             onClick={() => onClose(false)}
             disabled={cargando}
           >
@@ -161,7 +163,7 @@ const ActualizarEmpaque = ({ empaque, onClose }) => {
         title: "❌ Campo requerido",
         text: "Por favor complete el nombre del empaque.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
         focusConfirm: true,
       });
       return;
@@ -187,7 +189,7 @@ const ActualizarEmpaque = ({ empaque, onClose }) => {
           title: "✅ Empaque actualizado",
           text: "El tipo de empaque ha sido actualizado exitosamente.",
           icon: "success",
-          confirmButtonColor: "#808080",
+          confirmButtonColor: "#00796b",
           focusConfirm: true,
         });
         onClose(true);
@@ -203,7 +205,7 @@ const ActualizarEmpaque = ({ empaque, onClose }) => {
           error.message ||
           "Ocurrió un error al intentar actualizar el empaque.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
         focusConfirm: true,
       });
     } finally {
@@ -238,6 +240,8 @@ const ActualizarEmpaque = ({ empaque, onClose }) => {
           sx={{ mt: 2, display: "flex", gap: 2, justifyContent: "flex-end" }}
         >
           <Button
+            variant="contained"
+            color="neutro"
             onClick={() => onClose(false)}
             disabled={cargando}
           >
@@ -310,7 +314,7 @@ function TipoEmpaque() {
           title: "❌ Error al cargar los datos",
           text: "Por favor, revise su conexión e intente nuevamente.",
           icon: "error",
-          confirmButtonColor: "#808080",
+          confirmButtonColor: "#00796b",
           focusConfirm: true,
         });
       }

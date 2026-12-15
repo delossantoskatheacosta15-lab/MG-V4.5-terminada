@@ -249,8 +249,8 @@ const CrearCotizacion = () => {
       text: "¿Deseas cerrar la cotizacion que esta en curso?",
       icon: "question",
       showCancelButton: true,
-      confirmButtonColor: "#1976d2",
-      cancelButtonColor: "#d32f2f",
+      confirmButtonColor: "#00796b",
+      cancelButtonColor: "#37474f",
       confirmButtonText: "Sí, cerrar",
       cancelButtonText: "Cancelar",
       focusCancel: true,
@@ -286,8 +286,8 @@ const CrearCotizacion = () => {
       text: "Si cierras ahora, no se guardarán los productos seleccionados.",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#1976d2",
-      cancelButtonColor: "#d32f2f",
+      confirmButtonColor: "#00796b",
+      cancelButtonColor: "#37474f",
       confirmButtonText: "Sí, cerrar",
       cancelButtonText: "Cancelar",
       focusCancel: true,
@@ -726,8 +726,8 @@ const CrearCotizacion = () => {
       text: `Se creará un pedido ${selectedOrderTypeData.nombre} con los ${selectedArticles.length} productos de esta cotización.`,
       icon: "question",
       showCancelButton: true,
-      confirmButtonColor: "#1976d2",
-      cancelButtonColor: "#d32f2f",
+      confirmButtonColor: "#00796b",
+      cancelButtonColor: "#37474f",
       confirmButtonText: "Sí, crear",
       cancelButtonText: "Cancelar",
       focusCancel: true,
@@ -1092,7 +1092,7 @@ const CrearCotizacion = () => {
           </div>
         `,
           confirmButtonText: "ENTENDIDO",
-          confirmButtonColor: esMoroso ? "#d32f2f" : "#757575",
+          confirmButtonColor: esMoroso ? "#d32f2f" : "#00796b",
           showCancelButton: false,
           allowOutsideClick: true,
         });
@@ -1204,10 +1204,8 @@ const CrearCotizacion = () => {
                   onClick={handleImprimirCotizacion}
                   disabled={!cotizacion?.id}
                   variant="contained"
+                  color="pdf"
                   sx={{
-                    color: "#ffffff",
-                    bgcolor: "#36454F",
-                    "&:hover": { bgcolor: "#1a1e24" },
                     minHeight: "36px",
                     height: "auto",
                     padding: "6px 16px",
@@ -1226,9 +1224,6 @@ const CrearCotizacion = () => {
               onClick={() => guardarCotizacion()}
               variant="contained"
               sx={{
-                color: "#00796b",
-                bgcolor: "#5de46f",
-                "&:hover": { bgcolor: "#3ae92a" },
                 minHeight: "36px",
                 height: "auto",
                 padding: "6px 16px",
@@ -1241,10 +1236,8 @@ const CrearCotizacion = () => {
               title="Cerrar cotizacion"
               aria-label="Cerrar cotizacion"
               variant="contained"
+              color="neutro"
               sx={{
-                color: "#ffffff",
-                bgcolor: "#d32f2f",
-                "&:hover": { bgcolor: "#b71c1c" },
                 minHeight: "36px",
                 height: "auto",
                 padding: "6px 16px",
@@ -1309,8 +1302,6 @@ const CrearCotizacion = () => {
                       )
                     }
                     sx={{
-                      bgcolor: "#00796b",
-                      "&:hover": { bgcolor: "#00514b" },
                       height: "40px",
                       whiteSpace: "nowrap",
                     }}
@@ -1333,9 +1324,6 @@ const CrearCotizacion = () => {
                 size="small"
                 startIcon={<SearchIcon />}
                 sx={{
-                  color: "#ffffff",
-                  bgcolor: "#1976d2",
-                  "&:hover": { bgcolor: "#115293" },
                   whiteSpace: "nowrap",
                 }}
               >

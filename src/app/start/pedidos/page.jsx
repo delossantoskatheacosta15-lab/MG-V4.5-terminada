@@ -358,7 +358,7 @@ const Pedidos = () => {
         title: "Error al cargar los datos",
         text: "Por favor, revise su conexión e intente nuevamente.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
         focusConfirm: true,
       });
     } finally {
@@ -880,7 +880,7 @@ const Pedidos = () => {
                   >
                     <Button
                       size="small"
-                      variant="outlined"
+                      variant="contained"
                       startIcon={<AddIcon />}
                       onClick={agregarCondicion}
                       sx={{ textTransform: "none", fontWeight: 600, borderRadius: 1.5 }}
@@ -888,8 +888,9 @@ const Pedidos = () => {
                       Agregar condición
                     </Button>
                     <Button
+                      variant="contained"
                       size="small"
-                      color="error"
+                      color="neutro"
                       disabled={condiciones.length === 0 && filtroCampo === CAMPO_INICIAL}
                       onClick={quitarTodosLosFiltros}
                       sx={{ textTransform: "none", fontWeight: 600 }}
@@ -924,24 +925,16 @@ const Pedidos = () => {
               <Box sx={{ display: "flex", gap: 1.5, ml: "auto", flexShrink: 0 }}>
                 <Button
                   title="Actualizar tabla pedidos"
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   onClick={handleActualizar}
                   disabled={cargando}
-                  sx={{
-                    color: "#1976d2",
-                    borderColor: "#1976d2",
-                    "&:hover": {
-                      backgroundColor: "#1976d222",
-                      borderColor: "#115293",
-                      color: "#115293",
-                    },
-                  }}
                 >
                   {cargando ? "Cargando..." : "Actualizar"}
                 </Button>
                 <Button
                   title="Crear nuevo pedido"
-                  variant="outlined"
+                  variant="contained"
                   onClick={handleNuevoPedido}
                   disabled={cargando}
                 >

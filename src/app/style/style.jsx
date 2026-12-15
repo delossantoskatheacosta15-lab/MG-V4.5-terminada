@@ -45,6 +45,10 @@ const baseTheme = createTheme({
       default: "#ffffff",
     },
   },
+  components: {
+    // Botones rellenos planos, sin sombra
+    MuiButton: { defaultProps: { disableElevation: true } },
+  },
   typography: {
     fontFamily: "Sora",
   },

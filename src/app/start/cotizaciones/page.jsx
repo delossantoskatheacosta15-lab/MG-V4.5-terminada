@@ -118,8 +118,8 @@ const Cotizaciones = () => {
       text: "Se abrirá la cotización: escoge el tipo de pedido y dale GUARDAR para crear el pedido.",
       icon: "question",
       showCancelButton: true,
-      confirmButtonColor: "#1976d2",
-      cancelButtonColor: "#d32f2f",
+      confirmButtonColor: "#00796b",
+      cancelButtonColor: "#37474f",
       confirmButtonText: "Sí, abrir",
       cancelButtonText: "Cancelar",
     }).then((result) => {
@@ -162,7 +162,7 @@ const Cotizaciones = () => {
         <IconButton
           title="Editar cotización"
           aria-label="Editar cotización"
-          sx={{ color: "#0549f5" }}
+          sx={{ color: "#00796b" }}
           onClick={() => handleEditarCotizacion(params.row)}
         >
           <EditIcon />
@@ -246,7 +246,7 @@ const Cotizaciones = () => {
         title: "Error al cargar los datos iniciales",
         text: "Por favor, revise su conexión e intente nuevamente.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
         focusConfirm: true,
         customClass: {
           container: "swal-top",
@@ -552,8 +552,8 @@ const Cotizaciones = () => {
       text: "Esta cotización será eliminada permanentemente.",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#1976d2",
-      cancelButtonColor: "#d32f2f",
+      confirmButtonColor: "#d32f2f",
+      cancelButtonColor: "#37474f",
       confirmButtonText: "Sí, eliminar",
       cancelButtonText: "Cancelar",
       focusCancel: true,
@@ -609,16 +609,10 @@ const Cotizaciones = () => {
                     <Button
                       title="Actualizar tabla cotizaciones"
                       aria-label="Actualizar tabla cotizaciones"
-                      variant="outlined"
+                      variant="contained"
+                      color="neutro"
                       fullWidth
                       sx={{
-                        color: "#1976d2",
-                        borderColor: "#1976d2",
-                        "&:hover": {
-                          backgroundColor: "#1976d222",
-                          borderColor: "#115293",
-                          color: "#115293",
-                        },
                         whiteSpace: "normal",
                         wordBreak: "break-word",
                       }}
@@ -630,7 +624,7 @@ const Cotizaciones = () => {
                     <Button
                       title="Crear nueva cotización"
                       aria-label="Crear nueva cotización"
-                      variant="outlined"
+                      variant="contained"
                       fullWidth
                       onClick={handleNuevaCotizacion}
                       sx={{

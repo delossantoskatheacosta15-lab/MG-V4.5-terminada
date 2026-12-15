@@ -181,7 +181,7 @@ const BuscarReferencia = () => {
             icon: "warning",
             title: "La referencia solicitada no existe.",
             text: "Por favor, intente nuevamente.",
-            confirmButtonColor: "#808080",
+            confirmButtonColor: "#00796b",
             focusConfirm: true, // El foco inicial en "Confirmar"
             // Esto asegura que el Swal quede encima de los modales
             customClass: { container: "swal-top" },
@@ -204,7 +204,7 @@ const BuscarReferencia = () => {
             icon: "warning",
             title: "El código solicitado no existe.",
             text: "Por favor, intente nuevamente.",
-            confirmButtonColor: "#808080",
+            confirmButtonColor: "#00796b",
             focusConfirm: true,
             customClass: { container: "swal-top" },
           });
@@ -228,7 +228,7 @@ const BuscarReferencia = () => {
             icon: "warning",
             title: "El código solicitado no existe.",
             text: "Por favor, intente nuevamente.",
-            confirmButtonColor: "#808080",
+            confirmButtonColor: "#00796b",
             focusConfirm: true,
             customClass: { container: "swal-top" },
           });
@@ -241,7 +241,7 @@ const BuscarReferencia = () => {
         icon: "error",
         title: "❌ Error al cargar los artículos",
         text: "Por favor, revise su conexión e intente nuevamente.",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
         focusConfirm: true,
         customClass: { container: "swal-top" },
       });

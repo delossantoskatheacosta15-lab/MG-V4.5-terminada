@@ -495,9 +495,9 @@ export const PedidosC = () => {
       confirmButtonText: "Reemplazar todo",
       denyButtonText: "Agregar nuevos",
       cancelButtonText: "Cancelar",
-      confirmButtonColor: "#1976d2",
+      confirmButtonColor: "#d32f2f",
       denyButtonColor: "#00796b",
-      cancelButtonColor: "#d32f2f",
+      cancelButtonColor: "#37474f",
       reverseButtons: true,
     }).then((result) => {
       if (result.isConfirmed) {
@@ -561,8 +561,8 @@ export const PedidosC = () => {
       showCancelButton: true,
       confirmButtonText: "Continuar",
       cancelButtonText: "Cancelar",
-      confirmButtonColor: "#1976d2",
-      cancelButtonColor: "#d32f2f",
+      confirmButtonColor: "#00796b",
+      cancelButtonColor: "#37474f",
       width: "500px",
     }).then((result) => {
       if (result.isConfirmed) {
@@ -936,9 +936,9 @@ export const PedidosC = () => {
           confirmButtonText: "Reemplazar todo",
           denyButtonText: "Agregar nuevos",
           cancelButtonText: "Cancelar",
-          confirmButtonColor: "#1976d2",
+          confirmButtonColor: "#d32f2f",
           denyButtonColor: "#00796b",
-          cancelButtonColor: "#d32f2f",
+          cancelButtonColor: "#37474f",
           reverseButtons: true,
         }).then((result) => {
           if (result.isConfirmed) {
@@ -3348,8 +3348,8 @@ export const PedidosC = () => {
       showCancelButton: true,
       confirmButtonText: "Agregar",
       cancelButtonText: "Descartar",
-      confirmButtonColor: "#1976d2",
-      cancelButtonColor: "#d32f2f",
+      confirmButtonColor: "#00796b",
+      cancelButtonColor: "#37474f",
       width: "600px",
       didOpen: () => {
         const popup = Swal.getPopup();
@@ -3643,7 +3643,7 @@ export const PedidosC = () => {
         confirmButtonText: "Sí",
         cancelButtonText: "No",
         confirmButtonColor: "#00796b",
-        cancelButtonColor: "#d32f2f",
+        cancelButtonColor: "#37474f",
         didOpen: () => {
           const popup = Swal.getPopup();
           popup.style.border = "2px solid #000000";
@@ -3803,7 +3803,7 @@ export const PedidosC = () => {
         confirmButtonText: "Sí",
         cancelButtonText: "No",
         confirmButtonColor: "#00796b",
-        cancelButtonColor: "#d32f2f",
+        cancelButtonColor: "#37474f",
         didOpen: () => {
           const popup = Swal.getPopup();
           popup.style.border = "2px solid #000000";
@@ -4080,7 +4080,7 @@ export const PedidosC = () => {
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#d32f2f",
-        cancelButtonColor: "#1976d2",
+        cancelButtonColor: "#37474f",
         confirmButtonText: "Eliminar",
         cancelButtonText: "Cancelar",
         focusCancel: true,
@@ -4609,7 +4609,7 @@ export const PedidosC = () => {
         title: "Error al cargar los datos",
         text: "Por favor, revise su conexión e intenta nuevamente.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
         focusConfirm: true,
         customClass: {
           container: "swal-top",
@@ -4904,8 +4904,8 @@ export const PedidosC = () => {
         : "¿Deseas cerrar el Pedido actual?",
       icon: "question",
       showCancelButton: true,
-      confirmButtonColor: "#1976d2",
-      cancelButtonColor: "#d32f2f",
+      confirmButtonColor: "#00796b",
+      cancelButtonColor: "#37474f",
       confirmButtonText: "Sí, cerrar",
       cancelButtonText: "Cancelar",
       focusCancel: true,
@@ -5034,7 +5034,7 @@ export const PedidosC = () => {
             </div>
             `,
         confirmButtonText: "ENTENDIDO",
-        confirmButtonColor: esMoroso ? "#d32f2f" : "#757575",
+        confirmButtonColor: esMoroso ? "#d32f2f" : "#00796b",
         allowOutsideClick: !esperar,
       };
       if (esperar) {
@@ -5151,7 +5151,7 @@ export const PedidosC = () => {
         confirmButtonText: "Sí, continuar",
         cancelButtonText: "Descartar cambios",
         confirmButtonColor: "#00796b",
-        cancelButtonColor: "#d32f2f",
+        cancelButtonColor: "#37474f",
         allowOutsideClick: false,
         allowEscapeKey: false,
       });
@@ -5335,8 +5335,6 @@ export const PedidosC = () => {
                   }
                   sx={{
                     minWidth: "auto",
-                    bgcolor: "#1976d2",
-                    "&:hover": { bgcolor: "#115293" },
                     px: 1.5,
                   }}
                 >
@@ -5375,17 +5373,9 @@ export const PedidosC = () => {
                 <Button
                   title="Volver a cargar el pedido"
                   aria-label="Volver a cargar el pedido"
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   size="small"
-                  sx={{
-                    color: "#1976d2",
-                    borderColor: "#1976d2",
-                    "&:hover": {
-                      backgroundColor: "#1976d222",
-                      borderColor: "#115293",
-                      color: "#115293",
-                    },
-                  }}
                   onClick={() => {
                     setPedidoNoEncontrado("");
                     setMostrarIndicadorDebug(true);
@@ -5400,14 +5390,9 @@ export const PedidosC = () => {
                   <Button
                     title="Cancelar edición"
                     aria-label="Cancelar edición"
-                    variant="outlined"
+                    variant="contained"
+                    color="neutro"
                     sx={{
-                      color: "#f44336",
-                      borderColor: "#f44336",
-                      "&:hover": {
-                        borderColor: "#d32f2f",
-                        backgroundColor: "rgba(244, 67, 54, 0.04)",
-                      },
                       width: "45px",
                       minWidth: "45px",
                       height: "35px",
@@ -5427,9 +5412,6 @@ export const PedidosC = () => {
                     aria-label="Guardar cambios"
                     variant="contained"
                     sx={{
-                      color: "#ffffff",
-                      bgcolor: "#00796b",
-                      "&:hover": { bgcolor: "#00493b" },
                       width: "45px",
                       minWidth: "45px",
                       height: "35px",
@@ -5474,9 +5456,6 @@ export const PedidosC = () => {
                   aria-label="Editar pedido"
                   variant="contained"
                   sx={{
-                    color: "#ffffff",
-                    bgcolor: "#00796b",
-                    "&:hover": { bgcolor: "#00493b" },
                     width: "40px",
                     minWidth: "40px",
                     height: "35px",
@@ -5502,10 +5481,8 @@ export const PedidosC = () => {
                   <Button
                     aria-label="Imprimir pedido"
                     variant="contained"
+                    color="pdf"
                     sx={{
-                      color: "#ffffff",
-                      bgcolor: "#808080",
-                      "&:hover": { bgcolor: "#36454F" },
                       width: "50px",
                       minWidth: "50px",
                       height: "35px",
@@ -5580,10 +5557,8 @@ export const PedidosC = () => {
                 title="¿Cerrar Pedido?"
                 aria-label="¿Cerrar Pedido?"
                 variant="contained"
+                color="neutro"
                 sx={{
-                  color: "#ffffff",
-                  bgcolor: "#d32f2f",
-                  "&:hover": { bgcolor: "#b71c1c" },
                   width: "45px",
                   minWidth: "45px",
                   height: "35px",
@@ -6269,9 +6244,6 @@ export const PedidosC = () => {
                     variant="contained"
                     size="small"
                     sx={{
-                      color: "#ffffff",
-                      bgcolor: "#00796b",
-                      "&:hover": { bgcolor: "#00493b" },
                       height: "35px",
                       px: 1.5,
                       fontSize: 13,
@@ -6484,9 +6456,6 @@ export const PedidosC = () => {
                     title="Agregar productos pendientes"
                     variant="contained"
                     sx={{
-                      color: "#ffffff",
-                      bgcolor: "#00796b",
-                      "&:hover": { bgcolor: "#00493b" },
                       minWidth: 40,
                       width: "auto",
                       height: 30,
@@ -6499,10 +6468,10 @@ export const PedidosC = () => {
                         text: "¿Deseas generar un nuevo pedido con los articulos pendientes?",
                         icon: "question",
                         showCancelButton: true,
-                        confirmButtonColor: "#1976d2",
+                        confirmButtonColor: "#00796b",
                         confirmButtonText: "Si",
                         cancelButtonText: "No",
-                        cancelButtonColor: "#d32f2f",
+                        cancelButtonColor: "#37474f",
                       });
                     }}
                     disabled={esRedireccionDesdeCrear}

@@ -239,13 +239,11 @@ function Login() {
             />
 
             <Button
+              variant="contained"
               type="submit"
               fullWidth
               sx={{
                 my: 2,
-                bgcolor: "#0a8d4d",
-                color: "#ffffff",
-                "&:hover": { bgcolor: "#076b3b" },
                 width: "100%",
               }}
             >

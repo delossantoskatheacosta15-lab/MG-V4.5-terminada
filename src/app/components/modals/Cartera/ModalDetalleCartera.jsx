@@ -411,6 +411,7 @@ const ModalDetalleCartera = ({
             <Button
               onClick={onClose}
               variant="contained"
+              color="neutro"
             >
               Cerrar
             </Button>
@@ -932,17 +933,10 @@ const ModalDetalleCartera = ({
               {/* Botón de cerrar */}
               <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   onClick={onClose}
                   size="small"
-                  sx={{
-                    borderColor: "#757575",
-                    color: "#424242",
-                    "&:hover": {
-                      borderColor: "#212121",
-                      backgroundColor: "rgba(0,0,0,0.04)",
-                    },
-                  }}
                 >
                   Cerrar
                 </Button>

@@ -309,7 +309,8 @@ const DatosCliente = React.memo(
           <Grid size={12}>
             <Button
               fullWidth
-              variant="outlined"
+              variant="contained"
+              color="neutro"
               startIcon={
                 datosExpandidos ? (
                   <ChevronUp size={18} />
@@ -320,13 +321,7 @@ const DatosCliente = React.memo(
               onClick={toggleDatosExpandidos}
               sx={{
                 justifyContent: "flex-start",
-                borderColor: "#d1d5db",
-                color: "#374151",
                 mb: datosExpandidos ? 0.5 : 0,
-                "&:hover": {
-                  backgroundColor: "#f3f4f6",
-                  borderColor: "#9ca3af",
-                },
               }}
             >
               {datosExpandidos

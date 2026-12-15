@@ -44,7 +44,7 @@ export default function ActualizarEntrega({
         title: "🔒 Acceso restringido",
         text: "Debe iniciar sesión para actualizar entregas.",
         icon: "warning",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
       });
       return;
     }
@@ -64,7 +64,7 @@ export default function ActualizarEntrega({
         title: "🚫 No autorizado",
         text: "No tienes permiso para actualizar entregas.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
       });
       setAutorizado(false);
       setVerificando(false);
@@ -85,7 +85,7 @@ export default function ActualizarEntrega({
         icon: "error",
         title: "Acceso denegado",
         text: "No tiene permiso para guardar esta actualización.",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
       });
       return;
     }
@@ -95,7 +95,7 @@ export default function ActualizarEntrega({
         title: "⚠️ Campos incompletos",
         text: "Debe seleccionar quién entregó el pedido.",
         icon: "warning",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
       });
       return;
     }
@@ -105,7 +105,7 @@ export default function ActualizarEntrega({
         icon: "error",
         title: "Error en los datos",
         text: "No se encontró el ID del pedido.",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
       });
       return;
     }
@@ -138,7 +138,7 @@ export default function ActualizarEntrega({
         icon: "success",
         title: "Entrega actualizada",
         text: "La información se guardó correctamente.",
-        confirmButtonColor: "#1976d2",
+        confirmButtonColor: "#00796b",
       });
 
       onUpdated?.();
@@ -150,7 +150,7 @@ export default function ActualizarEntrega({
         text:
           error.message ||
           "No se pudo actualizar la entrega. Intente nuevamente.",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
       });
     } finally {
       setGuardando(false);
@@ -226,12 +226,11 @@ export default function ActualizarEntrega({
           >
             <span>
               <Button
-                variant="outlined"
+                variant="contained"
+                color="neutro"
                 onClick={handleClose}
                 disabled={guardando}
                 sx={{
-                  borderColor: "#808080",
-                  color: "#808080",
                   px: 3,
                   py: 1,
                   borderRadius: 2,
@@ -258,7 +257,6 @@ export default function ActualizarEntrega({
                 onClick={handleGuardar}
                 disabled={guardando}
                 sx={{
-                  backgroundColor: "#1976d2",
                   px: 3,
                   py: 1,
                   borderRadius: 2,
@@ -267,7 +265,6 @@ export default function ActualizarEntrega({
                   "&:hover": {
                     transform: "scale(1.08)",
                     boxShadow: "0 4px 10px rgba(0,0,0,0.2)",
-                    backgroundColor: "#115293",
                   },
                 }}
               >

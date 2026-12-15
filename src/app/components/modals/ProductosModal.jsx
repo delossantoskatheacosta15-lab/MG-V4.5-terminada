@@ -424,7 +424,7 @@ const ProductosModal = ({
           title: "Error de conexión",
           text: "No se pudieron cargar los productos: " + error.message,
           icon: "error",
-          confirmButtonColor: "#808080",
+          confirmButtonColor: "#00796b",
         });
       } finally {
         setCargando(false);
@@ -614,7 +614,7 @@ const ProductosModal = ({
           const titulo = popup.querySelector(".swal2-title");
           if (titulo) titulo.style.fontSize = "20px";
         },
-        confirmButtonColor: "#1976d2",
+        confirmButtonColor: "#00796b",
         confirmButtonText: "Entendido",
       });
 
@@ -731,18 +731,14 @@ const ProductosModal = ({
               </Button>
               <Button
                 variant="contained"
-                sx={{
-                  color: "#ffffff",
-                  bgcolor: "#d32f2f",
-                  "&:hover": { bgcolor: "#b71c1c" },
-                }}
+                color="neutro"
                 onClick={() => {
                   Swal.fire({
                     text: "¿Estás seguro de que deseas cerrar? Los cambios no guardados se perderán.",
                     icon: "question",
                     showCancelButton: true,
-                    confirmButtonColor: "#1976d2",
-                    cancelButtonColor: "#d32f2f",
+                    confirmButtonColor: "#00796b",
+                    cancelButtonColor: "#37474f",
                     confirmButtonText: "Sí, cerrar",
                     cancelButtonText: "Cancelar",
                     focusCancel: true,

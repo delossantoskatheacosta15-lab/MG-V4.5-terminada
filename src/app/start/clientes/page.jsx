@@ -140,9 +140,9 @@ const Toolbar = ({
                 onClick={onActualizar}
                 size="small"
                 sx={{
-                  backgroundColor: COLORS.primary,
+                  backgroundColor: "neutro.main",
                   color: "#fff",
-                  "&:hover": { backgroundColor: COLORS.primaryDark },
+                  "&:hover": { backgroundColor: "neutro.dark" },
                   width: 36,
                   height: 36,
                 }}
@@ -151,21 +151,15 @@ const Toolbar = ({
               </IconButton>
             ) : (
               <Button
-                variant="outlined"
+                variant="contained"
+                color="neutro"
                 size="medium"
                 onClick={onActualizar}
                 startIcon={<CachedIcon />}
                 disabled={cargando}
                 sx={{
-                  color: COLORS.primary,
-                  borderColor: COLORS.primary,
                   px: 2,
                   fontSize: "0.875rem",
-                  "&:hover": {
-                    backgroundColor: `${COLORS.primary}22`,
-                    borderColor: COLORS.primaryDark,
-                    color: COLORS.primaryDark,
-                  },
                 }}
               >
                 {cargando ? (
@@ -180,11 +174,11 @@ const Toolbar = ({
               onClick={onCerrar}
               size={isMobile ? "small" : "medium"}
               sx={{
-                backgroundColor: COLORS.lightGrey,
-                color: COLORS.textDark,
+                backgroundColor: "neutro.main",
+                color: "#fff",
                 width: isMobile ? 36 : 40,
                 height: isMobile ? 36 : 40,
-                "&:hover": { backgroundColor: "#e0e0e0" },
+                "&:hover": { backgroundColor: "neutro.dark" },
               }}
             >
               <HighlightOffIcon fontSize={isMobile ? "small" : "medium"} />
@@ -288,7 +282,7 @@ const Clientes = () => {
           title: "Error al buscar clientes",
           text: "Por favor, revise su conexión e intente nuevamente.",
           icon: "error",
-          confirmButtonColor: "#808080",
+          confirmButtonColor: "#00796b",
           focusConfirm: true,
         });
       }

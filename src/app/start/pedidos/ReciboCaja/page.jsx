@@ -108,13 +108,11 @@ const ReciboCaja = () => {
               </h3>
 
               <Button
-                variant="outlined"
-                color="primary"
+                variant="contained"
+                color="pdf"
                 sx={{
                   width: 550,
                   marginBottom: 5,
-                  backgroundColor: "#00796b",
-                  color: "#fff",
                 }}
                 onClick={generarPDF}
               >
@@ -282,14 +280,12 @@ const ReciboCaja = () => {
             <Button
               component={Link}
               href="../../pedidos/pedidosCaja"
-              variant="outlined"
+              variant="contained"
               sx={{
                 width: "100%",
                 height: 200,
                 padding: 0,
                 margin: 0,
-                backgroundColor: "#00796b",
-                color: "#ffffff",
               }}
               onClick={cerrarP}
             >

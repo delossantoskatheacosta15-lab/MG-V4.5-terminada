@@ -70,7 +70,7 @@ const Banner = () => {
       icon: "question",
       showCancelButton: true,
       confirmButtonColor: "#00796b",
-      cancelButtonColor: "#d32f2f",
+      cancelButtonColor: "#37474f",
       confirmButtonText: "Aceptar",
       cancelButtonText: "Cancelar",
     }).then((result) => {

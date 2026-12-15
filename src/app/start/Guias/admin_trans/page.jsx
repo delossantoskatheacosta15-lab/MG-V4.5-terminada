@@ -54,7 +54,7 @@ const RegistroTransportador = ({ onClose }) => {
         title: "❌ Campos requeridos",
         text: "Por favor complete todos los campos obligatorios.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
         focusConfirm: true,
       });
       return;
@@ -78,7 +78,7 @@ const RegistroTransportador = ({ onClose }) => {
           title: "✅ Transportador registrado",
           text: "El transportador ha sido registrado exitosamente.",
           icon: "success",
-          confirmButtonColor: "#808080",
+          confirmButtonColor: "#00796b",
           focusConfirm: true,
         });
         onClose(true);
@@ -96,7 +96,7 @@ const RegistroTransportador = ({ onClose }) => {
           error.message ||
           "Ocurrió un error al intentar registrar el transportador.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
         focusConfirm: true,
       });
     } finally {
@@ -134,6 +134,8 @@ const RegistroTransportador = ({ onClose }) => {
           sx={{ mt: 2, display: "flex", gap: 2, justifyContent: "flex-end" }}
         >
           <Button
+            variant="contained"
+            color="neutro"
             onClick={() => onClose(false)}
             disabled={cargando}
           >
@@ -183,7 +185,7 @@ const ActualizarTransportador = ({ transportador, onClose }) => {
         title: "❌ Campos requeridos",
         text: "Por favor complete todos los campos obligatorios.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
         focusConfirm: true,
       });
       return;
@@ -210,7 +212,7 @@ const ActualizarTransportador = ({ transportador, onClose }) => {
           title: "✅ Transportador actualizado",
           text: "El transportador ha sido actualizado exitosamente.",
           icon: "success",
-          confirmButtonColor: "#808080",
+          confirmButtonColor: "#00796b",
           focusConfirm: true,
         });
         onClose(true);
@@ -228,7 +230,7 @@ const ActualizarTransportador = ({ transportador, onClose }) => {
           error.message ||
           "Ocurrió un error al intentar actualizar el transportador.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
         focusConfirm: true,
       });
     } finally {
@@ -274,6 +276,8 @@ const ActualizarTransportador = ({ transportador, onClose }) => {
           sx={{ mt: 2, display: "flex", gap: 2, justifyContent: "flex-end" }}
         >
           <Button
+            variant="contained"
+            color="neutro"
             onClick={() => onClose(false)}
             disabled={cargando}
           >
@@ -348,7 +352,7 @@ function Transportadores() {
           title: "❌ Error al cargar los datos",
           text: detalle,
           icon: "error",
-          confirmButtonColor: "#808080",
+          confirmButtonColor: "#00796b",
           focusConfirm: true,
         });
       }
@@ -369,7 +373,7 @@ function Transportadores() {
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#d32f2f",
-      cancelButtonColor: "#1976d2",
+      cancelButtonColor: "#37474f",
       confirmButtonText: "Sí, eliminar",
       cancelButtonText: "Cancelar",
     });
@@ -392,7 +396,7 @@ function Transportadores() {
           title: "✅ Transportador eliminado",
           text: "El transportador ha sido eliminado exitosamente.",
           icon: "success",
-          confirmButtonColor: "#808080",
+          confirmButtonColor: "#00796b",
           focusConfirm: true,
         });
         // Refrescar la lista
@@ -409,7 +413,7 @@ function Transportadores() {
           error.message ||
           "Ocurrió un error al intentar eliminar el transportador.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
         focusConfirm: true,
       });
     }

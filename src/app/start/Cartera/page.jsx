@@ -813,9 +813,9 @@ const Toolbar = ({
                 onClick={onActualizar}
                 size="small"
                 sx={{
-                  backgroundColor: COLORS.primary,
+                  backgroundColor: "neutro.main",
                   color: "#fff",
-                  "&:hover": { backgroundColor: COLORS.primaryDark },
+                  "&:hover": { backgroundColor: "neutro.dark" },
                   width: 36,
                   height: 36,
                 }}
@@ -825,16 +825,14 @@ const Toolbar = ({
             ) : (
               <Button
                 variant="contained"
+                color="neutro"
                 size="medium"
                 onClick={onActualizar}
                 startIcon={<CachedIcon />}
                 disabled={cargando}
                 sx={{
-                  backgroundColor: COLORS.primary,
-                  color: "#fff",
                   px: 2,
                   fontSize: "0.875rem",
-                  "&:hover": { backgroundColor: COLORS.primaryDark },
                 }}
               >
                 {cargando ? (
@@ -852,11 +850,11 @@ const Toolbar = ({
               onClick={onCerrar}
               size={isMobile ? "small" : "medium"}
               sx={{
-                backgroundColor: COLORS.lightGrey,
-                color: COLORS.textDark,
+                backgroundColor: "neutro.main",
+                color: "#fff",
                 width: isMobile ? 36 : 40,
                 height: isMobile ? 36 : 40,
-                "&:hover": { backgroundColor: "#e0e0e0" },
+                "&:hover": { backgroundColor: "neutro.dark" },
               }}
             >
               <HighlightOffIcon fontSize={isMobile ? "small" : "medium"} />
@@ -1397,15 +1395,14 @@ const PedidosPendientesCartera = () => {
               <Box sx={{ mb: 2, display: "flex", justifyContent: "flex-end" }}>
                 <Button
                   size="small"
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   onClick={handleMostrarTodasColumnas}
                   sx={{
                     fontSize: "0.75rem",
                     py: 0.5,
                     px: 1.5,
                     borderRadius: 2,
-                    borderColor: COLORS.textDark,
-                    color: COLORS.textDark,
                   }}
                 >
                   Mostrar todas las columnas

@@ -206,10 +206,7 @@ const ConfirmarAutorizacionModal = ({
             onClick={() => handleConfirm("S")}
             disabled={loading}
             sx={{
-              backgroundColor: COLORS.accent,
-              "&:hover": { backgroundColor: COLORS.accentDark },
               minWidth: 80,
-              color: "#fff",
               boxShadow: "none",
               fontWeight: 600,
               borderRadius: 2,
@@ -220,12 +217,10 @@ const ConfirmarAutorizacionModal = ({
           </Button>
           <Button
             variant="contained"
+            color="neutro"
             onClick={() => handleConfirm("N")}
             disabled={loading}
             sx={{
-              backgroundColor: COLORS.neutral,
-              color: COLORS.neutralText,
-              "&:hover": { backgroundColor: COLORS.neutralDark },
               minWidth: 80,
               fontWeight: 600,
               borderRadius: 2,

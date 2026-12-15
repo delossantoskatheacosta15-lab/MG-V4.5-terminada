@@ -281,7 +281,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
                     El servicio de facturas respondió con un error.
                   </Typography>
                   {onRetry && (
-                    <Button variant="outlined" size="small" onClick={onRetry}>
+                    <Button variant="contained" color="neutro" size="small" onClick={onRetry}>
                       Reintentar
                     </Button>
                   )}

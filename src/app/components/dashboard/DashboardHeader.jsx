@@ -62,7 +62,8 @@ const DashboardHeader = ({
         <div className="flex gap-1">
           <Button
             title="Actualizar dashboard"
-            variant="outlined"
+            variant="contained"
+            color="neutro"
             onClick={onRefresh}
             disabled={loading}
             sx={{
@@ -70,17 +71,6 @@ const DashboardHeader = ({
               height: "28px",
               fontSize: "11px",
               padding: "0 12px",
-              color: "#1976d2",
-              borderColor: "#1976d2",
-              "&:hover": {
-                bgcolor: "#1976d222",
-                borderColor: "#115293",
-                color: "#115293",
-              },
-              "&.Mui-disabled": {
-                color: "#ccc",
-                borderColor: "#ccc",
-              },
             }}
           >
             {loading ? "..." : "Actualizar"}
@@ -88,19 +78,12 @@ const DashboardHeader = ({
 
           <Button
             title="Exportar reporte"
-            variant="outlined"
+            variant="contained"
             sx={{
               minWidth: "auto",
               height: "28px",
               fontSize: "11px",
               padding: "0 12px",
-              color: "#1976d2",
-              borderColor: "#1976d2",
-              "&:hover": {
-                bgcolor: "#1976d222",
-                borderColor: "#115293",
-                color: "#115293",
-              },
             }}
           >
             Exportar

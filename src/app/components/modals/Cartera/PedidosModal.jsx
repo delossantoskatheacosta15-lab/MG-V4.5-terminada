@@ -247,7 +247,7 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
                 </div>
               `,
               confirmButtonText: "ENTENDIDO",
-              confirmButtonColor: esMoroso ? "#d32f2f" : "#757575",
+              confirmButtonColor: esMoroso ? "#d32f2f" : "#00796b",
             });
           }, 500);
         }

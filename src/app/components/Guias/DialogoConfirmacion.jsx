@@ -145,19 +145,14 @@ const DialogoConfirmacion = React.memo(
           {/* BOTÓN CANCELAR */}
           <Button
             onClick={onClose} // Ejecuta función onClose al hacer click
-            variant="outlined" // Estilo con borde, sin fondo
+            variant="contained"
+            color="neutro" // Estilo con borde, sin fondo
             sx={{
-              borderColor: "#D1D5DB",
-              color: "#6B7280",
               textTransform: "none",
               fontWeight: 500,
               borderRadius: 3,
               px: 4,
               py: 1.2,
-              "&:hover": {
-                backgroundColor: "#F9FAFB",
-                borderColor: "#9CA3AF",
-              },
             }}
           >
             {textoCancelar} {/* Texto del botón desde props */}

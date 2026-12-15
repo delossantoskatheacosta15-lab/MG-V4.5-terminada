@@ -275,7 +275,8 @@ const Registro = ({ onClose }) => {
           <Grid2 size={{ xs: 12, sm: 6 }}>
             <Button
               fullWidth
-              variant="outlined"
+              variant="contained"
+              color="neutro"
               onClick={handleCancelar}
               disabled={loading}
               sx={{ mt: 2, mb: 2 }}

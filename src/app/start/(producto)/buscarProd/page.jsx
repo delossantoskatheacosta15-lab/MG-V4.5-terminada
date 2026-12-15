@@ -504,7 +504,7 @@ const BuscarProductos = () => {
             icon: "warning",
             title: "La referencia solicitada no existe.",
             text: "Por favor, intente nuevamente.",
-            confirmButtonColor: "#808080",
+            confirmButtonColor: "#00796b",
             focusConfirm: true, // El foco inicial en "Confirmar"
             // Esto asegura que el Swal quede encima de los modales
             customClass: { container: "swal-top" },
@@ -563,7 +563,7 @@ const BuscarProductos = () => {
             icon: "warning",
             title: "El código solicitado no existe.",
             text: "No encontramos ese código en el catálogo de productos.",
-            confirmButtonColor: "#808080",
+            confirmButtonColor: "#00796b",
             customClass: { container: "swal-top" },
           });
           return;
@@ -580,7 +580,7 @@ const BuscarProductos = () => {
         icon: "error",
         title: "❌ Error al cargar los artículos",
         text: "Por favor, revise su conexión e intente nuevamente.",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
         focusConfirm: true,
         customClass: { container: "swal-top" },
       });
@@ -638,7 +638,7 @@ const BuscarProductos = () => {
         title: "❌ Error al cargar los pedidos",
         text: "Por favor, revise su conexión e intente nuevamente.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
         focusConfirm: true,
         customClass: { container: "swal-top" },
       });
@@ -680,7 +680,7 @@ const BuscarProductos = () => {
         title: "❌ Error al cargar las facturas",
         text: "Por favor, revise su conexión e intente nuevamente.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
         focusConfirm: true,
         customClass: { container: "swal-top" },
       });

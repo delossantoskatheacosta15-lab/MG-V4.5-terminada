@@ -198,13 +198,13 @@ function RecepcionPedidos() {
     // Validaciones básicas
     if (!empleadoSeleccionado || !pedido.trim()) {
       setErrorBusqueda(!pedido.trim());
-      Swal.fire({ title: "⚠️ Datos incompletos", icon: "warning", confirmButtonColor: "#808080" });
+      Swal.fire({ title: "⚠️ Datos incompletos", icon: "warning", confirmButtonColor: "#00796b" });
       return;
     }
 
     const yaAsignado = pedidosAsignados.some(p => p.PEDIDO?.trim().toUpperCase() === pedido.trim().toUpperCase());
     if (yaAsignado) {
-      Swal.fire({ title: "⚠️ Pedido ya recibido", icon: "warning", confirmButtonColor: "#808080" });
+      Swal.fire({ title: "⚠️ Pedido ya recibido", icon: "warning", confirmButtonColor: "#00796b" });
       setPedido("");
       return;
     }

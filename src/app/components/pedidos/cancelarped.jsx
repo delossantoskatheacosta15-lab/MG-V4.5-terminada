@@ -37,8 +37,8 @@ const CancelarPedido = ({
       text: `¿Estás seguro de cancelar el pedido ${pedidoId}? Esta acción no se podrá deshacer`,
       icon: "question",
       showCancelButton: true,
-      confirmButtonColor: "#1976d2",
-      cancelButtonColor: "#d32f2f",
+      confirmButtonColor: "#d32f2f",
+      cancelButtonColor: "#37474f",
       confirmButtonText: "Anular",
       cancelButtonText: "Cancelar",
       focusCancel: true,
@@ -127,12 +127,8 @@ const CancelarPedido = ({
       title={estaCancelado ? "Pedido ya cancelado" : "Cancelar pedido"}
       aria-label="Cancelar pedido"
       variant="contained"
+      color="error"
       sx={{
-        color: "#ffffff",
-        bgcolor: botonDeshabilitado ? "#9e9e9e" : "#d32f2f",
-        "&:hover": {
-          bgcolor: botonDeshabilitado ? "#9e9e9e" : "#b71c1c",
-        },
         width: "45px",
         minWidth: "45px",
         height: "35px",

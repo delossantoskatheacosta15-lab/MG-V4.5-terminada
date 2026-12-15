@@ -45,7 +45,7 @@ const ProductosGrid = ({
         icon: "question",
         showCancelButton: true,
         confirmButtonColor: "#d32f2f",
-        cancelButtonColor: "#1976d2",
+        cancelButtonColor: "#37474f",
         confirmButtonText: "Sí, eliminar",
         cancelButtonText: "Cancelar",
       }).then((result) => {

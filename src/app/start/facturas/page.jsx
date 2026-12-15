@@ -28,7 +28,7 @@ const noExiste = () => {
     title: "Factura Solicitada No Existe!",
     text: "Por favor, intente nuevamente.",
     icon: "info",
-    confirmButtonColor: "#808080",
+    confirmButtonColor: "#00796b",
     focusConfirm: true,
     customClass: {
       container: "swal-top",
@@ -43,7 +43,7 @@ const errorCarga = (mensaje) => {
       mensaje ||
       "No se pudieron cargar los datos. Por favor, revise su conexión e intente nuevamente.",
     icon: "error",
-    confirmButtonColor: "#808080",
+    confirmButtonColor: "#00796b",
     focusConfirm: true,
     customClass: {
       container: "swal-top",
@@ -131,7 +131,7 @@ const Factura = () => {
         title: "Campo vacío",
         text: "Por favor, ingrese un número de factura",
         icon: "warning",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
       });
       return;
     }
@@ -805,6 +805,7 @@ const Factura = () => {
                     type="button"
                     fullWidth
                     variant="contained"
+                    color="pdf"
                     onClick={() => buscarFactura("normal")}
                     disabled={cargandoRemision}
                   >
@@ -822,6 +823,7 @@ const Factura = () => {
                     type="button"
                     fullWidth
                     variant="contained"
+                    color="pdf"
                     onClick={() => buscarFactura("dian")}
                     disabled={cargandoDIAN}
                   >

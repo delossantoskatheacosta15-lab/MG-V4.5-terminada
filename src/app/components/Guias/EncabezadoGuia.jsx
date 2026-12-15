@@ -205,8 +205,8 @@ const EncabezadoGuia = forwardRef(
           >
             <Button
               onClick={handleCancelarSalida}
-              variant="outlined"
-              color="primary"
+              variant="contained"
+              color="neutro"
               sx={{
                 borderRadius: 1,
                 px: 3,
@@ -218,7 +218,6 @@ const EncabezadoGuia = forwardRef(
             <Button
               onClick={handleConfirmarSalida}
               variant="contained"
-              color="primary"
               autoFocus
               sx={{
                 borderRadius: 1,
@@ -343,20 +342,10 @@ const EncabezadoGuia = forwardRef(
           >
             {/* Botón "Nueva": deja el formulario en blanco para una guía nueva */}
             <Button
-              variant="outlined"
+              variant="contained"
               startIcon={<FilePlus />}
               onClick={onLimpiarCampos}
               disabled={generandoPDF || guardando}
-              color="error"
-              sx={{
-                borderColor: "error.main",
-                color: "error.main",
-                "&:hover": {
-                  backgroundColor: "error.main",
-                  color: "white",
-                  borderColor: "error.main",
-                },
-              }}
             >
               Nueva
             </Button>
@@ -385,10 +374,6 @@ const EncabezadoGuia = forwardRef(
                   onClick={handleGuardarClick}
                   disabled={generandoPDF || guardando}
                   sx={{
-                    backgroundColor: guardando ? "#6b7280" : "#1976d2",
-                    "&:hover": {
-                      backgroundColor: guardando ? "#6b7280" : "#115293",
-                    },
                     minWidth: 100,
                     position: "relative",
                     // Estilo cuando hay error

@@ -270,8 +270,8 @@ const ImportarExcel = ({
             ? "Sí, reemplazar"
             : "Sí, importar",
           cancelButtonText: "Cancelar",
-          confirmButtonColor: tieneProductosActuales ? "#1976d2" : "#1976d2",
-          cancelButtonColor: "#d32f2f",
+          confirmButtonColor: "#00796b",
+          cancelButtonColor: "#37474f",
           focusCancel: tieneProductosActuales,
         });
 
@@ -344,8 +344,7 @@ const ImportarExcel = ({
         <span>
           {" "}
           <Button
-            variant="outlined"
-            color="success"
+            variant="contained"
             onClick={handleButtonClick}
             disabled={loading || disabled}
             sx={{
@@ -354,17 +353,8 @@ const ImportarExcel = ({
               alignItems: "center",
               justifyContent: "center",
               gap: 0.5,
-              "&:hover": {
-                backgroundColor: disabled
-                  ? "transparent"
-                  : "rgba(76, 175, 80, 0.04)",
-              },
               paddingX: 2,
-              opacity: loading || disabled ? 0.5 : 1,
               cursor: disabled ? "not-allowed" : "pointer",
-              backgroundColor: disabled ? "#f5f5f5" : "transparent",
-              color: disabled ? "#9e9e9e" : "#00796b",
-              borderColor: disabled ? "#e0e0e0" : "#00796b",
             }}
           >
             {loading ? (

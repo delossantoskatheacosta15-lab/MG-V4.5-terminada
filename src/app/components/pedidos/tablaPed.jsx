@@ -886,10 +886,6 @@ const TablaPed = ({
           <Button
             variant="contained"
             startIcon={<AddIcon />}
-            sx={{
-              backgroundColor: "#00796b",
-              "&:hover": { backgroundColor: "#00493b" },
-            }}
             onClick={() => setOpenProductosModal(true)}
             disabled={!editandoEncabezado || esRedireccionDesdeCrear}
           >

@@ -42,7 +42,7 @@ export default function ActualizarSeguimiento({
         title: "🔒 Acceso restringido",
         text: "Debe iniciar sesión para actualizar entregas.",
         icon: "warning",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
       });
       return;
     }
@@ -62,7 +62,7 @@ export default function ActualizarSeguimiento({
         title: "🚫 No autorizado",
         text: "No tienes permiso para actualizar entregas.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
       });
       setAutorizado(false);
       setVerificando(false);
@@ -87,7 +87,7 @@ export default function ActualizarSeguimiento({
         icon: "error",
         title: "Acceso denegado",
         text: "No tiene permiso para guardar esta actualización.",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
       });
       return;
     }
@@ -97,7 +97,7 @@ export default function ActualizarSeguimiento({
         title: "⚠️ Campos incompletos",
         text: "Debe seleccionar quién entregó el pedido.",
         icon: "warning",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
       });
       return;
     }
@@ -107,7 +107,7 @@ export default function ActualizarSeguimiento({
         icon: "error",
         title: "Error en los datos",
         text: "No se encontró el ID del pedido.",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
       });
       return;
     }
@@ -148,7 +148,7 @@ export default function ActualizarSeguimiento({
         icon: "success",
         title: "✅ Entrega actualizada",
         text: "La información se guardó correctamente.",
-        confirmButtonColor: "#1976d2",
+        confirmButtonColor: "#00796b",
       });
 
       handleClose();
@@ -159,7 +159,7 @@ export default function ActualizarSeguimiento({
         icon: "error",
         title: "Error al guardar",
         text: "No se pudo actualizar la entrega. Intente nuevamente.",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
       });
     } finally {
       setGuardando(false);
@@ -230,7 +230,8 @@ export default function ActualizarSeguimiento({
           >
             <span>
               <Button
-                variant="outlined"
+                variant="contained"
+                color="neutro"
                 onClick={handleClose}
                 disabled={guardando}
                 sx={estilosBotonCancelar}

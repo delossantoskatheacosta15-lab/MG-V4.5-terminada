@@ -59,7 +59,7 @@ export const Disp = ({
               </div>
             `,
             confirmButtonText: "ENTENDIDO",
-            confirmButtonColor: esMoroso ? "#d32f2f" : "#757575",
+            confirmButtonColor: esMoroso ? "#d32f2f" : "#00796b",
           });
           return true;
         }
@@ -146,8 +146,8 @@ export const Disp = ({
         `,
         icon: "question",
         showCancelButton: true,
-        confirmButtonColor: "#1976d2",
-        cancelButtonColor: "#d32f2f",
+        confirmButtonColor: "#00796b",
+        cancelButtonColor: "#37474f",
         confirmButtonText: "Sí, actualizar",
         cancelButtonText: "Cancelar",
         focusCancel: true,
@@ -239,10 +239,8 @@ export const Disp = ({
       title="Actualizar disponibilidad"
       aria-label="Actualizar disponibilidad"
       variant="contained"
+      color="neutro"
       sx={{
-        color: "#ffffff",
-        bgcolor: "#1976d2",
-        "&:hover": { bgcolor: "#2261e0" },
         width: "55px",
         minWidth: "55px",
         height: "35px",

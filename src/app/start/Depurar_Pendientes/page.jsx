@@ -865,13 +865,13 @@ const DepuracionPendientes = () => {
                     onClick={handleActualizar}
                     disabled={cargandoClientes || !vendedorSeleccionado}
                     sx={{
-                      bgcolor: "primary.main",
+                      bgcolor: "neutro.main",
                       color: "white",
                       borderRadius: 2,
                       width: 40,
                       height: 40,
                       boxShadow: 2,
-                      "&:hover": { bgcolor: "primary.dark" },
+                      "&:hover": { bgcolor: "neutro.dark" },
                       "&.Mui-disabled": {
                         bgcolor: "action.disabledBackground",
                       },
@@ -925,13 +925,13 @@ const DepuracionPendientes = () => {
                 <IconButton
                   onClick={() => router.push("/start?abrirModal=guias")}
                   sx={{
-                    bgcolor: "#bd0d00",
+                    bgcolor: "neutro.main",
                     color: "white",
                     borderRadius: 2,
                     width: 40,
                     height: 40,
                     boxShadow: 2,
-                    "&:hover": { bgcolor: "#a00b00" },
+                    "&:hover": { bgcolor: "neutro.dark" },
                   }}
                 >
                   <CloseIcon />
@@ -1684,6 +1684,8 @@ const DepuracionPendientes = () => {
         </DialogContent>
         <DialogActions>
           <Button
+            variant="contained"
+            color="neutro"
             onClick={handleCancelAnular}
             disabled={anulando}
             sx={{ borderRadius: 2, textTransform: "none" }}

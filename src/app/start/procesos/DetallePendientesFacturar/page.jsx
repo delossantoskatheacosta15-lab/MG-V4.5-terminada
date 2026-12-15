@@ -264,7 +264,7 @@ const DetalleDigitadosPorFacturar = () => {
         title: "❌ Error al cargar los datos",
         text: "Por favor, revise su conexión e intente nuevamente.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
         focusConfirm: true,
         customClass: {
           container: "swal-top",
@@ -603,7 +603,6 @@ const DetalleDigitadosPorFacturar = () => {
                 <Button
                   title="Actualizar tabla"
                   variant="contained"
-                  disableElevation
                   color="neutro"
                   startIcon={<RefreshIcon />}
                   onClick={obtenerPedidos}
@@ -616,7 +615,6 @@ const DetalleDigitadosPorFacturar = () => {
                 <Button
                   title="Descargar reporte PDF"
                   variant="contained"
-                  disableElevation
                   color="pdf"
                   startIcon={<PictureAsPdfIcon />}
                   onClick={generarPdfReporte}
@@ -627,7 +625,6 @@ const DetalleDigitadosPorFacturar = () => {
                 <Button
                   title="Descargar reporte Excel"
                   variant="contained"
-                  disableElevation
                   startIcon={<TableViewIcon />}
                   onClick={exportarExcelReporte}
                   disabled={cargando || pedidosFiltrados.length === 0}

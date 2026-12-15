@@ -148,7 +148,7 @@ const PedidosCaja = () => {
         title: "❌ Error al cargar los datos",
         text: "Por favor, revise su conexión e intente nuevamente.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
         focusConfirm: true,
         customClass: {
           container: "swal-top",
@@ -576,6 +576,7 @@ const PedidosCaja = () => {
           </Typography>
           <Button
             variant="contained"
+            color="neutro"
             onClick={conseguirProductos}
             sx={{ mt: 1 }}
           >
@@ -606,7 +607,8 @@ const PedidosCaja = () => {
             </Typography>
             {busqueda && (
               <Button
-                variant="outlined"
+                variant="contained"
+                color="neutro"
                 onClick={() => {
                   setBusqueda("");
                   filtrar("");
@@ -824,7 +826,7 @@ const PedidosCaja = () => {
                 sx={{ margin: "2px", width: "100%", height: "100%" }}
               >
                 <Button
-                  variant="outlined"
+                  variant="contained"
                   sx={{ width: "100%", height: "30%" }}
                   onClick={handleOpenClientModal}
                 >
@@ -838,18 +840,11 @@ const PedidosCaja = () => {
                 />
 
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color={productosP && productosP.length > 0 ? "primary" : "neutro"}
                   sx={{
                     width: "100%",
                     height: "100%",
-                    backgroundColor:
-                      productosP && productosP.length > 0
-                        ? "#00796b"
-                        : "transparent",
-                    color:
-                      productosP && productosP.length > 0
-                        ? "#ffffff"
-                        : "#000000",
                   }}
                   onClick={handlePagoClick}
                 >
@@ -864,7 +859,8 @@ const PedidosCaja = () => {
                 sx={{ margin: "2px", width: "30%", height: "100%" }}
               >
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100%" }}
                   value={1}
                   onClick={handleClick}
@@ -873,7 +869,8 @@ const PedidosCaja = () => {
                   1{" "}
                 </Button>
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100%" }}
                   value={4}
                   onClick={handleClick}
@@ -882,7 +879,8 @@ const PedidosCaja = () => {
                   4{" "}
                 </Button>
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100%" }}
                   value={7}
                   onClick={handleClick}
@@ -891,7 +889,8 @@ const PedidosCaja = () => {
                   7{" "}
                 </Button>
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100%" }}
                   value={0}
                   onClick={handleClick}
@@ -908,7 +907,8 @@ const PedidosCaja = () => {
                 sx={{ margin: "2px", width: "30%", height: "100%" }}
               >
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100%" }}
                   value={2}
                   onClick={handleClick}
@@ -917,7 +917,8 @@ const PedidosCaja = () => {
                   2{" "}
                 </Button>
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100%" }}
                   value={5}
                   onClick={handleClick}
@@ -926,7 +927,8 @@ const PedidosCaja = () => {
                   5{" "}
                 </Button>
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100%" }}
                   value={8}
                   onClick={handleClick}
@@ -935,7 +937,8 @@ const PedidosCaja = () => {
                   8{" "}
                 </Button>
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100%" }}
                   value={0}
                   onClick={handleClick}
@@ -952,7 +955,8 @@ const PedidosCaja = () => {
                 sx={{ margin: "2px", width: "30%", height: "100%" }}
               >
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100%" }}
                   value={3}
                   onClick={handleClick}
@@ -961,7 +965,8 @@ const PedidosCaja = () => {
                   3{" "}
                 </Button>
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100%" }}
                   value={6}
                   onClick={handleClick}
@@ -970,7 +975,8 @@ const PedidosCaja = () => {
                   6{" "}
                 </Button>
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100%" }}
                   value={9}
                   onClick={handleClick}
@@ -979,7 +985,8 @@ const PedidosCaja = () => {
                   9{" "}
                 </Button>
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="neutro"
                   sx={{ height: "100%" }}
                   value={0}
                   onClick={handleClick}
@@ -996,11 +1003,9 @@ const PedidosCaja = () => {
                 sx={{ margin: "2px", width: "30%", height: "100%" }}
               >
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color={opcion === "CPed" ? "primary" : "neutro"}
                   sx={{
-                    backgroundColor:
-                      opcion === "CPed" ? "#606060" : "transparent",
-                    color: opcion === "CPed" ? "#ffffff" : "",
                     height: "100%",
                   }}
                   onClick={() => setOpcion("CPed")}
@@ -1010,11 +1015,9 @@ const PedidosCaja = () => {
                 </Button>
 
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color={opcion === "PORC_DCTO" ? "primary" : "neutro"}
                   sx={{
-                    backgroundColor:
-                      opcion === "PORC_DCTO" ? "#606060" : "transparent",
-                    color: opcion === "PORC_DCTO" ? "#ffffff" : "",
                     height: "100%",
                   }}
                   onClick={() => setOpcion("PORC_DCTO")}
@@ -1024,11 +1027,9 @@ const PedidosCaja = () => {
                 </Button>
 
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color={opcion === "PRECIO" ? "primary" : "neutro"}
                   sx={{
-                    backgroundColor:
-                      opcion === "PRECIO" ? "#606060" : "transparent",
-                    color: opcion === "PRECIO" ? "#ffffff" : "",
                     height: "100%",
                   }}
                   onClick={() => setOpcion("PRECIO")}
@@ -1038,7 +1039,8 @@ const PedidosCaja = () => {
                 </Button>
 
                 <Button
-                  variant="outlined"
+                  variant="contained"
+                  color="error"
                   sx={{ height: "100%" }}
                   onClick={handleDelete}
                 >

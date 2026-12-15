@@ -287,18 +287,12 @@ const PedidosSinSubirMovil = () => {
                     <Button
                       title="Actualizar tabla"
                       aria-label="Actualizar tabla"
-                      variant="outlined"
+                      variant="contained"
+                      color="neutro"
                       fullWidth
                       onClick={obtenerPedidos}
                       disabled={cargando}
                       sx={{
-                        color: "#1976d2",
-                        borderColor: "#1976d2",
-                        "&:hover": {
-                          bgcolor: "#1976d222",
-                          borderColor: "#115293",
-                          color: "#115293",
-                        },
                         whiteSpace: "normal",
                         wordBreak: "break-word",
                       }}

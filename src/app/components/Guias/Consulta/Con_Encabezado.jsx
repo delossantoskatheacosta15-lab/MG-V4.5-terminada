@@ -168,19 +168,14 @@ const DialogoCancelarEdicion = React.memo(
         >
           <Button
             onClick={onCancelar}
-            variant="outlined"
+            variant="contained"
+            color="neutro"
             sx={{
               borderRadius: 2,
               px: 3,
               py: 0.75,
-              borderColor: "#d1d5db",
-              color: "#6b7280",
               fontWeight: 500,
               textTransform: "none",
-              "&:hover": {
-                borderColor: "#9ca3af",
-                backgroundColor: "#f9fafb",
-              },
             }}
           >
             Continuar editando
@@ -189,16 +184,15 @@ const DialogoCancelarEdicion = React.memo(
           <Button
             onClick={onConfirm}
             variant="contained"
+            color="error"
             sx={{
               borderRadius: 2,
               px: 3,
               py: 0.75,
-              backgroundColor: colors.primary, // Usa el color primary (#b71c1c)
               fontWeight: 500,
               textTransform: "none",
               boxShadow: "0 1px 3px rgba(185, 28, 28, 0.3)",
               "&:hover": {
-                backgroundColor: "#991b1b",
                 boxShadow: "0 2px 5px rgba(185, 28, 28, 0.4)",
               },
             }}
@@ -275,16 +269,16 @@ const PaginacionModal = React.memo(
                   borderRadius: "50%",
                   fontWeight: paginaActual === numero ? "bold" : "normal",
                   backgroundColor:
-                    paginaActual === numero ? "#1976d2" : "transparent",
-                  color: paginaActual === numero ? "white" : "#1976d2",
+                    paginaActual === numero ? "primary.main" : "transparent",
+                  color: paginaActual === numero ? "white" : "primary.main",
                   "&:hover": {
                     backgroundColor:
                       paginaActual === numero
-                        ? "#115293"
-                        : "rgba(25, 118, 210, 0.04)",
+                        ? "primary.dark"
+                        : "rgba(0, 121, 107, 0.06)",
                   },
                   "&.Mui-disabled": {
-                    color: paginaActual === numero ? "white" : "#1976d2",
+                    color: paginaActual === numero ? "white" : "primary.main",
                   },
                 }}
               >
@@ -592,19 +586,14 @@ const EncabezadoGuia = forwardRef(
           <DialogActions sx={{ px: 3, pb: 3, gap: 1.5 }}>
             <Button
               onClick={handleCancelarSalida}
-              variant="outlined"
+              variant="contained"
+              color="neutro"
               sx={{
                 borderRadius: 2,
                 px: 3,
                 py: 0.75,
-                borderColor: "#d1d5db",
-                color: "#6b7280",
                 fontWeight: 500,
                 textTransform: "none",
-                "&:hover": {
-                  borderColor: "#9ca3af",
-                  backgroundColor: "#f9fafb",
-                },
               }}
             >
               Cancelar
@@ -613,17 +602,16 @@ const EncabezadoGuia = forwardRef(
             <Button
               onClick={handleConfirmarSalida}
               variant="contained"
+              color="error"
               autoFocus
               sx={{
                 borderRadius: 2,
                 px: 3,
                 py: 0.75,
-                backgroundColor: "#d32f2f",
                 fontWeight: 500,
                 textTransform: "none",
                 boxShadow: "0 1px 3px rgba(220, 38, 38, 0.3)",
                 "&:hover": {
-                  backgroundColor: "#b71c1c",
                   boxShadow: "0 2px 5px rgba(220, 38, 38, 0.4)",
                 },
               }}
@@ -687,6 +675,8 @@ const EncabezadoGuia = forwardRef(
               </Typography>
               {terminoBusquedaModalLocal && (
                 <Button
+                  variant="contained"
+                  color="neutro"
                   size="small"
                   startIcon={<X size={14} />}
                   onClick={handleLimpiarBusquedaModal}
@@ -952,20 +942,10 @@ const EncabezadoGuia = forwardRef(
             {/* Botón "Nueva guía": lleva a la pantalla de Nueva guía (solo en modo no edición) */}
             {!modoEdicion && (
               <Button
-                variant="outlined"
+                variant="contained"
                 startIcon={<FilePlus />}
                 onClick={() => router.push("/start/Guias/Nueva_guia")}
                 disabled={generandoPDF || guardando}
-                color="error"
-                sx={{
-                  borderColor: "error.main",
-                  color: "error.main",
-                  "&:hover": {
-                    backgroundColor: "error.main",
-                    color: "white",
-                    borderColor: "error.main",
-                  },
-                }}
               >
                 Nueva guía
               </Button>
@@ -988,35 +968,16 @@ const EncabezadoGuia = forwardRef(
                   }
                   onClick={handleGuardar}
                   disabled={generandoPDF || guardando}
-                  color="success"
-                  sx={{
-                    backgroundColor: "#00796b",
-                    "&:hover": {
-                      backgroundColor: "#00493b",
-                    },
-                    "&:disabled": {
-                      backgroundColor: "#d1d5db",
-                      color: "#9ca3af",
-                    },
-                  }}
                 >
                   {guardando ? "Guardando..." : "Guardar"}
                 </Button>
 
                 <Button
-                  variant="outlined"
+                  variant="contained"
                   startIcon={<X />}
                   onClick={handleCancelarEdicion}
                   disabled={generandoPDF || guardando}
-                  color="error"
-                  sx={{
-                    borderColor: "#d32f2f",
-                    color: "#d32f2f",
-                    "&:hover": {
-                      backgroundColor: "#FEF2F2",
-                      borderColor: "#b71c1c",
-                    },
-                  }}
+                  color="neutro"
                 >
                   Cancelar
                 </Button>
@@ -1028,16 +989,6 @@ const EncabezadoGuia = forwardRef(
                 startIcon={<Edit />}
                 onClick={handleActivarEdicion}
                 disabled={generandoPDF || guardando || !datosGuia?.codCliente}
-                sx={{
-                  backgroundColor: "#1976d2",
-                  "&:hover": {
-                    backgroundColor: "#2563EB",
-                  },
-                  "&:disabled": {
-                    backgroundColor: "#d1d5db",
-                    color: "#9ca3af",
-                  },
-                }}
               >
                 Editar
               </Button>

@@ -138,7 +138,7 @@ function Usuarios() {
         title: "❌ Error al cargar los datos",
         text: "Por favor, revise su conexión e intente nuevamente.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
         focusConfirm: true,
       });
     } finally {
@@ -304,7 +304,6 @@ function Usuarios() {
                     <Button
                       title="Crear nuevo usuario"
                       variant="contained"
-                      disableElevation
                       onClick={handleOpen}
                       sx={{ whiteSpace: "normal", wordBreak: "break-word" }}
                     >

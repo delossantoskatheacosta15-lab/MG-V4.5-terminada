@@ -428,7 +428,7 @@ const ReportesDinamicos = () => {
                   </Select>
                 </div>
 
-                <Button className="w-full h-7 bg-blue-600 hover:bg-blue-700 text-white text-xs">
+                <Button className="w-full h-7 bg-[#00796b] hover:bg-[#00493b] text-white text-xs">
                   📥 Exportar Reporte
                 </Button>
               </CardContent>

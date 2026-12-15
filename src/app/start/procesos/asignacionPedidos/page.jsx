@@ -133,7 +133,7 @@ function AsignacionPedidos() {
           title: "❌ Error al cargar los datos iniciales",
           text: "Por favor, revise su conexión e intente nuevamente.",
           icon: "error",
-          confirmButtonColor: "#808080",
+          confirmButtonColor: "#00796b",
         });
       }
     };
@@ -176,7 +176,7 @@ function AsignacionPedidos() {
         title: "❌ Error al cargar asignaciones.",
         text: "Por favor, revise su conexión e intente nuevamente.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
       });
     } finally {
       if (!signal?.aborted) setCargando(false);
@@ -229,7 +229,7 @@ function AsignacionPedidos() {
       Swal.fire({
         title: "⚠️ Debes seleccionar un empleado.",
         icon: "warning",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
       });
       setPedido("");
       return false;
@@ -249,7 +249,7 @@ function AsignacionPedidos() {
       Swal.fire({
         title: "❌ El pedido no existe.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
       });
       setPedido("");
       return false;
@@ -264,7 +264,7 @@ function AsignacionPedidos() {
       Swal.fire({
         title: "⚠️ Pedido ya asignado.",
         icon: "warning",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
       });
       setPedido("");
       return false;
@@ -290,7 +290,7 @@ function AsignacionPedidos() {
         title: "🚫 No autorizado",
         text: "No tienes permiso para asignar pedidos.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
       });
       return;
     }
@@ -341,7 +341,7 @@ function AsignacionPedidos() {
         title: "❌ Error al guardar la asignación",
         text: "Por favor, intente nuevamente.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
       });
     }
   };

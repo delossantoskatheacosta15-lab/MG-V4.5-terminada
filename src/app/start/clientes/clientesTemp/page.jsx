@@ -300,7 +300,7 @@ const ClientesTemp = () => {
         title: "❌ Error al cargar los datos",
         text: "Por favor, revise su conexión e intente nuevamente.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
         focusConfirm: true,
       });
       return [];
@@ -356,7 +356,7 @@ const ClientesTemp = () => {
         title: "❌ Error al cargar los datos",
         text: "Por favor, revise su conexión e intente nuevamente.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
         focusConfirm: true,
       });
       return [];
@@ -450,7 +450,7 @@ const ClientesTemp = () => {
           icon: "error",
           title: "Cliente no encontrado",
           text: `No se pudo cargar la información del cliente ${codigo}.`,
-          confirmButtonColor: "#808080",
+          confirmButtonColor: "#00796b",
         });
       }
     })();
@@ -580,7 +580,6 @@ const ClientesTemp = () => {
                   disabled={cargando}
                   startIcon={<AddIcon />}
                   onClick={handleCrearCotizacion}
-                  sx={{ bgcolor: "#1976d2", "&:hover": { bgcolor: "#115293" } }}
                 >
                   Cotización
                 </Button>
@@ -594,10 +593,10 @@ const ClientesTemp = () => {
                 </Button>
                 <Button
                   variant="contained"
+                  color="neutro"
                   disabled={cargando}
                   startIcon={<CloseIcon />}
                   onClick={handleCerrar}
-                  sx={{ bgcolor: "#b71c1c", "&:hover": { bgcolor: "#b71c1c" } }}
                 >
                   Cerrar
                 </Button>

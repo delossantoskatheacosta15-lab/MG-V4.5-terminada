@@ -511,11 +511,11 @@ const SepararPedido = ({
         </div>
       </div>
       `,
-      confirmButtonColor: "#1976d2",
+      confirmButtonColor: "#00796b",
       confirmButtonText: "SEPARAR",
       showCancelButton: true,
       cancelButtonText: "Cancelar",
-      cancelButtonColor: "#d32f2f",
+      cancelButtonColor: "#37474f",
       preConfirm: async () => {
         try {
           const pedidoOriginal = await fetchPedidoOriginal();
@@ -557,7 +557,7 @@ const SepararPedido = ({
                   <p style="color:#d32f2f; margin-top:10px;">Los artículos NO fueron eliminados del pedido original por seguridad.</p>
                 </div>
               `,
-              confirmButtonColor: "#1976d2",
+              confirmButtonColor: "#00796b",
               confirmButtonText: "Ver nuevo pedido",
               showCancelButton: true,
               cancelButtonText: "Quedarse aquí",
@@ -593,8 +593,8 @@ const SepararPedido = ({
       title: "¿Separar Pedido?",
       text: "¿Desea generar un pedido relacionado para SEPARAR LA LÍNEA?",
       showCancelButton: true,
-      confirmButtonColor: "#1976d2",
-      cancelButtonColor: "#d32f2f",
+      confirmButtonColor: "#00796b",
+      cancelButtonColor: "#37474f",
       confirmButtonText: "Sí",
       cancelButtonText: "No",
       focusCancel: true,
@@ -699,11 +699,11 @@ const SepararPedido = ({
               </div>
             </div>
           `,
-          confirmButtonColor: "#1976d2",
+          confirmButtonColor: "#00796b",
           confirmButtonText: "Ver Artículos",
           showCancelButton: true,
           cancelButtonText: "Cancelar",
-          cancelButtonColor: "#d32f2f",
+          cancelButtonColor: "#37474f",
           didOpen: () => {
             const toggleBtn = document.getElementById("toggleAccordion");
             const content = document.getElementById("accordionContent");
@@ -772,9 +772,6 @@ const SepararPedido = ({
       aria-label="Separar Pedido"
       variant="contained"
       sx={{
-        color: "#ffffff",
-        bgcolor: "#1976d2",
-        "&:hover": { bgcolor: "#115293" },
         ...(disabled && { opacity: 0.6 }),
         width: "45px",
         minWidth: "45px",

@@ -278,7 +278,7 @@ const CrearPedido = () => {
       confirmButtonText: "Crear",
       cancelButtonText: "Cancelar",
       confirmButtonColor: "#00796b",
-      cancelButtonColor: "#d32f2f",
+      cancelButtonColor: "#37474f",
     });
 
     if (!result.isConfirmed) return;
@@ -369,7 +369,7 @@ const CrearPedido = () => {
           error.message ||
           "Hubo un problema, pero puedes intentar agregar los productos manualmente",
         confirmButtonText: "Ir al pedido",
-        confirmButtonColor: "#1976d2",
+        confirmButtonColor: "#00796b",
       }).then(() => {
         window.location.href = `/start/pedidos/pedidosC?pedidoId=${pedidoId}&t=${Date.now()}`;
       });
@@ -471,8 +471,8 @@ const CrearPedido = () => {
         : "",
       icon: "question",
       showCancelButton: true,
-      confirmButtonColor: "#1976d2",
-      cancelButtonColor: "#d32f2f",
+      confirmButtonColor: "#00796b",
+      cancelButtonColor: "#37474f",
       confirmButtonText: "Sí, cerrar",
       cancelButtonText: "Cancelar",
       focusCancel: true,
@@ -515,8 +515,8 @@ const CrearPedido = () => {
       text: "Si cierras ahora, no se guardarán los productos seleccionados.",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#1976d2",
-      cancelButtonColor: "#d32f2f",
+      confirmButtonColor: "#00796b",
+      cancelButtonColor: "#37474f",
       confirmButtonText: "Sí, cerrar",
       cancelButtonText: "Cancelar",
       focusCancel: true,
@@ -872,9 +872,6 @@ const CrearPedido = () => {
               onClick={handleOpenClientModal}
               variant="contained"
               sx={{
-                color: "#ffffff",
-                bgcolor: "#1976d2",
-                "&:hover": { bgcolor: "#115293" },
                 minHeight: "36px",
                 height: "auto",
                 padding: "6px 16px",
@@ -894,10 +891,6 @@ const CrearPedido = () => {
                 minHeight: "36px",
                 height: "auto",
                 padding: "6px 16px",
-                bgcolor: !encabezadoCreado ? "#e0e0e0" : "#00796b",
-                "&:hover": {
-                  bgcolor: !encabezadoCreado ? "#e0e0e0" : "#00796b",
-                },
               }}
             >
               <AddIcon />
@@ -920,16 +913,6 @@ const CrearPedido = () => {
                 guardandoProductos
               }
               sx={{
-                bgcolor:
-                  !encabezadoCreado || selectedArticles.length === 0
-                    ? "#e0e0e0"
-                    : "#00796b",
-                "&:hover": {
-                  bgcolor:
-                    !encabezadoCreado || selectedArticles.length === 0
-                      ? "#e0e0e0"
-                      : "#00514b",
-                },
                 minHeight: "36px",
                 height: "auto",
                 padding: "6px 16px",
@@ -948,11 +931,9 @@ const CrearPedido = () => {
             <Button
               title="Cerrar sin guardar"
               variant="contained"
+              color="neutro"
               onClick={handleCerrar}
               sx={{
-                color: "#ffffff",
-                bgcolor: "#d32f2f",
-                "&:hover": { bgcolor: "#b71c1c" },
                 minHeight: "36px",
                 height: "auto",
                 padding: "6px 16px",
@@ -1007,8 +988,6 @@ const CrearPedido = () => {
                     )
                   }
                   sx={{
-                    bgcolor: "#00796b",
-                    "&:hover": { bgcolor: "#00514b" },
                     height: "40px",
                     whiteSpace: "nowrap",
                   }}

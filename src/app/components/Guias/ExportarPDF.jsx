@@ -527,17 +527,12 @@ const ExportarPDF = memo(
           {/* Wrapper para deshabilitar tooltip cuando el botón está deshabilitado */}
           <Button
             variant="contained"
+            color="pdf"
             startIcon={<Printer size={18} />}
             onClick={generarYDescargarPDF}
             disabled={estaDeshabilitado}
             sx={{
-              backgroundColor: estaDeshabilitado ? "#d1d5db" : "#00796b",
-              "&:hover": {
-                backgroundColor: estaDeshabilitado ? "#d1d5db" : "#00493b",
-              },
               "&:disabled": {
-                backgroundColor: "#d1d5db",
-                color: "#9ca3af",
                 cursor: "not-allowed",
               },
               // Estilo cuando está habilitado

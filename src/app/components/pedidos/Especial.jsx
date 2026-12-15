@@ -20,8 +20,8 @@ const Especial = ({
         text: "Este pedido ya está marcado. ¿Desea cambiarlo?",
         icon: "warning",
         showCancelButton: true,
-        confirmButtonColor: "#1976d2",
-        cancelButtonColor: "#d32f2f",
+        confirmButtonColor: "#00796b",
+        cancelButtonColor: "#37474f",
         confirmButtonText: "Sí",
         cancelButtonText: "No",
         didOpen: () => {
@@ -39,8 +39,8 @@ const Especial = ({
         text: "¿Desea marcarlo como especial?",
         icon: "question",
         showCancelButton: true,
-        confirmButtonColor: "#1976d2",
-        cancelButtonColor: "#d32f2f",
+        confirmButtonColor: "#00796b",
+        cancelButtonColor: "#37474f",
         confirmButtonText: "Sí",
         cancelButtonText: "No",
         didOpen: () => {
@@ -101,12 +101,8 @@ const Especial = ({
       }
       aria-label={esEspecial ? "Descomprometer pedido" : "Comprometer pedido"}
       variant="contained"
+      color="neutro"
       sx={{
-        color: "#ffffff",
-        bgcolor: esEspecial ? "#000000" : "#000000",
-        "&:hover": {
-          bgcolor: esEspecial ? "#000000" : "#000000",
-        },
         width: "40px",
         minWidth: "40px",
         height: "35px",

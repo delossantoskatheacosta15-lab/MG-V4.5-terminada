@@ -74,7 +74,7 @@ export default function AvisoBorradorPedido() {
         confirmButtonText: "Sí, continuar",
         cancelButtonText: "Descartar cambios",
         confirmButtonColor: "#00796b",
-        cancelButtonColor: "#d32f2f",
+        cancelButtonColor: "#37474f",
         allowOutsideClick: false,
         allowEscapeKey: false,
       });

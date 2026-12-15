@@ -52,7 +52,7 @@ const registro = async (cedula) => {
       title: "❌ Error de conexión",
       text: "No se pudo hacer el registro. Por favor, revise su conexión e intente nuevamente.",
       icon: "error",
-      confirmButtonColor: "#808080",
+      confirmButtonColor: "#00796b",
       focusConfirm: true, // El foco inicial en "Confirmar"
     });
     return null;
@@ -279,6 +279,7 @@ const Ingresos = () => {
               <Button
                 key={index}
                 variant="contained"
+                color={key === "⌫" ? "error" : "neutro"}
                 onClick={() =>
                   key === "⌫" ? handleDelete() : handleClick(key)
                 }
@@ -290,11 +291,6 @@ const Ingresos = () => {
                   height: 45,
                   borderRadius: 2,
                   fontSize: 16,
-                  bgcolor: key === "⌫" ? "#d32f2f" : "#3D5A80",
-                  color: "#ffffff",
-                  "&:hover": {
-                    bgcolor: key === "⌫" ? "#9a0007" : "#2E3A59",
-                  },
                 }}
               >
                 {key}
@@ -319,10 +315,8 @@ const Ingresos = () => {
                 minWidth: 0, // evita que los botones impongan un ancho mínimo grande
                 padding: 0.5, // opcional: reduce el espacio interno
                 mt: 4,
-                bgcolor: "#0a8d4d",
                 fontSize: 15,
                 fontWeight: "bold",
-                "&:hover": { bgcolor: "#076b3b" },
               }}
             >
               Registrar

@@ -75,8 +75,8 @@ const UseImportoExcel = ({
       showCancelButton: true,
       confirmButtonText: "Importar",
       cancelButtonText: "Cancelar",
-      confirmButtonColor: "#1976d2",
-      cancelButtonColor: "#d32f2f",
+      confirmButtonColor: "#00796b",
+      cancelButtonColor: "#37474f",
     });
 
     if (!confirmacion.isConfirmed) {
@@ -250,8 +250,7 @@ const UseImportoExcel = ({
       >
         <span>
           <Button
-            variant="outlined"
-            color="success"
+            variant="contained"
             onClick={handleButtonClick}
             disabled={deshabilitarExcel || loading || !editMode}
             sx={{

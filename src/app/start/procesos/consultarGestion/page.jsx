@@ -56,7 +56,7 @@ function ConsultarGestion() {
         title: "❌ Error al cargar las asignaciones.",
         text: "Por favor, revise su conexión e intente nuevamente.",
         icon: "error",
-        confirmButtonColor: "#808080",
+        confirmButtonColor: "#00796b",
       });
     } finally {
       setCargando(false);
