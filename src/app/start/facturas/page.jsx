@@ -22,6 +22,7 @@ import { GridCloseIcon } from "@mui/x-data-grid";
 import Swal from "sweetalert2";
 import { format } from "date-fns";
 import { abrirPdf } from "@/app/utils/abrirPdf";
+import PrintIcon from "@mui/icons-material/Print";
 
 const noExiste = () => {
   Swal.fire({
@@ -805,6 +806,7 @@ const Factura = () => {
                     type="button"
                     fullWidth
                     variant="contained"
+                    startIcon={<PrintIcon />}
                     color="pdf"
                     onClick={() => buscarFactura("normal")}
                     disabled={cargandoRemision}
@@ -823,6 +825,7 @@ const Factura = () => {
                     type="button"
                     fullWidth
                     variant="contained"
+                    startIcon={<PrintIcon />}
                     color="pdf"
                     onClick={() => buscarFactura("dian")}
                     disabled={cargandoDIAN}

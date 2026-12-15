@@ -20,6 +20,8 @@ import {
   Divider,
 } from "@mui/material";
 import { formatoDinero } from "@/app/utils/formatoDinero";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import CheckIcon from "@mui/icons-material/Check";
 
 const Pago = () => {
   const [pagoF] = useState([]);
@@ -264,6 +266,7 @@ const Pago = () => {
           <Button
             component={Link}
             variant="contained"
+            startIcon={<ArrowBackIcon />}
             color="neutro"
             href="../pedidos/pedidosCaja/"
             onClick={Cerrar}
@@ -395,6 +398,7 @@ const Pago = () => {
                 component={Link}
                 href="../pedidos/ReciboCaja/"
                 variant="contained"
+                startIcon={<CheckIcon />}
                 color={restante === 0 ? "primary" : "neutro"}
                 onClick={actualizarInformacion}
                 sx={{

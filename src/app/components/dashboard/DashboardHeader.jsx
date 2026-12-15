@@ -6,6 +6,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shadcn/components/ui/select";
+import RefreshIcon from "@mui/icons-material/Refresh";
+import FileDownloadIcon from "@mui/icons-material/FileDownload";
 
 const DashboardHeader = ({
   onRefresh,
@@ -63,6 +65,7 @@ const DashboardHeader = ({
           <Button
             title="Actualizar dashboard"
             variant="contained"
+            startIcon={<RefreshIcon />}
             color="neutro"
             onClick={onRefresh}
             disabled={loading}
@@ -79,6 +82,7 @@ const DashboardHeader = ({
           <Button
             title="Exportar reporte"
             variant="contained"
+            startIcon={<FileDownloadIcon />}
             sx={{
               minWidth: "auto",
               height: "28px",

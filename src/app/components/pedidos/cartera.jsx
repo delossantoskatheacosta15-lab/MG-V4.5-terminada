@@ -13,6 +13,8 @@ import {
   Alert,
 } from "@mui/material";
 import { Conexion } from "@/conexion";
+import SendIcon from "@mui/icons-material/Send";
+import CloseIcon from "@mui/icons-material/Close";
 
 const CarteraModal = ({ open, onClose, pedidoId, nitcliente, onConfirm }) => {
   const [cargando, setCargando] = useState(false);
@@ -132,6 +134,7 @@ const CarteraModal = ({ open, onClose, pedidoId, nitcliente, onConfirm }) => {
           onClick={handleEnviarACartera}
           disabled={cargando}
           variant="contained"
+          startIcon={<SendIcon />}
           sx={{
             ml: 2,
           }}
@@ -142,6 +145,7 @@ const CarteraModal = ({ open, onClose, pedidoId, nitcliente, onConfirm }) => {
           onClick={handleNoEnviar}
           disabled={cargando}
           variant="contained"
+          startIcon={<CloseIcon />}
           color="neutro"
         >
           No enviar

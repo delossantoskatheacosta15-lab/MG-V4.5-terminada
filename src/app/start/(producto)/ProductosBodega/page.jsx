@@ -21,6 +21,7 @@ import {
   MenuItem,
 } from "@mui/material";
 import Swal from "sweetalert2";
+import RefreshIcon from "@mui/icons-material/Refresh";
 
 const columns = [
   { field: "ARTICULO", headerName: "CÓDIGO", width: 130 },
@@ -328,6 +329,7 @@ const ProductosPorBodega = () => {
                       title="Actualizar tabla productos"
                       aria-label="Actualizar tabla productos"
                       variant="contained"
+                      startIcon={<RefreshIcon />}
                       color="neutro"
                       fullWidth
                       onClick={() =>

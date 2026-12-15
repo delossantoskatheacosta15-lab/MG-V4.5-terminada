@@ -35,6 +35,8 @@ import ExportarPDF from "./ExportarPDF";
 import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
+import CloseIcon from "@mui/icons-material/Close";
+import CheckIcon from "@mui/icons-material/Check";
 
 const EncabezadoGuia = forwardRef(
   (
@@ -206,6 +208,7 @@ const EncabezadoGuia = forwardRef(
             <Button
               onClick={handleCancelarSalida}
               variant="contained"
+              startIcon={<CloseIcon />}
               color="neutro"
               sx={{
                 borderRadius: 1,
@@ -218,6 +221,7 @@ const EncabezadoGuia = forwardRef(
             <Button
               onClick={handleConfirmarSalida}
               variant="contained"
+              startIcon={<CheckIcon />}
               autoFocus
               sx={{
                 borderRadius: 1,
@@ -427,9 +431,10 @@ const EncabezadoGuia = forwardRef(
               title="Abrir guías"
               aria-label="informes y procesos"
               sx={{
+                color: "#b71c1c",
                 "&:hover": {
                   backgroundColor: "error.light",
-                  color: "error.main",
+                  color: "white",
                 },
               }}
             >

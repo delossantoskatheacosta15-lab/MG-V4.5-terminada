@@ -13,6 +13,7 @@ import {
   Typography,
 } from "@mui/material";
 import { Trash2, AlertCircle } from "lucide-react";
+import CloseIcon from "@mui/icons-material/Close";
 
 const DialogoConfirmacion = React.memo(
   ({
@@ -146,6 +147,7 @@ const DialogoConfirmacion = React.memo(
           <Button
             onClick={onClose} // Ejecuta función onClose al hacer click
             variant="contained"
+            startIcon={<CloseIcon />}
             color="neutro" // Estilo con borde, sin fondo
             sx={{
               textTransform: "none",

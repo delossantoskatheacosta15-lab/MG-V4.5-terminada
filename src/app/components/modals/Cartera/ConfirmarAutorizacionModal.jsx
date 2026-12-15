@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { useState, useEffect } from "react";
+import CheckIcon from "@mui/icons-material/Check";
 
 const COLORS = {
   modalBackground: "#212121", // Negro suave
@@ -203,6 +204,7 @@ const ConfirmarAutorizacionModal = ({
         <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 2 }}>
           <Button
             variant="contained"
+            startIcon={<CheckIcon />}
             onClick={() => handleConfirm("S")}
             disabled={loading}
             sx={{
@@ -217,6 +219,7 @@ const ConfirmarAutorizacionModal = ({
           </Button>
           <Button
             variant="contained"
+            startIcon={<CloseIcon />}
             color="neutro"
             onClick={() => handleConfirm("N")}
             disabled={loading}

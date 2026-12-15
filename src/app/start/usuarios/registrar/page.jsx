@@ -13,6 +13,8 @@ import {
   Snackbar,
   TextField,
 } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
+import PersonAddIcon from "@mui/icons-material/PersonAdd";
 
 const registro = async (form) => {
   try {
@@ -276,6 +278,7 @@ const Registro = ({ onClose }) => {
             <Button
               fullWidth
               variant="contained"
+              startIcon={<CloseIcon />}
               color="neutro"
               onClick={handleCancelar}
               disabled={loading}
@@ -290,6 +293,7 @@ const Registro = ({ onClose }) => {
               type="submit"
               fullWidth
               variant="contained"
+              startIcon={!loading && <PersonAddIcon />}
               disabled={loading}
               sx={{ mt: 2, mb: 2 }}
             >

@@ -5,6 +5,7 @@ import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
 import CssBaseline from "@mui/material/CssBaseline";
 import EngineeringIcon from "@mui/icons-material/Engineering";
+import HomeIcon from "@mui/icons-material/Home";
 
 const Error = () => {
   return (
@@ -43,7 +44,7 @@ const Error = () => {
             Error de referencia no detectado: desconocido no definido
           </Typography>
           <Link href="/start">
-            <Button variant="contained">Volver al inicio</Button>
+            <Button variant="contained" startIcon={<HomeIcon />}>Volver al inicio</Button>
           </Link>
         </Container>
       </Box>

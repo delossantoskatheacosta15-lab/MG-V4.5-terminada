@@ -22,6 +22,7 @@ import {
 } from "@mui/material";
 import Image from "next/image";
 import Version from "./components/version/Version";
+import LoginIcon from "@mui/icons-material/Login";
 
 const Alert = React.forwardRef(function Alert(props, ref) {
   return <MuiAlert elevation={6} ref={ref} variant="filled" {...props} />;
@@ -240,6 +241,7 @@ function Login() {
 
             <Button
               variant="contained"
+              startIcon={<LoginIcon />}
               type="submit"
               fullWidth
               sx={{

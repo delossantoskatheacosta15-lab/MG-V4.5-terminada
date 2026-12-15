@@ -55,6 +55,7 @@ import { sub } from "date-fns";
 import { AddToPhotosOutlined } from "@mui/icons-material";
 import { SearchIcon } from "lucide-react";
 import { esc } from "@/app/utils/escaparHtml";
+import RefreshIcon from "@mui/icons-material/Refresh";
 
 const encodeParams = (obj) => {
   try {
@@ -4904,7 +4905,7 @@ export const PedidosC = () => {
         : "¿Deseas cerrar el Pedido actual?",
       icon: "question",
       showCancelButton: true,
-      confirmButtonColor: "#00796b",
+      confirmButtonColor: "#d32f2f",
       cancelButtonColor: "#37474f",
       confirmButtonText: "Sí, cerrar",
       cancelButtonText: "Cancelar",
@@ -5374,6 +5375,7 @@ export const PedidosC = () => {
                   title="Volver a cargar el pedido"
                   aria-label="Volver a cargar el pedido"
                   variant="contained"
+                  startIcon={<RefreshIcon />}
                   color="neutro"
                   size="small"
                   onClick={() => {
@@ -5557,7 +5559,7 @@ export const PedidosC = () => {
                 title="¿Cerrar Pedido?"
                 aria-label="¿Cerrar Pedido?"
                 variant="contained"
-                color="neutro"
+                color="error"
                 sx={{
                   width: "45px",
                   minWidth: "45px",

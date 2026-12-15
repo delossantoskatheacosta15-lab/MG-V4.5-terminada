@@ -14,6 +14,8 @@ import {
 import Swal from "sweetalert2";
 import { Conexion } from "@/conexion";
 import { useAuth } from "@/context/authContext";
+import CloseIcon from "@mui/icons-material/Close";
+import SaveIcon from "@mui/icons-material/Save";
 
 export default function ActualizarSeguimiento({
   pedido,
@@ -231,6 +233,7 @@ export default function ActualizarSeguimiento({
             <span>
               <Button
                 variant="contained"
+                startIcon={<CloseIcon />}
                 color="neutro"
                 onClick={handleClose}
                 disabled={guardando}
@@ -248,6 +251,7 @@ export default function ActualizarSeguimiento({
             <span>
               <Button
                 variant="contained"
+                startIcon={!guardando && <SaveIcon />}
                 onClick={handleGuardar}
                 disabled={guardando}
                 sx={estilosBotonGuardar}

@@ -174,11 +174,11 @@ const Toolbar = ({
               onClick={onCerrar}
               size={isMobile ? "small" : "medium"}
               sx={{
-                backgroundColor: "neutro.main",
+                backgroundColor: "error.main",
                 color: "#fff",
                 width: isMobile ? 36 : 40,
                 height: isMobile ? 36 : 40,
-                "&:hover": { backgroundColor: "neutro.dark" },
+                "&:hover": { backgroundColor: "error.dark" },
               }}
             >
               <HighlightOffIcon fontSize={isMobile ? "small" : "medium"} />

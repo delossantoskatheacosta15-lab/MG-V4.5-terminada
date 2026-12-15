@@ -37,6 +37,8 @@ import Swal from "sweetalert2";
 import { useSearchParams } from "next/navigation";
 import { modeloSeleccion } from "@/app/utils/seleccionGrid";
 import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
+import FilterAltOffIcon from "@mui/icons-material/FilterAltOff";
+import RefreshIcon from "@mui/icons-material/Refresh";
 
 const quitarTildes = (texto) =>
   texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -889,6 +891,7 @@ const Pedidos = () => {
                     </Button>
                     <Button
                       variant="contained"
+                      startIcon={<FilterAltOffIcon />}
                       size="small"
                       color="neutro"
                       disabled={condiciones.length === 0 && filtroCampo === CAMPO_INICIAL}
@@ -926,6 +929,7 @@ const Pedidos = () => {
                 <Button
                   title="Actualizar tabla pedidos"
                   variant="contained"
+                  startIcon={<RefreshIcon />}
                   color="neutro"
                   onClick={handleActualizar}
                   disabled={cargando}
@@ -935,6 +939,7 @@ const Pedidos = () => {
                 <Button
                   title="Crear nuevo pedido"
                   variant="contained"
+                  startIcon={<AddIcon />}
                   onClick={handleNuevoPedido}
                   disabled={cargando}
                 >

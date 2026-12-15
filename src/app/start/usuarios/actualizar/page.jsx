@@ -14,6 +14,8 @@ import {
   CircularProgress,
   Fade,
 } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
+import SaveIcon from "@mui/icons-material/Save";
 
 const actualizar = async (form) => {
   try {
@@ -259,6 +261,7 @@ const UsuarioActualizar = ({ usuario, onClose }) => {
             <Button
               fullWidth
               variant="contained"
+              startIcon={<CloseIcon />}
               color="neutro"
               onClick={handleCancelar}
               disabled={loading}
@@ -273,6 +276,7 @@ const UsuarioActualizar = ({ usuario, onClose }) => {
               type="submit"
               fullWidth
               variant="contained"
+              startIcon={!loading && <SaveIcon />}
               disabled={loading}
               sx={{ mt: 2, mb: 2 }}
             >

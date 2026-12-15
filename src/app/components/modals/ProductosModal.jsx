@@ -16,6 +16,8 @@ import { useCallback, useEffect, useState, useRef } from "react";
 import Swal from "sweetalert2";
 import { Conexion } from "@/conexion";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
+import AddIcon from "@mui/icons-material/Add";
+import CloseIcon from "@mui/icons-material/Close";
 
 const modalStyle = {
   position: "absolute",
@@ -724,6 +726,7 @@ const ProductosModal = ({
               <Button
                 type="button"
                 variant="contained"
+                startIcon={<AddIcon />}
                 onClick={handleAddSelectedProducts}
                 title="Agregar productos seleccionados"
               >
@@ -731,13 +734,14 @@ const ProductosModal = ({
               </Button>
               <Button
                 variant="contained"
-                color="neutro"
+                startIcon={<CloseIcon />}
+                color="error"
                 onClick={() => {
                   Swal.fire({
                     text: "¿Estás seguro de que deseas cerrar? Los cambios no guardados se perderán.",
                     icon: "question",
                     showCancelButton: true,
-                    confirmButtonColor: "#00796b",
+                    confirmButtonColor: "#d32f2f",
                     cancelButtonColor: "#37474f",
                     confirmButtonText: "Sí, cerrar",
                     cancelButtonText: "Cancelar",

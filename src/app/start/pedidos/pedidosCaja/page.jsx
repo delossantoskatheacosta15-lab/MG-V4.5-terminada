@@ -27,6 +27,9 @@ import {
 import Swal from "sweetalert2";
 import { CircularProgress } from "@mui/material";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
+import RefreshIcon from "@mui/icons-material/Refresh";
+import PersonIcon from "@mui/icons-material/Person";
+import PaymentsIcon from "@mui/icons-material/Payments";
 
 function CustomTabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -576,6 +579,7 @@ const PedidosCaja = () => {
           </Typography>
           <Button
             variant="contained"
+            startIcon={<RefreshIcon />}
             color="neutro"
             onClick={conseguirProductos}
             sx={{ mt: 1 }}
@@ -608,6 +612,7 @@ const PedidosCaja = () => {
             {busqueda && (
               <Button
                 variant="contained"
+                startIcon={<CancelIcon />}
                 color="neutro"
                 onClick={() => {
                   setBusqueda("");
@@ -827,6 +832,7 @@ const PedidosCaja = () => {
               >
                 <Button
                   variant="contained"
+                  startIcon={<PersonIcon />}
                   sx={{ width: "100%", height: "30%" }}
                   onClick={handleOpenClientModal}
                 >
@@ -841,6 +847,7 @@ const PedidosCaja = () => {
 
                 <Button
                   variant="contained"
+                  startIcon={<PaymentsIcon />}
                   color={productosP && productosP.length > 0 ? "primary" : "neutro"}
                   sx={{
                     width: "100%",

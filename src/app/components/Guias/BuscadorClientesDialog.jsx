@@ -17,6 +17,7 @@ import {
 } from "@mui/material";
 
 import { Search, MapPin, Phone, User } from "lucide-react";
+import CloseIcon from "@mui/icons-material/Close";
 
 const BuscadorClientesDialog = React.memo(
   ({
@@ -264,7 +265,7 @@ const BuscadorClientesDialog = React.memo(
         {/* PIE DEL DIÁLOGO - BOTONES Y INFORMACIÓN */}
         <DialogActions sx={{ px: 3, pb: 2 }}>
           {" "}
-          <Button onClick={onClose} variant="contained" color="neutro" sx={{ borderRadius: 1 }}>
+          <Button onClick={onClose} variant="contained" startIcon={<CloseIcon />} color="neutro" sx={{ borderRadius: 1 }}>
             Cancelar
           </Button>
           {!terminoBusqueda && (

@@ -20,7 +20,8 @@ import {
 } from "@mui/material";
 import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
 import { useRouter } from "next/navigation"; // 👈 NUEVO: para navegación
-import CloseIcon from "@mui/icons-material/Close"; // 👈 NUEVO: ícono de la X
+import CloseIcon from "@mui/icons-material/Close";
+import RefreshIcon from "@mui/icons-material/Refresh"; // 👈 NUEVO: ícono de la X
 
 const columns = [
   { field: "PEDIDO", headerName: "N° PEDIDO", width: 180 },
@@ -282,6 +283,7 @@ const PedidosSinArticulosMovil = () => {
                       title="Actualizar tabla"
                       aria-label="Actualizar tabla"
                       variant="contained"
+                      startIcon={<RefreshIcon />}
                       color="neutro"
                       fullWidth
                       onClick={obtenerPedidos}

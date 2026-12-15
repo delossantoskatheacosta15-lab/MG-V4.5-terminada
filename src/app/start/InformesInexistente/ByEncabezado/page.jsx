@@ -22,6 +22,7 @@ import {
 import { useRouter } from "next/navigation";
 import CloseIcon from "@mui/icons-material/Close";
 import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
+import RefreshIcon from "@mui/icons-material/Refresh";
 
 const columns = [
   { field: "NUMPED", headerName: "N° PEDIDO", width: 150 },
@@ -288,6 +289,7 @@ const PedidosSinSubirMovil = () => {
                       title="Actualizar tabla"
                       aria-label="Actualizar tabla"
                       variant="contained"
+                      startIcon={<RefreshIcon />}
                       color="neutro"
                       fullWidth
                       onClick={obtenerPedidos}

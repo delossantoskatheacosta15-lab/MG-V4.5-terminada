@@ -62,6 +62,7 @@ import DetalleDigitadosPorFacturar from "@/app/components/DepurarPendientes/Digi
 import MenuColumna, { estiloFlechaVisible } from "@/app/components/tablas/MenuColumna";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import { abrirPdf, fechaParaArchivo } from "@/app/utils/abrirPdf";
+import DeleteIcon from "@mui/icons-material/Delete";
 
 // ------------------------------------------------------------
 // FUNCIÓN AUXILIAR PARA FORMATEAR MONEDA
@@ -925,13 +926,13 @@ const DepuracionPendientes = () => {
                 <IconButton
                   onClick={() => router.push("/start?abrirModal=guias")}
                   sx={{
-                    bgcolor: "neutro.main",
+                    bgcolor: "error.main",
                     color: "white",
                     borderRadius: 2,
                     width: 40,
                     height: 40,
                     boxShadow: 2,
-                    "&:hover": { bgcolor: "neutro.dark" },
+                    "&:hover": { bgcolor: "error.dark" },
                   }}
                 >
                   <CloseIcon />
@@ -1685,6 +1686,7 @@ const DepuracionPendientes = () => {
         <DialogActions>
           <Button
             variant="contained"
+            startIcon={<CloseIcon />}
             color="neutro"
             onClick={handleCancelAnular}
             disabled={anulando}
@@ -1695,6 +1697,7 @@ const DepuracionPendientes = () => {
           <Button
             onClick={handleConfirmAnular}
             variant="contained"
+            startIcon={!anulando && <DeleteIcon />}
             color="error"
             disabled={anulando}
             sx={{ borderRadius: 2, textTransform: "none", boxShadow: 2 }}

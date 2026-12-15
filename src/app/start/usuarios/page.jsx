@@ -24,6 +24,7 @@ import {
   useMediaQuery,
 } from "@mui/material";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
+import PersonAddIcon from "@mui/icons-material/PersonAdd";
 
 
 const style = {
@@ -304,6 +305,7 @@ function Usuarios() {
                     <Button
                       title="Crear nuevo usuario"
                       variant="contained"
+                      startIcon={<PersonAddIcon />}
                       onClick={handleOpen}
                       sx={{ whiteSpace: "normal", wordBreak: "break-word" }}
                     >

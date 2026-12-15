@@ -11,6 +11,7 @@ import {
 import DataGrid from "@/app/components/tablas/DataGridRecordado";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
+import RefreshIcon from "@mui/icons-material/Refresh";
 
 const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, selectedRows, recordarComo = "facturas" }) => {
   const fDate = (dateString) => {
@@ -281,7 +282,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
                     El servicio de facturas respondió con un error.
                   </Typography>
                   {onRetry && (
-                    <Button variant="contained" color="neutro" size="small" onClick={onRetry}>
+                    <Button variant="contained" startIcon={<RefreshIcon />} color="neutro" size="small" onClick={onRetry}>
                       Reintentar
                     </Button>
                   )}

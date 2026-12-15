@@ -471,7 +471,7 @@ const CrearPedido = () => {
         : "",
       icon: "question",
       showCancelButton: true,
-      confirmButtonColor: "#00796b",
+      confirmButtonColor: "#d32f2f",
       cancelButtonColor: "#37474f",
       confirmButtonText: "Sí, cerrar",
       cancelButtonText: "Cancelar",
@@ -515,7 +515,7 @@ const CrearPedido = () => {
       text: "Si cierras ahora, no se guardarán los productos seleccionados.",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#00796b",
+      confirmButtonColor: "#d32f2f",
       cancelButtonColor: "#37474f",
       confirmButtonText: "Sí, cerrar",
       cancelButtonText: "Cancelar",
@@ -871,13 +871,13 @@ const CrearPedido = () => {
               aria-label="Seleccionar Cliente"
               onClick={handleOpenClientModal}
               variant="contained"
+              startIcon={<SearchIcon />}
               sx={{
                 minHeight: "36px",
                 height: "auto",
                 padding: "6px 16px",
               }}
             >
-              <SearchIcon />
               Cliente
             </Button>
 
@@ -885,6 +885,7 @@ const CrearPedido = () => {
             <Button
               title="Agregar Productos"
               variant="contained"
+              startIcon={<AddIcon />}
               onClick={handleOpenProductModal}
               disabled={!encabezadoCreado}
               sx={{
@@ -893,7 +894,6 @@ const CrearPedido = () => {
                 padding: "6px 16px",
               }}
             >
-              <AddIcon />
               {!encabezadoCreado ? "Productos" : "Productos"}
             </Button>
 
@@ -906,6 +906,7 @@ const CrearPedido = () => {
             <Button
               title="Crear Pedido"
               variant="contained"
+              startIcon={!guardandoProductos && <SaveIcon />}
               onClick={guardarProductosYFinalizar}
               disabled={
                 !encabezadoCreado ||
@@ -921,17 +922,14 @@ const CrearPedido = () => {
               {guardandoProductos ? (
                 <CircularProgress size={20} color="inherit" />
               ) : (
-                <>
-                  <SaveIcon />
-                  Crear Pedido
-                </>
+                "Crear Pedido"
               )}
             </Button>
 
             <Button
               title="Cerrar sin guardar"
               variant="contained"
-              color="neutro"
+              color="error"
               onClick={handleCerrar}
               sx={{
                 minHeight: "36px",
@@ -1063,6 +1061,7 @@ const CrearPedido = () => {
                         title="Seleccionar Productos"
                         aria-label="Seleccionar Productos"
                         variant="contained"
+                        startIcon={<AddIcon />}
                         sx={{
                           mt: 2,
                           whiteSpace: "normal",

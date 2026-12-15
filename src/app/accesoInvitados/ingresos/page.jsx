@@ -25,6 +25,7 @@ import {
   Typography,
 } from "@mui/material";
 import Image from "next/image";
+import HowToRegIcon from "@mui/icons-material/HowToReg";
 
 const showAlert = (title, icon, text = null) => {
   Swal.fire({
@@ -309,6 +310,7 @@ const Ingresos = () => {
             <Button
               fullWidth
               variant="contained"
+              startIcon={<HowToRegIcon />}
               onClick={ingreso}
               sx={{
                 width: "100%",

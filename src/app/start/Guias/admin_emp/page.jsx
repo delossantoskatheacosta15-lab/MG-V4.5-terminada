@@ -23,7 +23,9 @@ import {
 import Banner from "@/app/components/banner/Banner";
 import Closeicon from "@mui/icons-material/Close";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
-import { useRouter } from "next/navigation"; // 👈 NUEVO: importar useRouter
+import { useRouter } from "next/navigation";
+import SaveIcon from "@mui/icons-material/Save";
+import AddIcon from "@mui/icons-material/Add"; // 👈 NUEVO: importar useRouter
 
 const style = {
   position: "absolute",
@@ -119,6 +121,7 @@ const RegistroEmpaque = ({ onClose }) => {
         >
           <Button
             variant="contained"
+            startIcon={<Closeicon />}
             color="neutro"
             onClick={() => onClose(false)}
             disabled={cargando}
@@ -128,6 +131,7 @@ const RegistroEmpaque = ({ onClose }) => {
           <Button
             type="submit"
             variant="contained"
+            startIcon={<SaveIcon />}
             disabled={cargando}
           >
             {cargando ? "Guardando..." : "Guardar"}
@@ -241,6 +245,7 @@ const ActualizarEmpaque = ({ empaque, onClose }) => {
         >
           <Button
             variant="contained"
+            startIcon={<Closeicon />}
             color="neutro"
             onClick={() => onClose(false)}
             disabled={cargando}
@@ -250,6 +255,7 @@ const ActualizarEmpaque = ({ empaque, onClose }) => {
           <Button
             type="submit"
             variant="contained"
+            startIcon={<SaveIcon />}
             disabled={cargando}
           >
             {cargando ? "Actualizando..." : "Actualizar"}
@@ -574,6 +580,7 @@ function TipoEmpaque() {
                     <Button
                       title="Crear nuevo tipo de empaque"
                       variant="contained"
+                      startIcon={<AddIcon />}
                       onClick={handleOpen}
                       sx={{ whiteSpace: "normal", wordBreak: "break-word" }}
                     >

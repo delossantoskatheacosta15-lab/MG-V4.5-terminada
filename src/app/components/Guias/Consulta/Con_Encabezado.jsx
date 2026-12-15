@@ -50,6 +50,9 @@ import { useRouter } from "next/navigation";
 import { Conexion } from "@/conexion";
 import ManageSearchIcon from "@mui/icons-material/ManageSearch";
 import GuiasModal from "../../modals/GuiasModal";
+import EditIcon from "@mui/icons-material/Edit";
+import CloseIcon from "@mui/icons-material/Close";
+import CheckIcon from "@mui/icons-material/Check";
 
 // Componente de diálogo para confirmar la cancelación de edición
 const DialogoCancelarEdicion = React.memo(
@@ -169,6 +172,7 @@ const DialogoCancelarEdicion = React.memo(
           <Button
             onClick={onCancelar}
             variant="contained"
+            startIcon={<EditIcon />}
             color="neutro"
             sx={{
               borderRadius: 2,
@@ -184,6 +188,7 @@ const DialogoCancelarEdicion = React.memo(
           <Button
             onClick={onConfirm}
             variant="contained"
+            startIcon={<CloseIcon />}
             color="error"
             sx={{
               borderRadius: 2,
@@ -587,6 +592,7 @@ const EncabezadoGuia = forwardRef(
             <Button
               onClick={handleCancelarSalida}
               variant="contained"
+              startIcon={<CloseIcon />}
               color="neutro"
               sx={{
                 borderRadius: 2,
@@ -602,6 +608,7 @@ const EncabezadoGuia = forwardRef(
             <Button
               onClick={handleConfirmarSalida}
               variant="contained"
+              startIcon={<CheckIcon />}
               color="error"
               autoFocus
               sx={{
@@ -1013,9 +1020,10 @@ const EncabezadoGuia = forwardRef(
               disabled={generandoPDF || guardando}
               title="Regresar"
               sx={{
+                color: "#b71c1c",
                 "&:hover": {
                   backgroundColor: "error.light",
-                  color: "error.main",
+                  color: "white",
                 },
               }}
             >

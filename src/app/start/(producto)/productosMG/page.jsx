@@ -19,6 +19,7 @@ import {
 } from "@mui/material";
 import Swal from "sweetalert2";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
+import RefreshIcon from "@mui/icons-material/Refresh";
 
 const columns = [
   { field: "ARTICULO", headerName: "CÓDIGO", width: 130 },
@@ -281,6 +282,7 @@ const ProductosMG = () => {
                       title="Actualizar tabla productos"
                       aria-label="Actualizar tabla productos"
                       variant="contained"
+                      startIcon={<RefreshIcon />}
                       color="neutro"
                       fullWidth
                       onClick={() =>

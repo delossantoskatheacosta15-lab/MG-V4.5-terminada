@@ -36,6 +36,8 @@ import SendIcon from "@mui/icons-material/Send";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
 import { abrirPdf } from "@/app/utils/abrirPdf";
+import RefreshIcon from "@mui/icons-material/Refresh";
+import AddIcon from "@mui/icons-material/Add";
 
 const fDate = (value) => {
   if (!value) return "";
@@ -610,6 +612,7 @@ const Cotizaciones = () => {
                       title="Actualizar tabla cotizaciones"
                       aria-label="Actualizar tabla cotizaciones"
                       variant="contained"
+                      startIcon={<RefreshIcon />}
                       color="neutro"
                       fullWidth
                       sx={{
@@ -625,6 +628,7 @@ const Cotizaciones = () => {
                       title="Crear nueva cotización"
                       aria-label="Crear nueva cotización"
                       variant="contained"
+                      startIcon={<AddIcon />}
                       fullWidth
                       onClick={handleNuevaCotizacion}
                       sx={{

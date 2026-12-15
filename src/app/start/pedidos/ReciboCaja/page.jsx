@@ -20,6 +20,8 @@ import { Sora } from "next/font/google";
 import Link from "next/link";
 import Banner from "@/app/components/banner/Banner";
 import { formatoDinero } from "@/app/utils/formatoDinero";
+import PrintIcon from "@mui/icons-material/Print";
+import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 
 const sora = Sora({
   subsets: ["latin"],
@@ -109,6 +111,7 @@ const ReciboCaja = () => {
 
               <Button
                 variant="contained"
+                startIcon={<PrintIcon />}
                 color="pdf"
                 sx={{
                   width: 550,
@@ -281,6 +284,7 @@ const ReciboCaja = () => {
               component={Link}
               href="../../pedidos/pedidosCaja"
               variant="contained"
+              startIcon={<ShoppingCartIcon />}
               sx={{
                 width: "100%",
                 height: 200,

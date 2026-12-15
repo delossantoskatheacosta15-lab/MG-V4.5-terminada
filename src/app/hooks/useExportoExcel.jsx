@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button } from "@mui/material";
 import Swal from "sweetalert2";
 import { fechaParaArchivo, nombreDeArchivo } from "@/app/utils/abrirPdf";
+import TableViewIcon from "@mui/icons-material/TableView";
 
 // Campos de dinero: se exportan redondeados (sin decimales).
 // Porcentajes (PORC_*) y cantidades se dejan como vienen.
@@ -70,6 +71,7 @@ const BotonExcel = ({ datos, disabled = false, nombreArchivo }) => {
       title="Exportar tabla en excel"
       aria-label="Exportar tabla en excel"
       variant="contained"
+      startIcon={<TableViewIcon />}
       onClick={handleDownload}
       disabled={loading || disabled}
       sx={{

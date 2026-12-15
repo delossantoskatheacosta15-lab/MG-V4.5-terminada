@@ -24,6 +24,8 @@ import {
 import Banner from "@/app/components/banner/Banner";
 import GuiasModal from "@/app/components/modals/GuiasModal";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
+import SaveIcon from "@mui/icons-material/Save";
+import AddIcon from "@mui/icons-material/Add";
 
 const style = {
   position: "absolute",
@@ -135,6 +137,7 @@ const RegistroTransportador = ({ onClose }) => {
         >
           <Button
             variant="contained"
+            startIcon={<CloseIcon />}
             color="neutro"
             onClick={() => onClose(false)}
             disabled={cargando}
@@ -144,6 +147,7 @@ const RegistroTransportador = ({ onClose }) => {
           <Button
             type="submit"
             variant="contained"
+            startIcon={<SaveIcon />}
             disabled={cargando}
           >
             {cargando ? "Guardando..." : "Guardar"}
@@ -277,6 +281,7 @@ const ActualizarTransportador = ({ transportador, onClose }) => {
         >
           <Button
             variant="contained"
+            startIcon={<CloseIcon />}
             color="neutro"
             onClick={() => onClose(false)}
             disabled={cargando}
@@ -286,6 +291,7 @@ const ActualizarTransportador = ({ transportador, onClose }) => {
           <Button
             type="submit"
             variant="contained"
+            startIcon={<SaveIcon />}
             disabled={cargando}
           >
             {cargando ? "Actualizando..." : "Actualizar"}
@@ -701,6 +707,7 @@ function Transportadores() {
                   <Button
                     title="Crear nuevo transportador"
                     variant="contained"
+                    startIcon={<AddIcon />}
                     onClick={handleOpen}
                     sx={{ whiteSpace: "normal", wordBreak: "break-word" }}
                   >
@@ -738,6 +745,7 @@ function Transportadores() {
                     onClick={() => setOpenGuia(true)}
                     aria-label="Informes y Procesos"
                     title="Abrir guías"
+                    sx={{ color: "#b71c1c" }}
                   >
                     <CloseIcon />
                   </IconButton>

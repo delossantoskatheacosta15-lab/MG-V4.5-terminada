@@ -47,6 +47,8 @@ import AddIcon from "@mui/icons-material/Add";
 import SearchIcon from "@mui/icons-material/Search";
 import PortraitOutlinedIcon from "@mui/icons-material/PortraitOutlined";
 import { Stack } from "@mui/system";
+import RequestQuoteIcon from "@mui/icons-material/RequestQuote";
+import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 
 function CustomTabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -578,7 +580,7 @@ const ClientesTemp = () => {
                 <Button
                   variant="contained"
                   disabled={cargando}
-                  startIcon={<AddIcon />}
+                  startIcon={<RequestQuoteIcon />}
                   onClick={handleCrearCotizacion}
                 >
                   Cotización
@@ -586,14 +588,14 @@ const ClientesTemp = () => {
                 <Button
                   variant="contained"
                   disabled={cargando}
-                  startIcon={<AddIcon />}
+                  startIcon={<ShoppingCartIcon />}
                   onClick={handleCrearPedido}
                 >
                   Pedido
                 </Button>
                 <Button
                   variant="contained"
-                  color="neutro"
+                  color="error"
                   disabled={cargando}
                   startIcon={<CloseIcon />}
                   onClick={handleCerrar}

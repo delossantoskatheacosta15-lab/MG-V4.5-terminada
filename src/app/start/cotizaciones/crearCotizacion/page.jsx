@@ -249,7 +249,7 @@ const CrearCotizacion = () => {
       text: "¿Deseas cerrar la cotizacion que esta en curso?",
       icon: "question",
       showCancelButton: true,
-      confirmButtonColor: "#00796b",
+      confirmButtonColor: "#d32f2f",
       cancelButtonColor: "#37474f",
       confirmButtonText: "Sí, cerrar",
       cancelButtonText: "Cancelar",
@@ -286,7 +286,7 @@ const CrearCotizacion = () => {
       text: "Si cierras ahora, no se guardarán los productos seleccionados.",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#00796b",
+      confirmButtonColor: "#d32f2f",
       cancelButtonColor: "#37474f",
       confirmButtonText: "Sí, cerrar",
       cancelButtonText: "Cancelar",
@@ -1170,6 +1170,7 @@ const CrearCotizacion = () => {
               title="Seleccionar Productos"
               aria-label="Seleccionar Productos"
               variant="contained"
+              startIcon={<AddIcon />}
               sx={{
                 minHeight: "36px",
                 height: "auto",
@@ -1180,7 +1181,6 @@ const CrearCotizacion = () => {
               }}
               onClick={handleOpenProductModal}
             >
-              <AddIcon />
               Productos
             </Button>
 
@@ -1236,7 +1236,7 @@ const CrearCotizacion = () => {
               title="Cerrar cotizacion"
               aria-label="Cerrar cotizacion"
               variant="contained"
-              color="neutro"
+              color="error"
               sx={{
                 minHeight: "36px",
                 height: "auto",
@@ -1421,6 +1421,7 @@ const CrearCotizacion = () => {
                       title="Seleccionar Productos"
                       aria-label="Seleccionar Productos"
                       variant="contained"
+                      startIcon={<AddIcon />}
                       sx={{
                         mt: 2,
                         whiteSpace: "normal",
