@@ -345,6 +345,7 @@ const ImportarExcel = ({
           {" "}
           <Button
             variant="contained"
+            color="excel"
             onClick={handleButtonClick}
             disabled={loading || disabled}
             sx={{

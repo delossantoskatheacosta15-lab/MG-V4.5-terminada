@@ -28,6 +28,22 @@ const baseTheme = createTheme({
       dark: "#f5cccc",
       contrastText: "#b3261e",
     },
+    // Excel: verde clarito, para que no se confunda con el botón principal
+    // cuando van juntos, color="excel"
+    excel: {
+      main: "#d9f0df",
+      light: "#ecf8ef",
+      dark: "#bfe4c9",
+      contrastText: "#1b6e3c",
+    },
+    // Segunda acción al lado de una verde (Cliente, Cotización, Nueva guía):
+    // color="azul"
+    azul: {
+      main: "#dfebf8",
+      light: "#eff5fc",
+      dark: "#c6dcf2",
+      contrastText: "#1d4f82",
+    },
     // Botones de apoyo (Actualizar, Volver, Cancelar): color="neutro"
     neutro: {
       main: "#37474f",

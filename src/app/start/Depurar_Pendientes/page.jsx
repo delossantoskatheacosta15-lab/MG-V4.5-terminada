@@ -926,13 +926,10 @@ const DepuracionPendientes = () => {
                 <IconButton
                   onClick={() => router.push("/start?abrirModal=guias")}
                   sx={{
-                    bgcolor: "pdf.main",
-                    color: "pdf.contrastText",
-                    borderRadius: 2,
+                    color: "#b71c1c",
                     width: 40,
                     height: 40,
-                    boxShadow: 2,
-                    "&:hover": { bgcolor: "pdf.dark" },
+                    "&:hover": { bgcolor: "pdf.main" },
                   }}
                 >
                   <CloseIcon />

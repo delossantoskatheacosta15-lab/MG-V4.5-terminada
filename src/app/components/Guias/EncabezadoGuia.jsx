@@ -347,6 +347,7 @@ const EncabezadoGuia = forwardRef(
             {/* Botón "Nueva": deja el formulario en blanco para una guía nueva */}
             <Button
               variant="contained"
+              color="azul"
               startIcon={<FilePlus />}
               onClick={onLimpiarCampos}
               disabled={generandoPDF || guardando}

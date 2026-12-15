@@ -251,6 +251,7 @@ const UseImportoExcel = ({
         <span>
           <Button
             variant="contained"
+            color="excel"
             onClick={handleButtonClick}
             disabled={deshabilitarExcel || loading || !editMode}
             sx={{

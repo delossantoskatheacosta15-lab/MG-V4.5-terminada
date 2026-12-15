@@ -1321,6 +1321,7 @@ const CrearCotizacion = () => {
                 aria-label="Seleccionar Cliente"
                 onClick={handleOpenClientModal}
                 variant="contained"
+                color="azul"
                 size="small"
                 startIcon={<SearchIcon />}
                 sx={{

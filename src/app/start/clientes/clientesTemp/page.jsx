@@ -579,6 +579,7 @@ const ClientesTemp = () => {
               >
                 <Button
                   variant="contained"
+                  color="azul"
                   disabled={cargando}
                   startIcon={<RequestQuoteIcon />}
                   onClick={handleCrearCotizacion}

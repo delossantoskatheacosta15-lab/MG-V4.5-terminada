@@ -832,6 +832,7 @@ const PedidosCaja = () => {
               >
                 <Button
                   variant="contained"
+                  color="azul"
                   startIcon={<PersonIcon />}
                   sx={{ width: "100%", height: "30%" }}
                   onClick={handleOpenClientModal}

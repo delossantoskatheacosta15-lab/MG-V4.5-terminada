@@ -950,6 +950,7 @@ const EncabezadoGuia = forwardRef(
             {!modoEdicion && (
               <Button
                 variant="contained"
+                color="azul"
                 startIcon={<FilePlus />}
                 onClick={() => router.push("/start/Guias/Nueva_guia")}
                 disabled={generandoPDF || guardando}

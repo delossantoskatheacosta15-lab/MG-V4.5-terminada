@@ -625,6 +625,7 @@ const DetalleDigitadosPorFacturar = () => {
                 <Button
                   title="Descargar reporte Excel"
                   variant="contained"
+                  color="excel"
                   startIcon={<TableViewIcon />}
                   onClick={exportarExcelReporte}
                   disabled={cargando || pedidosFiltrados.length === 0}

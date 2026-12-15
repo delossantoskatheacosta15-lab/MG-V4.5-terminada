@@ -871,6 +871,7 @@ const CrearPedido = () => {
               aria-label="Seleccionar Cliente"
               onClick={handleOpenClientModal}
               variant="contained"
+              color="azul"
               startIcon={<SearchIcon />}
               sx={{
                 minHeight: "36px",
