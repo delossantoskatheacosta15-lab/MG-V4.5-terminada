@@ -23,7 +23,12 @@ import {
   useMediaQuery,
 } from "@mui/material";
 import Swal from "sweetalert2";
-import { descuentoFinancieroLinea } from "@/app/utils/descuentoFinanciero";
+import {
+  descuentoFinancieroLinea,
+  ivaLinea,
+  ivaParaImprimir,
+  netoLinea,
+} from "@/app/utils/descuentoFinanciero";
 import EditIcon from "@mui/icons-material/Edit";
 import PrintIcon from "@mui/icons-material/Print";
 import { format } from "date-fns";
@@ -317,8 +322,14 @@ const Cotizaciones = () => {
       subTotalRaw = 0,
       totalRaw = 0,
       descuentoTotal = 0,
-      ivaTotal = 0,
     } = cotizacion;
+
+    // Se calcula aquí (no se usa el guardado) para que también cuadre en las
+    // cotizaciones viejas, que guardaron el IVA sin restar el financiero
+    const ivaTotal = (articulos || []).reduce(
+      (suma, item) => suma + ivaLinea(item, descuentoFinanciero),
+      0,
+    );
 
     //Calcular subtotal con descuentos comerciales (sin descuento financiero)
     let subTotalConDescuentos = 0;
@@ -395,12 +406,10 @@ const Cotizaciones = () => {
       articulos?.map((row) => {
         const precioUnitario = Number(row.PRECIO || 0);
         const cantidad = Number(row.cantped || 0);
-        const porcDescuento = Number(row.PORC_DCTO || 0);
-        const porcIva = Number(row.PORC_IMPUESTO || 0);
-        const valorBruto = precioUnitario * cantidad;
-        const valorConDescuento = valorBruto * (1 - porcDescuento / 100);
-        const valorIva = valorConDescuento * (porcIva / 100);
-        const totalLinea = valorConDescuento + valorIva;
+        // Con los dos descuentos e IVA: la suma de las líneas da el TOTAL
+        const totalLinea =
+          netoLinea(row, descuentoFinanciero) +
+          ivaLinea(row, descuentoFinanciero);
 
         return columnsParaPDF.map((col) => {
           const raw = row[col.field];
@@ -521,7 +530,11 @@ const Cotizaciones = () => {
       pdf.text(`Desc:`, marginLeft, y + 35);
       textRight(`${formatearMiles(descuentoTotal)}`, marginRight, y + 35);
       pdf.text(`IVA:`, marginLeft, y + 50);
-      textRight(`${formatearMiles(ivaTotal)}`, marginRight, y + 50);
+      textRight(
+        `${formatearMiles(ivaParaImprimir(ivaTotal, subTotalRaw, totalRaw))}`,
+        marginRight,
+        y + 50,
+      );
       pdf.text(`Desc Finan:`, marginLeft, y + 65);
       textRight(
         `${formatearMiles(descuentoFinancieroValor)}`,

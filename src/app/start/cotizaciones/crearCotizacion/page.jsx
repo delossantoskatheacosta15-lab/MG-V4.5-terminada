@@ -29,7 +29,12 @@ import ClientesModal from "@/app/components/modals/ClientesModal";
 import ProductosModal from "@/app/components/modals/ProductosModal";
 import ClienteInfo from "@/app/components/clienteInfo/ClienteInfo";
 import { crearPedidoConProductos } from "@/app/utils/crearPedidoConProductos";
-import { descuentoFinancieroLinea } from "@/app/utils/descuentoFinanciero";
+import {
+  descuentoFinancieroLinea,
+  ivaLinea,
+  ivaParaImprimir,
+  netoLinea,
+} from "@/app/utils/descuentoFinanciero";
 import ProductosGrid from "@/app/components/productosGrid/ProductosGrid";
 import DetallesAdicionalesCliente from "@/app/components/clienteInfo/DetallesAdicionalesCliente";
 import jsPDF from "jspdf";
@@ -557,14 +562,9 @@ const CrearCotizacion = () => {
       const precioUnitario = Number(item.PRECIO || 0);
       const cantidad = Number(item.cantped || 0);
       const porcDescuento = Number(item.PORC_DCTO || 0);
-      const porcIva = Number(item.PORC_IMPUESTO || 0);
 
-      const valorBruto = precioUnitario * cantidad;
-      const valorDescuento = valorBruto * (porcDescuento / 100);
-      const valorIva = (valorBruto - valorDescuento) * (porcIva / 100);
-
-      descuentoTotal += valorDescuento;
-      ivaTotal += valorIva;
+      descuentoTotal += precioUnitario * cantidad * (porcDescuento / 100);
+      ivaTotal += ivaLinea(item);
     });
 
     // IMPORTANTE: Incluir la dirección en la cotización
@@ -861,12 +861,11 @@ const CrearCotizacion = () => {
       const precioUnitario = Number(item.PRECIO || 0);
       const cantidad = Number(item.cantped || 0);
       const porcDescuento = Number(item.PORC_DCTO || 0);
-      const porcIva = Number(item.PORC_IMPUESTO || 0);
 
       const valorBruto = precioUnitario * cantidad;
       const valorDescuento = valorBruto * (porcDescuento / 100);
       const valorConDescuento = valorBruto - valorDescuento;
-      const valorIva = valorConDescuento * (porcIva / 100);
+      const valorIva = ivaLinea(item, descuentoFinanciero);
 
       descuentoTotal += valorDescuento;
       ivaTotal += valorIva;
@@ -915,16 +914,10 @@ const CrearCotizacion = () => {
     };
 
     const dataToPrint = articulos.map((row) => {
-      const precioUnitario = Number(row.PRECIO || 0);
-      const cantidad = Number(row.cantped || 0);
-      const porcDescuento = Number(row.PORC_DCTO || 0);
-      const porcIva = Number(row.PORC_IMPUESTO || 0);
-
-      const valorBruto = precioUnitario * cantidad;
-      const valorDescuento = valorBruto * (porcDescuento / 100);
-      const valorConDescuento = valorBruto - valorDescuento;
-      const valorIva = valorConDescuento * (porcIva / 100);
-      const totalLinea = valorConDescuento + valorIva;
+      // Con los dos descuentos e IVA: la suma de las líneas da el TOTAL
+      const totalLinea =
+        netoLinea(row, descuentoFinanciero) +
+        ivaLinea(row, descuentoFinanciero);
 
       return [
         row.ARTICULO || "",
@@ -1046,7 +1039,11 @@ const CrearCotizacion = () => {
       pdf.text(`Desc:`, marginLeft, y + 35);
       textRight(`${formatearMiles(descuentoTotal)}`, marginRight, y + 35);
       pdf.text(`IVA:`, marginLeft, y + 50);
-      textRight(`${formatearMiles(ivaTotal)}`, marginRight, y + 50);
+      textRight(
+        `${formatearMiles(ivaParaImprimir(ivaTotal, subTotalRaw, totalRaw))}`,
+        marginRight,
+        y + 50,
+      );
       pdf.text(`Desc Finan:`, marginLeft, y + 65);
       textRight(
         `${formatearMiles(descuentoFinancieroValor)}`,

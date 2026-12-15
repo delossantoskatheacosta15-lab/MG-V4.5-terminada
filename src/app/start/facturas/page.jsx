@@ -201,6 +201,16 @@ const Factura = () => {
         });
       };
 
+      const porcentajeDescuento = (producto) => {
+        const bruto =
+          (parseFloat(producto.CANTIDAD) || 0) *
+          (parseFloat(producto.PRECIO_UNITARIO) || 0);
+        const descuento = parseFloat(producto.DESC_TOT_LINEA) || 0;
+        return bruto > 0
+          ? (descuento / bruto) * 100
+          : parseFloat(producto.PORDESC) || 0;
+      };
+
       // Procesar productos
       const productosFiltrados = datos.map((producto) => {
         // Determinar unidad a mostrar
@@ -213,7 +223,6 @@ const Factura = () => {
           UNIDAD_EMPAQUE: unidad,
           DESCRIPCION: producto.DESCRIPCION || "",
           PORCIVA: formatearPorcentaje(producto.ART_IMP_POR || "0"),
-          PORDESC: formatearPorcentaje(producto.PORDESC || "0"),
           PRECIO_UNITARIO: formatearMilesSinDecimales(producto.PRECIO_UNITARIO),
           PRECIO_TOTAL: formatearEntero(producto.PRECIO_TOTAL),
           TOTAL_IMPUESTO1: formatearEntero(producto.TOTAL_IMP1_LINE),
@@ -221,6 +230,10 @@ const Factura = () => {
 
           // Todos los datos originales de la API para la factura DIAN
           ...producto,
+
+          // %DTO: la API manda PORDESC vacío, se saca del valor del descuento
+          // de la línea (igual que en la factura DIAN)
+          PORDESC: formatearPorcentaje(porcentajeDescuento(producto)),
         };
       });
 
