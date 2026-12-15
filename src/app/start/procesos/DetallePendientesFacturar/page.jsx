@@ -2,17 +2,19 @@
 
 import { Conexion } from "@/conexion";
 import Grid2 from "@mui/material/Grid";
-import { GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
+import { GridCloseIcon } from "@mui/x-data-grid";
 import DataGrid from "@/app/components/tablas/DataGridRecordado";
 import useEstadoRecordado from "@/app/hooks/useEstadoRecordado";
 import { esES } from "@mui/x-data-grid/locales";
 import Banner from "@/app/components/banner/Banner";
-import { useEffect, useState, useRef } from "react";
+import { Fragment, memo, useDeferredValue, useEffect, useMemo, useState, useRef } from "react";
 import Link from "next/link";
 import {
   Box,
   IconButton,
   InputAdornment,
+  LinearProgress,
+  Paper,
   TextField,
   Typography,
   CircularProgress,
@@ -28,29 +30,83 @@ import { fechaParaArchivo } from "@/app/utils/abrirPdf";
 
 const getPedidoRowId = (row) => row.NUMPED || `${row.FECHA_PEDIDO}-${row.CODCLIENTE}`;
 
+// Se crean una sola vez: armarlos en cada celda es lento
+const formatoFecha = new Intl.DateTimeFormat("es-CO", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+const formatoHora = new Intl.DateTimeFormat("es-CO", {
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+const formatoDinero = new Intl.NumberFormat("es-CO", {
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+});
+
 // Fecha compacta en formato 24 horas: "02/12/2026 08:53"
 const formatearFechaHora = (value) => {
   if (!value) return "";
   const fecha = new Date(value);
   if (isNaN(fecha)) return "";
-  const fechaTexto = fecha.toLocaleDateString("es-CO", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
+  return `${formatoFecha.format(fecha)} ${formatoHora.format(fecha)}`;
+};
+
+const formatearValor = (value) => (value == null ? "" : formatoDinero.format(value));
+
+// Muchos clientes vienen con el nombre repetido ("X S.A.S - X S.A.S"):
+// en la tabla se muestra una sola vez
+const nombreSinRepetir = (nombre) => {
+  const texto = String(nombre ?? "").trim();
+  for (let i = texto.indexOf("-"); i !== -1; i = texto.indexOf("-", i + 1)) {
+    const antes = texto.slice(0, i).trim();
+    if (antes && antes === texto.slice(i + 1).trim()) return antes;
+  }
+  return texto;
+};
+
+const normalizar = (valor) =>
+  String(valor)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+// El servidor tarda varios segundos en armar este informe. Se guarda la última
+// respuesta para mostrarla de una vez al volver de un pedido, mientras se
+// consulta de nuevo por detrás.
+let ultimaConsulta = null; // { datos, hora }
+let consultaEnCurso = null;
+
+const consultarPendientes = () => {
+  consultaEnCurso ??= (async () => {
+    const response = await fetch(
+      `${Conexion.url}/pedidos/informes/detalle_digitados_por_facturar`,
+      { method: "GET", headers: { "Content-Type": "application/json" } },
+    );
+    if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
+    const result = await response.json();
+
+    let datos = [];
+    if (Array.isArray(result)) datos = result;
+    else if (Array.isArray(result?.data)) datos = result.data;
+    else if (result && typeof result === "object") {
+      datos = Object.values(result).find(Array.isArray) || [];
+    }
+    ultimaConsulta = { datos, hora: new Date() };
+    return ultimaConsulta;
+  })().finally(() => {
+    consultaEnCurso = null;
   });
-  const horaTexto = fecha.toLocaleTimeString("es-CO", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
-  return `${fechaTexto} ${horaTexto}`;
+  return consultaEnCurso;
 };
 
 const columns = [
   {
     field: "NUMPED",
-    headerName: "N° PEDIDO",
-    width: 130,
+    headerName: "PEDIDO",
+    width: 87,
     renderCell: (params) => {
       const numeroPedido = params.value;
       if (!numeroPedido) return "";
@@ -73,40 +129,33 @@ const columns = [
   },
   {
     field: "FECHA_PEDIDO",
-    headerName: "FECHA PEDIDO",
-    width: 180,
+    headerName: "FECHA",
+    width: 86,
     valueFormatter: (value) => formatearFechaHora(value),
   },
-  { field: "CODCLIENTE", headerName: "COD. CLIENTE", width: 140, minWidth: 75 },
-  { field: "NOMCLIENTE", headerName: "CLIENTE", width: 250 },
-  { field: "CIUDAD", headerName: "CIUDAD", width: 130, minWidth: 75 },
-  { field: "VENDEDOR", headerName: "VEND.", width: 65 },
-  { field: "NOMVE", headerName: "VENDEDOR", width: 180 },
+  { field: "CODCLIENTE", headerName: "NIT", width: 98 },
+  {
+    field: "NOMCLIENTE",
+    headerName: "CLIENTE",
+    width: 150,
+    renderCell: (params) => nombreSinRepetir(params.value),
+  },
+  { field: "CIUDAD", headerName: "CIUDAD", width: 80 },
+  { field: "VENDEDOR", headerName: "VEND", width: 47 },
+  { field: "NOMVE", headerName: "VENDEDOR", width: 86 },
   {
     field: "TOTAL_PEDIDO",
     headerName: "TOTAL PEDIDO",
-    width: 120,
+    width: 78,
     type: "number",
-    valueFormatter: (value) => {
-      if (value == null) return "";
-      return new Intl.NumberFormat("es-CO", {
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0,
-      }).format(value);
-    },
+    valueFormatter: formatearValor,
   },
   {
     field: "TOTAL_DISPONIBLE",
-    headerName: "TOTAL DISPONIBLE",
-    width: 150,
+    headerName: "TOTAL DISP",
+    width: 78,
     type: "number",
-    valueFormatter: (value) => {
-      if (value == null) return "";
-      return new Intl.NumberFormat("es-CO", {
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0,
-      }).format(value);
-    },
+    valueFormatter: formatearValor,
     cellClassName: (params) => {
       if (params.value != null && Number(params.value) <= 0) return "disponible-menor";
       return "";
@@ -115,63 +164,98 @@ const columns = [
   {
     field: "FECHA_RECIBIDO_MG",
     headerName: "RECIBIDO MG",
-    width: 150,
+    width: 86,
     valueFormatter: (value) => formatearFechaHora(value),
   },
-  { field: "ENTREGADO_POR", headerName: "ENTREGADO POR", width: 150 },
-  { field: "ESTADO_WMS", headerName: "ESTADO WMS", width: 130, minWidth: 75 },
+  { field: "ENTREGADO_POR", headerName: "ENTREGADO POR", width: 84 },
+  { field: "ESTADO_WMS", headerName: "ESTADO WMS", width: 82 },
   {
     field: "FECHA_ENTREGA_WMS",
-    headerName: "FECHA ENTREGA WMS",
-    width: 170,
+    headerName: "ENTREGA WMS",
+    width: 86,
     valueFormatter: (value) => formatearFechaHora(value),
   },
-  { field: "USUARIO_PICKING", headerName: "USUARIO PICKING", width: 150 },
-  { field: "DETALLE_GESTION", headerName: "DETALLE GESTIÓN", width: 300 },
+  { field: "USUARIO_PICKING", headerName: "USUARIO PICKING", width: 84 },
+  {
+    field: "DETALLE_GESTION",
+    headerName: "DETALLE GESTIÓN",
+    width: 116,
+    // Puede pasar a otro renglón después de "*" ("11:00AM*PAULA ANDREA")
+    renderCell: (params) => (
+      <span>
+        {String(params.value ?? "")
+          .split(/(?<=\*)(?=[^*\s])/)
+          .map((parte, i) => (
+            <Fragment key={i}>
+              {i > 0 && <wbr />}
+              {parte}
+            </Fragment>
+          ))}
+      </span>
+    ),
+  },
 ];
+
+// Misma letra, altura y encabezados que la lista de Pedidos
+const estiloTabla = {
+  fontSize: "0.78rem",
+  "& .MuiDataGrid-columnHeaderTitle": { fontWeight: "bold", fontSize: "0.76rem" },
+  // Son 15 columnas: los ⋮ salen al pasar el mouse por el título, para que el
+  // título se lea completo
+  "& .MuiDataGrid-columnHeader:not(:hover):not(:focus-within) .MuiDataGrid-menuIcon": {
+    width: 0,
+    visibility: "hidden",
+  },
+  "& .MuiDataGrid-row:hover": { backgroundColor: "rgba(25, 118, 210, 0.04)" },
+  "& .disponible-menor": {
+    backgroundColor: "#ffebee",
+    color: "#c62828",
+    fontWeight: "bold",
+  },
+};
+
+// Los pedidos más viejos primero (se puede cambiar con clic en el encabezado)
+const estadoInicial = {
+  pagination: { paginationModel: { page: 0, pageSize: 12 } },
+  sorting: { sortModel: [{ field: "FECHA_PEDIDO", sort: "asc" }] },
+};
+
+// memo: la tabla solo se vuelve a pintar si cambian las filas, no con cada
+// letra que se escribe en el buscador
+const TablaPendientes = memo(function TablaPendientes({ filas }) {
+  return (
+    <DataGrid
+      rows={filas}
+      columns={columns}
+      getRowId={getPedidoRowId}
+      initialState={estadoInicial}
+      pageSizeOptions={[12, 20, 30]}
+      localeText={esES.components.MuiDataGrid.defaultProps.localeText}
+      disableRowSelectionOnClick
+      density="compact"
+      sx={estiloTabla}
+    />
+  );
+});
 
 const DetalleDigitadosPorFacturar = () => {
   const router = useRouter(); // 👈 NUEVO: hook de navegación
 
   const [busqueda, setBusqueda] = useEstadoRecordado("busqueda", "");
-  const [pedidos, setPedidos] = useState([]);
-  const [pedidosFiltrados, setPedidosFiltrados] = useState([]);
+  const [consulta, setConsulta] = useState(() => ultimaConsulta);
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState(false);
-
   const inputRef = useRef(null);
+
+  const pedidos = useMemo(() => consulta?.datos ?? [], [consulta]);
+  // Primera vez: no hay nada que mostrar mientras responde el servidor
+  const sinDatosAun = cargando && !consulta;
 
   const obtenerPedidos = async () => {
     setCargando(true);
     setErrorCarga(false);
     try {
-      const response = await fetch(
-        `${Conexion.url}/pedidos/informes/detalle_digitados_por_facturar`,
-        {
-          method: "GET",
-          headers: { "Content-Type": "application/json" },
-        }
-      );
-
-      if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
-
-      const result = await response.json();
-
-      // Adaptación flexible de la respuesta (igual que en el original)
-      let data = [];
-      if (Array.isArray(result)) {
-        data = result;
-      } else if (result?.data && Array.isArray(result.data)) {
-        data = result.data;
-      } else if (result && typeof result === "object") {
-        const possibleArray = Object.values(result).find(Array.isArray);
-        data = possibleArray || [];
-      } else {
-        data = [];
-      }
-
-      setPedidos(data);
-      setPedidosFiltrados(data);
+      setConsulta(await consultarPendientes());
     } catch (error) {
       console.error("❌ Error al cargar datos:", error);
       setErrorCarga(true);
@@ -192,39 +276,33 @@ const DetalleDigitadosPorFacturar = () => {
 
   // Carga inicial
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     obtenerPedidos();
   }, []);
 
-  // Enfocar input después de cargar
+  // Enfocar el buscador cuando ya hay datos
   useEffect(() => {
-    if (!cargando && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [cargando]);
+    if (!sinDatosAun) inputRef.current?.focus();
+  }, [sinDatosAun]);
 
-  // Filtrado local (insensible a mayúsculas y tildes)
-  useEffect(() => {
-    if (!busqueda.trim()) {
-      setPedidosFiltrados(pedidos);
-      return;
-    }
+  // Texto de cada pedido ya sin tildes ni mayúsculas, para buscar rápido
+  const textosPedidos = useMemo(
+    () =>
+      pedidos.map((pedido) =>
+        Object.values(pedido)
+          .filter((valor) => valor !== null && valor !== undefined)
+          .map(normalizar),
+      ),
+    [pedidos],
+  );
 
-    const termino = busqueda
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "");
-    const filtrados = pedidos.filter((pedido) => {
-      return Object.values(pedido).some((valor) => {
-        if (valor === null || valor === undefined) return false;
-        const texto = String(valor)
-          .toLowerCase()
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "");
-        return texto.includes(termino);
-      });
-    });
-    setPedidosFiltrados(filtrados);
-  }, [busqueda, pedidos]);
+  // Lo escrito aparece de inmediato y la tabla se filtra enseguida
+  const busquedaTabla = useDeferredValue(busqueda);
+  const pedidosFiltrados = useMemo(() => {
+    if (!busquedaTabla.trim()) return pedidos;
+    const termino = normalizar(busquedaTabla);
+    return pedidos.filter((_, i) => textosPedidos[i].some((texto) => texto.includes(termino)));
+  }, [busquedaTabla, pedidos, textosPedidos]);
 
   const handleChange = (e) => {
     setBusqueda(e.target.value);
@@ -246,11 +324,7 @@ const DetalleDigitadosPorFacturar = () => {
     const pdf = new jsPDF({ orientation: "landscape", unit: "pt", format: "letter" });
     const ancho = pdf.internal.pageSize.getWidth();
     const fechaGeneracion = formatearFechaHora(new Date());
-    const dinero = (valor) =>
-      new Intl.NumberFormat("es-CO", {
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0,
-      }).format(Number(valor) || 0);
+    const dinero = (valor) => formatoDinero.format(Number(valor) || 0);
     const porVendedor = new Map();
 
     pedidosFiltrados.forEach((pedido) => {
@@ -431,18 +505,10 @@ const DetalleDigitadosPorFacturar = () => {
 
   // Determina el contenido del overlay según el estado
   const getOverlayContent = () => {
-    if (cargando) {
-      return {
-        mensaje: "Cargando detalle...",
-        color: "#000000",
-        icono: <CircularProgress size={40} />,
-      };
-    }
-    if (errorCarga) {
+    if (errorCarga && !consulta) {
       return {
         mensaje: "Error de conexión. No se cargaron los datos",
         color: "#d32f2f",
-        icono: null,
       };
     }
     // Si la API respondió con un array vacío
@@ -450,7 +516,6 @@ const DetalleDigitadosPorFacturar = () => {
       return {
         mensaje: "No hay registros para mostrar",
         color: "#000000",
-        icono: null,
       };
     }
     // Si el filtro no encontró coincidencias
@@ -458,7 +523,6 @@ const DetalleDigitadosPorFacturar = () => {
       return {
         mensaje: "No se encontraron resultados",
         color: "#d32f2f",
-        icono: null,
       };
     }
     return null;
@@ -477,185 +541,144 @@ const DetalleDigitadosPorFacturar = () => {
             direction="column"
             sx={{ backgroundColor: "#ffffff", padding: 2 }}
           >
-            <Grid2
-              container
-              spacing={2}
+            {/* Misma barra de la lista de Pedidos: buscador y botones */}
+            <Paper
+              elevation={1}
               sx={{
-                alignItems: "center",
-                justifyContent: "space-between",
+                px: 2,
+                py: 1.5,
                 mb: 2,
-                width: "100%"
-              }}>
-              {/* Bloque 1: Título */}
-              <Grid2 sx={{ flexGrow: 1 }}>
-                <h2 style={{ margin: 0, overflow: "hidden" }}>
-                  <strong>DETALLE DIGITADOS POR FACTURAR</strong>
-                </h2>
-              </Grid2>
-
-              {/* Bloque 2: Botones */}
-              <Grid2 sx={{ flexGrow: 1 }}>
-                <Grid2
-                  container
-                  spacing={2}
-                  sx={{
-                    justifyContent: "flex-end"
-                  }}
-                >
-                  <Grid2>
-                    <Button
-                      title="Actualizar tabla"
-                      aria-label="Actualizar tabla"
-                      variant="outlined"
-                      fullWidth
-                      onClick={obtenerPedidos}
-                      disabled={cargando}
-                      sx={{
-                        color: "#1976d2",
-                        borderColor: "#1976d2",
-                        "&:hover": {
-                          bgcolor: "#1976d222",
-                          borderColor: "#115293",
-                          color: "#115293",
-                        },
-                        whiteSpace: "normal",
-                        wordBreak: "break-word",
-                      }}
-                    >
-                      {cargando ? "Cargando..." : "Actualizar"}
-                    </Button>
-                  </Grid2>
-
-                  <Grid2>
-                    <Button
-                      title="Descargar reporte PDF"
-                      aria-label="Descargar reporte PDF"
-                      variant="outlined"
-                      fullWidth
-                      startIcon={<PictureAsPdfIcon />}
-                      onClick={generarPdfReporte}
-                      disabled={cargando || pedidosFiltrados.length === 0}
-                      sx={{ whiteSpace: "nowrap" }}
-                    >
-                      PDF
-                    </Button>
-                  </Grid2>
-
-                  <Grid2>
-                    <Button
-                      title="Descargar reporte Excel"
-                      aria-label="Descargar reporte Excel"
-                      variant="outlined"
-                      fullWidth
-                      color="success"
-                      startIcon={<TableViewIcon />}
-                      onClick={exportarExcelReporte}
-                      disabled={cargando || pedidosFiltrados.length === 0}
-                      sx={{ whiteSpace: "nowrap" }}
-                    >
-                      Excel
-                    </Button>
-                  </Grid2>
-
-                  {/* 👇 BOTÓN DE LA "X" AGREGADO */}
-                  <Grid2 sx={{ display: "flex", justifyContent: "flex-end" }}>
-                    <Tooltip title="Informes y procesos">
-                      <IconButton
-                        onClick={() => router.push("/start?abrirModal=guias")}
-                        sx={{
-                          color: "#b71c1c",
-                          "&:hover": {
-                            backgroundColor: "rgba(182, 15, 15, 0.747)",
-                            transform: "scale(1.1)",
-                          },
-                          transition: "all 0.2s ease",
-                        }}
-                        size="small"
-                      >
-                        <CloseIcon />
-                      </IconButton>
-                    </Tooltip>
-                  </Grid2>
-                </Grid2>
-              </Grid2>
-
-              {/* Bloque 3: Buscador */}
-              <Grid2 sx={{ flexGrow: 1 }}>
-                <TextField
-                  variant="outlined"
-                  label="Buscar..."
-                  value={busqueda}
-                  onChange={handleChange}
-                  fullWidth
-                  autoFocus
-                  disabled={cargando}
-                  inputRef={inputRef}
-                  size="small"
-                  slotProps={{
-                    input: {
-                      endAdornment: busqueda && !cargando && (
-                        <InputAdornment position="end">
-                          <IconButton
-                            aria-label="Limpiar búsqueda"
-                            onClick={handleClear}
-                            edge="end"
-                          >
-                            <GridCloseIcon />
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    }
-                  }}
-                />
-              </Grid2>
-            </Grid2>
-
-            <Grid2 sx={{ flexGrow: 1, marginBottom: 2, width: "100%" }}>
-              {/* Contenedor con altura mínima para garantizar visibilidad del overlay */}
-              <Box sx={{ width: "100%", minHeight: "400px" }}>
-                {cargando ? (
-                  <Box sx={{ height: 400, display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 2 }}>
-                    <CircularProgress size={40} />
-                    <Typography variant="h6">Consultando pedidos...</Typography>
-                  </Box>
-                ) : pedidosFiltrados.length === 0 ? (
-                  <Box sx={{ height: 400, display: "flex", alignItems: "center", justifyContent: "center", gap: 2 }}>
-                    {overlay?.icono}
-                    <Typography variant="h6" sx={{ color: overlay?.color ?? "#000000", fontWeight: "bold" }}>
-                      {overlay?.mensaje ?? "No hay registros para mostrar"}
-                    </Typography>
-                  </Box>
-                ) : (
-                  <DataGrid
-                    rows={pedidosFiltrados}
-                    columns={columns}
-                    getRowId={getPedidoRowId}
-                    initialState={{
-                      pagination: {
-                        paginationModel: { page: 0, pageSize: 12 },
-                      },
-                      // Los pedidos más viejos primero (se puede cambiar con
-                      // clic en el encabezado)
-                      sorting: {
-                        sortModel: [{ field: "FECHA_PEDIDO", sort: "asc" }],
-                      },
-                    }}
-                    pageSizeOptions={[12, 20, 30]}
-                    localeText={esES.components.MuiDataGrid.defaultProps.localeText}
-                    sx={{
-                      "& .MuiDataGrid-columnHeaderTitle": { fontWeight: "bold" },
-                      "& .MuiDataGrid-root": { display: "flex", flexDirection: "column" },
-                      "& .disponible-menor": {
-                        backgroundColor: "#ffebee",
-                        color: "#c62828",
-                        fontWeight: "bold",
-                      },
-                    }}
-                    slots={{ toolbar: GridToolbar }}
-                    showToolbar />
+                display: "flex",
+                alignItems: "center",
+                gap: 2,
+                flexWrap: "wrap",
+              }}
+            >
+              <Box>
+                <Typography component="h2" sx={{ fontWeight: 700, fontSize: "1rem", lineHeight: 1.3 }}>
+                  DETALLE DIGITADOS POR FACTURAR
+                </Typography>
+                {consulta && (
+                  <Typography
+                    variant="caption"
+                    sx={{ display: "block", color: errorCarga ? "#d32f2f" : "#546e7a" }}
+                  >
+                    {cargando
+                      ? `Datos de las ${formatoHora.format(consulta.hora)}, actualizando...`
+                      : errorCarga
+                        ? `No se pudo actualizar. Datos de las ${formatoHora.format(consulta.hora)}`
+                        : `Actualizado a las ${formatoHora.format(consulta.hora)}`}
+                  </Typography>
                 )}
               </Box>
-            </Grid2>
+              <TextField
+                placeholder="Buscar..."
+                variant="outlined"
+                size="small"
+                value={busqueda}
+                onChange={handleChange}
+                disabled={sinDatosAun}
+                inputRef={inputRef}
+                sx={{ flex: 1, minWidth: 200, maxWidth: 720 }}
+                slotProps={{
+                  htmlInput: { "aria-label": "Buscar" },
+                  input: {
+                    endAdornment: busqueda && !sinDatosAun && (
+                      <InputAdornment position="end">
+                        <IconButton
+                          aria-label="Limpiar búsqueda"
+                          onClick={handleClear}
+                          edge="end"
+                          size="small"
+                        >
+                          <GridCloseIcon fontSize="small" />
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  },
+                }}
+              />
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, ml: "auto", flexShrink: 0 }}>
+                <Button
+                  title="Actualizar tabla"
+                  variant="outlined"
+                  onClick={obtenerPedidos}
+                  disabled={cargando}
+                  sx={{
+                    color: "#1976d2",
+                    borderColor: "#1976d2",
+                    "&:hover": {
+                      backgroundColor: "#1976d222",
+                      borderColor: "#115293",
+                      color: "#115293",
+                    },
+                  }}
+                >
+                  {cargando ? "Cargando..." : "Actualizar"}
+                </Button>
+                {/* PDF y Excel esperan a que termine de actualizar, para no
+                    descargar datos viejos */}
+                <Button
+                  title="Descargar reporte PDF"
+                  variant="outlined"
+                  startIcon={<PictureAsPdfIcon />}
+                  onClick={generarPdfReporte}
+                  disabled={cargando || pedidosFiltrados.length === 0}
+                >
+                  PDF
+                </Button>
+                <Button
+                  title="Descargar reporte Excel"
+                  variant="outlined"
+                  color="success"
+                  startIcon={<TableViewIcon />}
+                  onClick={exportarExcelReporte}
+                  disabled={cargando || pedidosFiltrados.length === 0}
+                >
+                  Excel
+                </Button>
+                <Tooltip title="Informes y procesos">
+                  <IconButton
+                    aria-label="Cerrar y volver a Informes y procesos"
+                    onClick={() => router.push("/start?abrirModal=guias")}
+                    sx={{
+                      color: "#b71c1c",
+                      "&:hover": {
+                        backgroundColor: "rgba(182, 15, 15, 0.747)",
+                        transform: "scale(1.1)",
+                      },
+                      transition: "all 0.2s ease",
+                    }}
+                    size="small"
+                  >
+                    <CloseIcon />
+                  </IconButton>
+                </Tooltip>
+              </Box>
+            </Paper>
+
+            <Box sx={{ width: "100%", minHeight: 400, mb: 2 }}>
+              {/* Espacio fijo para que la tabla no salte al actualizar */}
+              <Box sx={{ height: 3, mb: 0.5 }}>
+                {cargando && consulta && <LinearProgress sx={{ height: 3, borderRadius: 3 }} />}
+              </Box>
+              {sinDatosAun ? (
+                <Box sx={{ height: 400, display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 2 }}>
+                  <CircularProgress size={40} />
+                  <Typography variant="body1" sx={{ color: "#546e7a" }}>
+                    Consultando pedidos...
+                  </Typography>
+                </Box>
+              ) : overlay ? (
+                <Box sx={{ height: 400, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <Typography variant="h6" sx={{ color: overlay.color, fontWeight: "bold" }}>
+                    {overlay.mensaje}
+                  </Typography>
+                </Box>
+              ) : (
+                <TablaPendientes filas={pedidosFiltrados} />
+              )}
+            </Box>
           </Grid2>
         </Box>
       </Box>
