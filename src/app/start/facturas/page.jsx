@@ -637,7 +637,8 @@ const Factura = () => {
       },
       styles: styles,
       tableWidth: tableWidth,
-      margin: { left: leftMargin, right: rightMargin, top: 0, bottom: 0 },
+      // Abajo queda el espacio de "Página X de Y" para que la tabla no lo tape
+      margin: { left: leftMargin, right: rightMargin, top: 0, bottom: 22 },
       tableLineWidth: 0.1, // LÍNEAS DELGADAS
       tableLineColor: [200, 200, 200], // BORDES GRISES SUAVES
       showHead: "everyPage",
@@ -649,7 +650,13 @@ const Factura = () => {
       pdf.setFont("Sora");
 
       pdf.setFontSize(8);
-      const y = result?.finalY ?? pdf.lastAutoTable?.finalY ?? 165;
+      let y = result?.finalY ?? pdf.lastAutoTable?.finalY ?? 165;
+
+      // Si el cuadro de totales y firma no cabe en la hoja, va en la siguiente
+      if (y + 95 > pdf.internal.pageSize.getHeight() - 22) {
+        pdf.addPage();
+        y = 12;
+      }
 
       // Ajustar las posiciones X para alinearlas con la tabla
       const rightSectionX = leftMargin + tableWidth - 125; // 12 + 588 - 125 = 475
@@ -701,6 +708,8 @@ const Factura = () => {
       pdf.rect(rightSectionX, y + 7, 125, 82);
     }
 
+    agregarContenido();
+
     const totalPages = pdf.internal.getNumberOfPages();
     for (let i = 1; i <= totalPages; i++) {
       pdf.setPage(i);
@@ -714,7 +723,6 @@ const Factura = () => {
       pdf.text(`Página ${i} de ${totalPages}`, pageWidth - 80, pageHeight - 10);
     }
 
-    agregarContenido();
     abrirPdf(pdf, `Remisión ${facInfo.FACTURA || ""}`, { enEstaPestana: abrirEnEstaPestana });
   };
 
