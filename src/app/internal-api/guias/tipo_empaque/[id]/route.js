@@ -1,8 +1,27 @@
 import { URL_API_SERVIDOR as API_URL } from "@/conexion";
-import { olvidarLista } from "@/lib/listasPequenas";
+import { leerLista, olvidarLista, RUTAS } from "@/lib/listasPequenas";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
+
+// Un tipo de empaque: sale de la lista que ya está en memoria
+export async function GET(_request, { params }) {
+  const { id } = await params;
+  const headers = { "Cache-Control": "no-store" };
+  try {
+    const tipos = await leerLista(RUTAS.tiposEmpaque);
+    const tipo = tipos.find((t) => String(t.idtipoempaque).trim() === String(id).trim());
+    return tipo
+      ? Response.json(tipo, { headers })
+      : Response.json({ detail: "Tipo de empaque no encontrado" }, { status: 404, headers });
+  } catch (error) {
+    console.warn(`GET /guias/tipo_empaque/${id}:`, error.message);
+    return Response.json(
+      { error: "El servidor de la aplicación no pudo consultar el tipo de empaque." },
+      { status: 502, headers },
+    );
+  }
+}
 
 export async function PUT(request, { params }) {
   const { id } = await params;

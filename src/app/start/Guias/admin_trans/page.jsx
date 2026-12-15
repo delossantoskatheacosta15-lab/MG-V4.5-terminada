@@ -113,6 +113,7 @@ const RegistroTransportador = ({ onClose }) => {
         <TextField
           fullWidth
           label="Nombre Transportador"
+          slotProps={{ htmlInput: { maxLength: 50 } }}
           value={formData.nombretransp}
           onChange={(e) =>
             setFormData({ ...formData, nombretransp: e.target.value })
@@ -124,6 +125,7 @@ const RegistroTransportador = ({ onClose }) => {
         <TextField
           fullWidth
           label="Tipo Transportador"
+          slotProps={{ htmlInput: { maxLength: 15 } }}
           value={formData.tipotransp}
           onChange={(e) =>
             setFormData({ ...formData, tipotransp: e.target.value })
@@ -249,6 +251,7 @@ const ActualizarTransportador = ({ transportador, onClose }) => {
         <TextField
           fullWidth
           label="Nombre Transportador"
+          slotProps={{ htmlInput: { maxLength: 50 } }}
           value={formData.nombretransp}
           onChange={(e) =>
             setFormData({ ...formData, nombretransp: e.target.value })
@@ -260,6 +263,7 @@ const ActualizarTransportador = ({ transportador, onClose }) => {
         <TextField
           fullWidth
           label="Tipo Transportador"
+          slotProps={{ htmlInput: { maxLength: 15 } }}
           value={formData.tipotransp}
           onChange={(e) =>
             setFormData({ ...formData, tipotransp: e.target.value })

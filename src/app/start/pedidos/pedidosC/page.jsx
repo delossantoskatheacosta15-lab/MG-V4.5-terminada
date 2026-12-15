@@ -6446,40 +6446,6 @@ export const PedidosC = () => {
             <CustomTabPanel value={value} index={1}>
               {" "}
               <Box sx={{ position: "relative" }}>
-                <Box
-                  sx={{
-                    position: "absolute",
-                    top: -48,
-                    right: 0,
-                    zIndex: 2,
-                  }}
-                >
-                  <Button
-                    title="Agregar productos pendientes"
-                    variant="contained"
-                    sx={{
-                      minWidth: 40,
-                      width: "auto",
-                      height: 30,
-                    }}
-                    onClick={() => {
-                      Swal.fire({
-                        title: "Nuevo Pedido",
-                        text: "¿Deseas generar un nuevo pedido con los articulos pendientes?",
-                        icon: "question",
-                        showCancelButton: true,
-                        confirmButtonColor: "#00796b",
-                        confirmButtonText: "Si",
-                        cancelButtonText: "No",
-                        cancelButtonColor: "#37474f",
-                      });
-                    }}
-                    disabled={esRedireccionDesdeCrear}
-                  >
-                    <AddIcon />
-                  </Button>
-                </Box>
-
                 <Pendientes
                   pedidoId={clienteP?.PEDIDO}
                   estadoPedido={clienteP?.ESTADONOMBRE || clienteP?.ESTADO || ""}

@@ -684,7 +684,49 @@ const Pendientes = ({
     );
   };
 
+  // Botones "+" (arriba) y "Nuevo" (debajo de la tabla)
+  const confirmarNuevoPedido = () => {
+    Swal.fire({
+      title: "Nuevo Pedido",
+      html: `
+        <div style="text-align: center;">
+          <p>¿Deseas crear un nuevo pedido con los artículos pendientes?</p>
+        </div>
+      `,
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonColor: "#00796b",
+      confirmButtonText: "Crear pedido",
+      cancelButtonText: "Cancelar",
+      cancelButtonColor: "#37474f",
+      didOpen: () => {
+        const popup = Swal.getPopup();
+        popup.style.border = "2px solid #000000";
+        popup.style.borderRadius = "10px";
+      },
+    }).then((result) => {
+      if (result.isConfirmed) {
+        crearPedidoConPendientes();
+      }
+    });
+  };
+
+  const sinPendientes =
+    loading || !productosPendientes || productosPendientes.length === 0;
+
   return (
+    <>
+    {/* A la derecha de las pestañas del pedido */}
+    <Button
+      title="Nuevo pedido con los artículos pendientes"
+      aria-label="Nuevo pedido con los artículos pendientes"
+      variant="contained"
+      sx={{ position: "absolute", top: -48, right: 0, zIndex: 2, minWidth: 48, height: 30 }}
+      onClick={confirmarNuevoPedido}
+      disabled={sinPendientes || esRedireccionDesdeCrear}
+    >
+      <AddIcon />
+    </Button>
     <Paper
       elevation={3}
       sx={{
@@ -742,40 +784,8 @@ const Pendientes = ({
           variant="contained"
           color="primary"
           startIcon={<AddIcon />}
-          onClick={() => {
-            const totalArticulos = productosPendientes.length;
-            const totalAFacturar = productosPendientes.reduce(
-              (sum, p) => sum + (parseFloat(p.AFACT) || 0),
-              0,
-            );
-
-            Swal.fire({
-              title: "Nuevo Pedido",
-              html: `
-                <div style="text-align: center;">
-                  <p>¿Deseas crear un nuevo pedido con los artículos pendientes?</p>
-                </div>
-              `,
-              icon: "question",
-              showCancelButton: true,
-              confirmButtonColor: "#00796b",
-              confirmButtonText: "Crear pedido",
-              cancelButtonText: "Cancelar",
-              cancelButtonColor: "#37474f",
-              didOpen: () => {
-                const popup = Swal.getPopup();
-                popup.style.border = "2px solid #000000";
-                popup.style.borderRadius = "10px";
-              },
-            }).then((result) => {
-              if (result.isConfirmed) {
-                crearPedidoConPendientes();
-              }
-            });
-          }}
-          disabled={
-            loading || !productosPendientes || productosPendientes.length === 0
-          }
+          onClick={confirmarNuevoPedido}
+          disabled={sinPendientes}
           sx={{
             minWidth: "120px",
             fontWeight: "bold",
@@ -785,6 +795,7 @@ const Pendientes = ({
         </Button>
       </Box>
     </Paper>
+    </>
   );
 };
 

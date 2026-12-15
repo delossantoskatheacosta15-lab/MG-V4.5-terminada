@@ -217,7 +217,7 @@ const ReciboCaja = () => {
                       }}
                     >
                       <span>{row.DESCRIPCION}</span>
-                      <span>{row.PRECIO}</span>
+                      <span>{formatoDinero(row.PRECIO)}</span>
                     </Typography>
                   ))}
                 </CardContent>

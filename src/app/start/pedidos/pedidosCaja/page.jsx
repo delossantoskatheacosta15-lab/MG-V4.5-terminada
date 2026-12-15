@@ -3,6 +3,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import PropTypes from "prop-types";
 import { Conexion } from "@/conexion";
 import { Fragment, useEffect, useState, useRef } from "react";
@@ -107,6 +108,7 @@ const TECLADO = [
 ];
 
 const PedidosCaja = () => {
+  const router = useRouter();
   const { setCaja, cliente } = useAuth();
   const [openClientModal, setOpenClientModal] = useState(false); // Estado para el modal de clientes
   const [opcion, setOpcion] = useState("CPed");
@@ -546,7 +548,7 @@ const PedidosCaja = () => {
     }
 
     pago();
-    window.location.href = "/start/caja/";
+    router.push("/start/caja/");
   };
 
   // Componente personalizado para estados vacíos - CALCADO DEL OTRO CÓDIGO

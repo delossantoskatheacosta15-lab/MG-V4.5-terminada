@@ -68,6 +68,14 @@ export const AuthProvider = ({ children }) => {
       Cookies.remove("authTokens");
     }
 
+    // Pago en curso (Pedidos Caja -> Pago -> Recibo): no se pierde al recargar
+    try {
+      const pago = JSON.parse(localStorage.getItem("pago") || "null");
+      if (pago && typeof pago === "object") setCaja(pago);
+    } catch {
+      localStorage.removeItem("pago");
+    }
+
     setLoading(false);
   }, []);
 
