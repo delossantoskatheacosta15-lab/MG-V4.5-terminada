@@ -807,7 +807,6 @@ const Factura = () => {
                     fullWidth
                     variant="contained"
                     startIcon={<PrintIcon />}
-                    color="pdf"
                     onClick={() => buscarFactura("normal")}
                     disabled={cargandoRemision}
                   >
@@ -826,7 +825,6 @@ const Factura = () => {
                     fullWidth
                     variant="contained"
                     startIcon={<PrintIcon />}
-                    color="pdf"
                     onClick={() => buscarFactura("dian")}
                     disabled={cargandoDIAN}
                   >
