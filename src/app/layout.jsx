@@ -19,7 +19,7 @@ export const metadata = {
   description: 'Sistema interno de gestión de pedidos y operaciones de Miguel Gómez y Cía.',
   // El "?v=" obliga al navegador a bajar el ícono nuevo (si no, sigue
   // mostrando el que tenía guardado). Subir el número cada vez que cambie.
-  icons: { icon: "/favicon.ico?v=7", shortcut: "/favicon.ico?v=7" },
+  icons: { icon: "/favicon.ico?v=8", shortcut: "/favicon.ico?v=8" },
 };
 
 export default function RootLayout({ children }) {
