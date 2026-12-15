@@ -5483,7 +5483,7 @@ export const PedidosC = () => {
                   <Button
                     aria-label="Imprimir pedido"
                     variant="contained"
-                    color="pdf"
+                    color="azul"
                     sx={{
                       width: "50px",
                       minWidth: "50px",
