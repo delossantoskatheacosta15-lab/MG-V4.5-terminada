@@ -21,6 +21,13 @@ const baseTheme = createTheme({
     secondary: {
       main: "#9bddcd",
     },
+    // Botones de PDF: color="pdf"
+    pdf: {
+      main: "#c62828",
+      light: "#e05252",
+      dark: "#9b1c1c",
+      contrastText: "#ffffff",
+    },
     // Botones de apoyo (Actualizar, Volver, Cancelar): color="neutro"
     neutro: {
       main: "#37474f",

@@ -897,13 +897,13 @@ const DepuracionPendientes = () => {
                       cargandoClientes || !vendedorSeleccionado || generandoPDF
                     }
                     sx={{
-                      bgcolor: "#575353",
+                      bgcolor: "pdf.main",
                       color: "white",
                       borderRadius: 2,
                       width: 40,
                       height: 40,
                       boxShadow: 2,
-                      "&:hover": { bgcolor: "#b71c1c" },
+                      "&:hover": { bgcolor: "pdf.dark" },
                       "&.Mui-disabled": {
                         bgcolor: "action.disabledBackground",
                       },

@@ -617,6 +617,7 @@ const DetalleDigitadosPorFacturar = () => {
                   title="Descargar reporte PDF"
                   variant="contained"
                   disableElevation
+                  color="pdf"
                   startIcon={<PictureAsPdfIcon />}
                   onClick={generarPdfReporte}
                   disabled={cargando || pedidosFiltrados.length === 0}
