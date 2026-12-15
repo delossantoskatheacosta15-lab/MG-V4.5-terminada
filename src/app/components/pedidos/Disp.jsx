@@ -239,7 +239,7 @@ export const Disp = ({
       title="Actualizar disponibilidad"
       aria-label="Actualizar disponibilidad"
       variant="contained"
-      color="azul"
+      color="excel"
       sx={{
         width: "55px",
         minWidth: "55px",
