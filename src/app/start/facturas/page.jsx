@@ -640,7 +640,7 @@ const Factura = () => {
       styles: styles,
       tableWidth: tableWidth,
       // Abajo queda el espacio de "Página X de Y" para que la tabla no lo tape
-      margin: { left: leftMargin, right: rightMargin, top: 0, bottom: 22 },
+      margin: { left: leftMargin, right: rightMargin, top: 0, bottom: 18 },
       tableLineWidth: 0.1, // LÍNEAS DELGADAS
       tableLineColor: [200, 200, 200], // BORDES GRISES SUAVES
       showHead: "everyPage",
@@ -655,7 +655,8 @@ const Factura = () => {
       let y = result?.finalY ?? pdf.lastAutoTable?.finalY ?? 165;
 
       // Si el cuadro de totales y firma no cabe en la hoja, va en la siguiente
-      if (y + 95 > pdf.internal.pageSize.getHeight() - 22) {
+      // (el cuadro termina en y + 89)
+      if (y + 89 > pdf.internal.pageSize.getHeight() - 18) {
         pdf.addPage();
         y = 12;
       }
@@ -674,20 +675,17 @@ const Factura = () => {
         y + 15
       );
 
+      // El descuento no va aquí: el SubTotal ya lo tiene restado (el de cada
+      // producto sale en %DTO), así SubTotal + IVA = TOTAL
       pdf.text(
-        `Desc:             ${totales.descuento || "0"}`,
+        `IVA:                ${totales.impuesto || "0"}`,
         rightSectionX + 10,
         y + 30
       );
       pdf.text(
-        `IVA:                ${totales.impuesto || "0"}`,
-        rightSectionX + 10,
-        y + 45
-      );
-      pdf.text(
         `TOTAL:         ${totales.totalConImpuesto || "0"}`,
         rightSectionX + 10,
-        y + 60
+        y + 45
       );
 
       pdf.setFontSize(9);
