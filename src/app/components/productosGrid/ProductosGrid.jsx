@@ -1,5 +1,6 @@
 "use client";
 
+import { netoLinea } from "@/app/utils/descuentoFinanciero";
 import {
   DataGrid,
   GridActionsCellItem,
@@ -29,13 +30,8 @@ const ProductosGrid = ({
     Math.round(Number(valor) || 0).toLocaleString("es-CO", {
       useGrouping: "always",
     });
-  // Precio × cantidad, menos %DESC. El financiero no va aquí: se resta junto
-  // con el IVA en el total (ver utils/descuentoFinanciero.js)
-  const subtotalLinea = (row) =>
-    (parseFloat(row.PRECIO) || 0) *
-    (parseFloat(row.cantped) || 0) *
-    (1 - (parseFloat(row.PORC_DCTO) || 0) / 100);
-
+  // Precio × cantidad, menos el descuento de la línea y el financiero
+  const subtotalLinea = (row) => netoLinea(row);
 
   // Función para eliminar producto
   const handleDeleteClick = useCallback(
@@ -232,7 +228,7 @@ const ProductosGrid = ({
             headerName: "SUBTOTAL",
             headerClassName: "columna-resaltada",
             cellClassName: "columna-resaltada",
-            description: "Precio × cantidad, menos %DESC, sin IVA",
+            description: "Precio × cantidad, menos %DESC y descuento financiero, sin IVA",
             width: 100,
             type: "number",
             sortable: false,

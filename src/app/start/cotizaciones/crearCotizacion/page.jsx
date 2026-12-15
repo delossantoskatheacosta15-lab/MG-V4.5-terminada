@@ -868,8 +868,8 @@ const CrearCotizacion = () => {
     const dataToPrint = articulos.map((row) => {
       // Con los dos descuentos e IVA: la suma de las líneas da el TOTAL
       const totalLinea =
-        netoLinea(row) +
-        ivaLinea(row, descuentoFinanciero);
+        netoLinea(row, descuentoFinanciero) +
+        ivaLinea(row);
 
       return [
         row.ARTICULO || "",
@@ -988,8 +988,8 @@ const CrearCotizacion = () => {
       pdf.text(`TOTAL ITEMS:    ${articulos?.length || 0}`, 370, y + 20);
       pdf.text(`SubTotal:`, marginLeft, y + 20);
       textRight(`${formatearMiles(subTotalRaw)}`, marginRight, y + 20);
-      // Los descuentos no van aquí: el SubTotal ya tiene restado el %DTO y el
-      // IVA ya tiene restado el %DTO FIN, así SubTotal + IVA = TOTAL
+      // Los descuentos no van aquí: el SubTotal ya los tiene restados (los de
+      // cada producto salen en %DTO y %DTO FIN), así SubTotal + IVA = TOTAL
       pdf.text(`IVA:`, marginLeft, y + 35);
       textRight(
         `${formatearMiles(ivaParaImprimir(ivaTotal, subTotalRaw, totalRaw))}`,
