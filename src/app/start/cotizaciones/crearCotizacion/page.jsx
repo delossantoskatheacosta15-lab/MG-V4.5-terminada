@@ -38,6 +38,8 @@ import {
 import ProductosGrid from "@/app/components/productosGrid/ProductosGrid";
 import DetallesAdicionalesCliente from "@/app/components/clienteInfo/DetallesAdicionalesCliente";
 import jsPDF from "jspdf";
+// Letra de los PDF: sin esto salen en otra si se entra directo aquí
+import "@/fonts/Sora-normal";
 import autoTable from "jspdf-autotable";
 import { abrirPdf } from "@/app/utils/abrirPdf";
 import { esc } from "@/app/utils/escaparHtml";

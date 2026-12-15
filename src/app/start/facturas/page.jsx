@@ -1,6 +1,8 @@
 "use client";
 import "jspdf-autotable";
 import jsPDF from "jspdf";
+// Letra de los PDF: sin esto salen en otra si se entra directo aquí
+import "@/fonts/Sora-normal";
 import autoTable from "jspdf-autotable";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useForm } from "@/app/hooks/useForm";

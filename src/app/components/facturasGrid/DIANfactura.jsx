@@ -1,6 +1,8 @@
 "use client";
 
 import jsPDF from "jspdf";
+// Letra de los PDF: sin esto salen en otra si se entra directo aquí
+import "@/fonts/Sora-normal";
 import { format } from "date-fns";
 import JsBarcode from "jsbarcode";
 import QRCode from "qrcode";
