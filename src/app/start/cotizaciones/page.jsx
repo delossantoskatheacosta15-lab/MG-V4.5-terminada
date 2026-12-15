@@ -28,6 +28,7 @@ import {
   ivaLinea,
   ivaParaImprimir,
   netoLinea,
+  totalesCotizacion,
 } from "@/app/utils/descuentoFinanciero";
 import EditIcon from "@mui/icons-material/Edit";
 import PrintIcon from "@mui/icons-material/Print";
@@ -221,6 +222,16 @@ const Cotizaciones = () => {
 
       datos = datos
         .filter((item) => item)
+        // El total se calcula con los productos (no se usa el guardado) para
+        // que también quede bien en las cotizaciones viejas
+        .map((item) => {
+          if (!item.articulos?.length) return item;
+          const { subTotal, iva, total } = totalesCotizacion(
+            item.articulos,
+            item.descuentoFinanciero,
+          );
+          return { ...item, subTotal, total, ivaTotal: iva };
+        })
         .map((item, index) => ({
           ...item,
           ID: item.ID ?? item.COTIZACION ?? `CTZ-${index}`,
@@ -325,12 +336,7 @@ const Cotizaciones = () => {
       totalRaw = 0,
     } = cotizacion;
 
-    // Se calcula aquí (no se usa el guardado) para que también cuadre en las
-    // cotizaciones viejas, que guardaron el IVA sin restar el financiero
-    const ivaTotal = (articulos || []).reduce(
-      (suma, item) => suma + ivaLinea(item, descuentoFinanciero),
-      0,
-    );
+    const { iva: ivaTotal } = totalesCotizacion(articulos, descuentoFinanciero);
 
     const columnsParaPDF = [
       { field: "ARTICULO", headerName: "CODIGO" },
@@ -384,7 +390,7 @@ const Cotizaciones = () => {
         const cantidad = Number(row.cantped || 0);
         // Con los dos descuentos e IVA: la suma de las líneas da el TOTAL
         const totalLinea =
-          netoLinea(row, descuentoFinanciero) +
+          netoLinea(row) +
           ivaLinea(row, descuentoFinanciero);
 
         return columnsParaPDF.map((col) => {
@@ -503,8 +509,8 @@ const Cotizaciones = () => {
       pdf.text(`TOTAL ITEMS:    ${articulos?.length || 0}`, 370, y + 20);
       pdf.text(`SubTotal:`, marginLeft, y + 20);
       textRight(`${formatearMiles(subTotalRaw)}`, marginRight, y + 20);
-      // Los descuentos no van aquí: el SubTotal ya los tiene restados (los de
-      // cada producto salen en %DTO y %DTO FIN), así SubTotal + IVA = TOTAL
+      // Los descuentos no van aquí: el SubTotal ya tiene restado el %DTO y el
+      // IVA ya tiene restado el %DTO FIN, así SubTotal + IVA = TOTAL
       pdf.text(`IVA:`, marginLeft, y + 35);
       textRight(
         `${formatearMiles(ivaParaImprimir(ivaTotal, subTotalRaw, totalRaw))}`,

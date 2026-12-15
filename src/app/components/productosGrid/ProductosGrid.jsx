@@ -29,12 +29,12 @@ const ProductosGrid = ({
     Math.round(Number(valor) || 0).toLocaleString("es-CO", {
       useGrouping: "always",
     });
-  // Precio × cantidad, menos el descuento de la línea y el financiero
+  // Precio × cantidad, menos %DESC. El financiero no va aquí: se resta junto
+  // con el IVA en el total (ver utils/descuentoFinanciero.js)
   const subtotalLinea = (row) =>
     (parseFloat(row.PRECIO) || 0) *
     (parseFloat(row.cantped) || 0) *
-    (1 - (parseFloat(row.PORC_DCTO) || 0) / 100) *
-    (1 - (Number(row.DESC_FINANCIERO) || 0) / 100);
+    (1 - (parseFloat(row.PORC_DCTO) || 0) / 100);
 
 
   // Función para eliminar producto
@@ -232,7 +232,7 @@ const ProductosGrid = ({
             headerName: "SUBTOTAL",
             headerClassName: "columna-resaltada",
             cellClassName: "columna-resaltada",
-            description: "Precio × cantidad, menos %DESC y descuento financiero, sin IVA",
+            description: "Precio × cantidad, menos %DESC, sin IVA",
             width: 100,
             type: "number",
             sortable: false,
