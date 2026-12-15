@@ -112,7 +112,7 @@ const ReciboCaja = () => {
               <Button
                 variant="contained"
                 startIcon={<PrintIcon />}
-                color="pdf"
+                color="azul"
                 sx={{
                   width: 550,
                   marginBottom: 5,

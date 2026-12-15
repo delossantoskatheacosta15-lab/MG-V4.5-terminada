@@ -1204,7 +1204,7 @@ const CrearCotizacion = () => {
                   onClick={handleImprimirCotizacion}
                   disabled={!cotizacion?.id}
                   variant="contained"
-                  color="pdf"
+                  color="azul"
                   sx={{
                     minHeight: "36px",
                     height: "auto",
