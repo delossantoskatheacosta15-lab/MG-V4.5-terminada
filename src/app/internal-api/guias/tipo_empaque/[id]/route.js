@@ -1,4 +1,5 @@
 import { URL_API_SERVIDOR as API_URL } from "@/conexion";
+import { olvidarLista } from "@/lib/listasPequenas";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -18,6 +19,7 @@ export async function PUT(request, { params }) {
       body: await request.arrayBuffer(),
       cache: "no-store",
     });
+    olvidarLista("guias/tipo_empaque");
     const body = response.status === 204 ? null : await response.arrayBuffer();
 
     return new Response(body, {

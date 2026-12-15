@@ -1,4 +1,5 @@
 import { URL_API_SERVIDOR as API_URL } from "@/conexion";
+import { olvidarLista, responderLista, RUTAS } from "@/lib/listasPequenas";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -37,10 +38,15 @@ async function forward(request, target) {
   }
 }
 
-export async function GET(request) {
-  return forward(request, `${API_URL}/guias/tipo_empaque/`);
+export async function GET() {
+  return responderLista(
+    RUTAS.tiposEmpaque,
+    "El servidor de la aplicación no pudo consultar los tipos de empaque.",
+  );
 }
 
 export async function POST(request) {
-  return forward(request, `${API_URL}/guias/tipo_empaque/`);
+  const respuesta = await forward(request, `${API_URL}/guias/tipo_empaque/`);
+  olvidarLista("guias/tipo_empaque");
+  return respuesta;
 }

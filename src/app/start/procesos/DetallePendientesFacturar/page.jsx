@@ -1,10 +1,11 @@
 "use client";
 
-import { Conexion } from "@/conexion";
 import Grid2 from "@mui/material/Grid";
 import { GridCloseIcon } from "@mui/x-data-grid";
 import DataGrid from "@/app/components/tablas/DataGridRecordado";
 import useEstadoRecordado from "@/app/hooks/useEstadoRecordado";
+import useInforme from "@/app/hooks/useInforme";
+import HoraDatos from "@/app/components/tablas/HoraDatos";
 import { esES } from "@mui/x-data-grid/locales";
 import Banner from "@/app/components/banner/Banner";
 import { Fragment, memo, useDeferredValue, useEffect, useMemo, useState, useRef } from "react";
@@ -73,35 +74,6 @@ const normalizar = (valor) =>
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
-
-// El servidor tarda varios segundos en armar este informe. Se guarda la última
-// respuesta para mostrarla de una vez al volver de un pedido, mientras se
-// consulta de nuevo por detrás.
-let ultimaConsulta = null; // { datos, hora }
-let consultaEnCurso = null;
-
-const consultarPendientes = () => {
-  consultaEnCurso ??= (async () => {
-    const response = await fetch(
-      `${Conexion.url}/pedidos/informes/detalle_digitados_por_facturar`,
-      { method: "GET", headers: { "Content-Type": "application/json" } },
-    );
-    if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
-    const result = await response.json();
-
-    let datos = [];
-    if (Array.isArray(result)) datos = result;
-    else if (Array.isArray(result?.data)) datos = result.data;
-    else if (result && typeof result === "object") {
-      datos = Object.values(result).find(Array.isArray) || [];
-    }
-    ultimaConsulta = { datos, hora: new Date() };
-    return ultimaConsulta;
-  })().finally(() => {
-    consultaEnCurso = null;
-  });
-  return consultaEnCurso;
-};
 
 const columns = [
   {
@@ -243,43 +215,31 @@ const DetalleDigitadosPorFacturar = () => {
   const router = useRouter(); // 👈 NUEVO: hook de navegación
 
   const [busqueda, setBusqueda] = useEstadoRecordado("busqueda", "");
-  const [consulta, setConsulta] = useState(() => ultimaConsulta);
-  const [cargando, setCargando] = useState(true);
-  const [errorCarga, setErrorCarga] = useState(false);
+  const {
+    datos: pedidos,
+    hora,
+    cargando,
+    error,
+    actualizar: obtenerPedidos,
+  } = useInforme("/pedidos/informes/detalle_digitados_por_facturar");
   const inputRef = useRef(null);
 
-  const pedidos = useMemo(() => consulta?.datos ?? [], [consulta]);
   // Primera vez: no hay nada que mostrar mientras responde el servidor
-  const sinDatosAun = cargando && !consulta;
+  const sinDatosAun = cargando && !hora;
 
-  const obtenerPedidos = async () => {
-    setCargando(true);
-    setErrorCarga(false);
-    try {
-      setConsulta(await consultarPendientes());
-    } catch (error) {
-      console.error("❌ Error al cargar datos:", error);
-      setErrorCarga(true);
-      Swal.fire({
-        title: "❌ Error al cargar los datos",
-        text: "Por favor, revise su conexión e intente nuevamente.",
-        icon: "error",
-        confirmButtonColor: "#00796b",
-        focusConfirm: true,
-        customClass: {
-          container: "swal-top",
-        },
-      });
-    } finally {
-      setCargando(false);
-    }
-  };
-
-  // Carga inicial
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    obtenerPedidos();
-  }, []);
+    if (!error) return;
+    Swal.fire({
+      title: "❌ Error al cargar los datos",
+      text: "Por favor, revise su conexión e intente nuevamente.",
+      icon: "error",
+      confirmButtonColor: "#00796b",
+      focusConfirm: true,
+      customClass: {
+        container: "swal-top",
+      },
+    });
+  }, [error]);
 
   // Enfocar el buscador cuando ya hay datos
   useEffect(() => {
@@ -506,7 +466,7 @@ const DetalleDigitadosPorFacturar = () => {
 
   // Determina el contenido del overlay según el estado
   const getOverlayContent = () => {
-    if (errorCarga && !consulta) {
+    if (error && !hora) {
       return {
         mensaje: "Error de conexión. No se cargaron los datos",
         color: "#d32f2f",
@@ -559,18 +519,7 @@ const DetalleDigitadosPorFacturar = () => {
                 <Typography component="h2" sx={{ fontWeight: 700, fontSize: "1rem", lineHeight: 1.3 }}>
                   DETALLE DIGITADOS POR FACTURAR
                 </Typography>
-                {consulta && (
-                  <Typography
-                    variant="caption"
-                    sx={{ display: "block", color: errorCarga ? "#d32f2f" : "#546e7a" }}
-                  >
-                    {cargando
-                      ? `Datos de las ${formatoHora.format(consulta.hora)}, actualizando...`
-                      : errorCarga
-                        ? `No se pudo actualizar. Datos de las ${formatoHora.format(consulta.hora)}`
-                        : `Actualizado a las ${formatoHora.format(consulta.hora)}`}
-                  </Typography>
-                )}
+                <HoraDatos hora={hora} cargando={cargando} error={error} />
               </Box>
               <TextField
                 placeholder="Buscar..."
@@ -655,7 +604,7 @@ const DetalleDigitadosPorFacturar = () => {
             <Box sx={{ width: "100%", minHeight: 400, mb: 2 }}>
               {/* Espacio fijo para que la tabla no salte al actualizar */}
               <Box sx={{ height: 3, mb: 0.5 }}>
-                {cargando && consulta && <LinearProgress sx={{ height: 3, borderRadius: 3 }} />}
+                {cargando && hora && <LinearProgress sx={{ height: 3, borderRadius: 3 }} />}
               </Box>
               {sinDatosAun ? (
                 <Box sx={{ height: 400, display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 2 }}>

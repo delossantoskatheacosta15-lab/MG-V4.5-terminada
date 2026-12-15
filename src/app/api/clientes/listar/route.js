@@ -9,7 +9,7 @@
 // sigue yendo directo al backend por el proxy.
 import { Conexion } from "@/conexion";
 import { respuestaJson } from "@/lib/respuestaJson";
-import { conCache } from "@/lib/cacheBackend";
+import { conCache, mantenerCaliente } from "@/lib/cacheBackend";
 
 export const dynamic = "force-dynamic";
 
@@ -46,17 +46,11 @@ async function obtenerClientes() {
 
 // Refrescar cada 9 minutos (la copia se descarta a los 10) para que nadie
 // tenga que esperar los ~3 s de la consulta completa.
-function mantenerCacheCaliente() {
-  if (globalThis.__clientesCacheCaliente) return;
-  globalThis.__clientesCacheCaliente = setInterval(() => {
-    conCache(CLAVE, obtenerClientes, { refrescar: true }).catch(() => {});
-  }, 9 * 60 * 1000);
-  globalThis.__clientesCacheCaliente.unref?.();
-}
+const REFRESCO_FONDO_MS = 9 * 60 * 1000;
 
 export async function GET(request) {
   try {
-    mantenerCacheCaliente();
+    mantenerCaliente(CLAVE, obtenerClientes, { cadaMs: REFRESCO_FONDO_MS });
     const parametros = new URL(request.url).searchParams;
     const refrescar = parametros.get("refrescar") === "1";
     const clientes = await conCache(CLAVE, obtenerClientes, { refrescar });

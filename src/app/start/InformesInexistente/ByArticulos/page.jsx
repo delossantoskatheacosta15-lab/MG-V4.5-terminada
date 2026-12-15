@@ -1,13 +1,14 @@
 "use client";
 
-import { Conexion } from "@/conexion";
 import Grid2 from "@mui/material/Grid";
 import { GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
 import DataGrid from "@/app/components/tablas/DataGridRecordado";
 import useEstadoRecordado from "@/app/hooks/useEstadoRecordado";
+import useInforme from "@/app/hooks/useInforme";
+import HoraDatos from "@/app/components/tablas/HoraDatos";
 import { esES } from "@mui/x-data-grid/locales";
 import Banner from "@/app/components/banner/Banner";
-import { useCallback, useEffect, useMemo, useState, useRef } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import {
   Box,
   IconButton,
@@ -75,7 +76,7 @@ function PedidosNoRowsOverlay({ loading, message, error }) {
         }}
       >
         <CircularProgress size={40} />
-        <Typography variant="h6" sx={{ color: "#1976d2" }}>
+        <Typography variant="h6" sx={{ color: "#546e7a" }}>
           Cargando pedidos...
         </Typography>
       </Box>
@@ -117,86 +118,32 @@ const PedidosSinArticulosMovil = () => {
   const router = useRouter(); // 👈 NUEVO: hook de navegación
 
   const [busqueda, setBusqueda] = useEstadoRecordado("busqueda", "");
-  const [pedidos, setPedidos] = useState([]);
-  const [cargando, setCargando] = useState(true);
-  const [errorCarga, setErrorCarga] = useState(false);
-  const [mensajeError, setMensajeError] = useState("");
+  const {
+    datos: pedidos,
+    hora,
+    cargando,
+    error,
+    actualizar: obtenerPedidos,
+  } = useInforme("/pedidos/informes/auditoria_pedidos_sin_articulos_movil");
+  const errorCarga = Boolean(error);
+  const mensajeError = error
+    ? `${error.message} Intente actualizar la tabla; si continúa, informe al equipo de sistemas.`
+    : "";
+  // Primera vez: no hay nada que mostrar mientras responde el servidor
+  const sinDatosAun = cargando && !hora;
   const [gridLista, setGridLista] = useState(false);
 
   const inputRef = useRef(null);
-  const montadoRef = useRef(false);
-  const idSolicitudRef = useRef(0);
-
-  const obtenerPedidos = useCallback(async () => {
-    if (!montadoRef.current) return;
-    const idSolicitud = ++idSolicitudRef.current;
-    setCargando(true);
-    setErrorCarga(false);
-    setMensajeError("");
-    try {
-      const response = await fetch(
-        "/internal-api/pedidos/informes/auditoria_pedidos_sin_articulos_movil",
-        {
-          method: "GET",
-          headers: { "Content-Type": "application/json" },
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error(`El servidor respondió HTTP ${response.status}.`);
-      }
-
-      const result = await response.json();
-
-      // Asegurar que siempre obtenemos un array
-      let data = [];
-      if (Array.isArray(result)) {
-        data = result;
-      } else if (result?.data && Array.isArray(result.data)) {
-        data = result.data;
-      } else if (result && typeof result === "object") {
-        // Busca cualquier propiedad que sea un array (ej. { pedidos: [...] })
-        const possibleArray = Object.values(result).find(Array.isArray);
-        data = possibleArray || [];
-      } else {
-        data = [];
-      }
-
-      if (!montadoRef.current || idSolicitud !== idSolicitudRef.current) return;
-      setPedidos(data);
-    } catch (error) {
-      if (!montadoRef.current || idSolicitud !== idSolicitudRef.current) return;
-      console.warn("No se pudieron cargar los pedidos:", error.message);
-      setErrorCarga(true);
-      setMensajeError(
-        `${error.message} Intente actualizar la tabla; si continúa, informe al equipo de sistemas.`,
-      );
-    } finally {
-      if (montadoRef.current && idSolicitud === idSolicitudRef.current) {
-        setCargando(false);
-      }
-    }
-  }, []);
 
   useEffect(() => {
-    montadoRef.current = true;
-    obtenerPedidos();
-    return () => {
-      montadoRef.current = false;
-      idSolicitudRef.current += 1;
-    };
-  }, [obtenerPedidos]);
-
-  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setGridLista(true);
   }, []);
 
-  // Enfocar input después de cargar
+  // Enfocar el buscador cuando ya hay datos
   useEffect(() => {
-    if (!cargando && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [cargando]);
+    if (!sinDatosAun) inputRef.current?.focus();
+  }, [sinDatosAun]);
 
   const pedidosFiltrados = useMemo(() => {
     const termino = normalizarTexto(busqueda.trim());
@@ -234,12 +181,12 @@ const PedidosSinArticulosMovil = () => {
   const gridSlotProps = useMemo(
     () => ({
       noRowsOverlay: {
-        loading: cargando && pedidos.length === 0,
+        loading: sinDatosAun,
         message: overlayMessage,
         error: errorCarga,
       },
     }),
-    [cargando, pedidos.length, overlayMessage, errorCarga],
+    [sinDatosAun, overlayMessage, errorCarga],
   );
 
   return (
@@ -267,6 +214,7 @@ const PedidosSinArticulosMovil = () => {
                 <h2 style={{ margin: 0, overflow: "hidden" }}>
                   <strong>PEDIDOS SIN ARTÍCULOS (MÓVIL)</strong>
                 </h2>
+                <HoraDatos hora={hora} cargando={cargando} error={error} />
               </Grid2>
 
               {/* Bloque 2: Botones */}
@@ -328,12 +276,12 @@ const PedidosSinArticulosMovil = () => {
                   onChange={handleChange}
                   fullWidth
                   autoFocus
-                  disabled={cargando}
+                  disabled={sinDatosAun}
                   inputRef={inputRef}
                   size="small"
                   slotProps={{
                     input: {
-                      endAdornment: busqueda && !cargando && (
+                      endAdornment: busqueda && !sinDatosAun && (
                         <InputAdornment position="end">
                           <IconButton
                             aria-label="Limpiar búsqueda"

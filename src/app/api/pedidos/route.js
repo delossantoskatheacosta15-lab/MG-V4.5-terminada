@@ -1,7 +1,7 @@
 // app/api/pedidos/route.js
 import { Conexion } from "@/conexion";
 import { respuestaJson } from "@/lib/respuestaJson";
-import { conCache, invalidarCache, leerCache, edadCache } from "@/lib/cacheBackend";
+import { conCache, invalidarCache, leerCache, edadCache, mantenerCaliente } from "@/lib/cacheBackend";
 
 export const dynamic = "force-dynamic";
 
@@ -89,19 +89,12 @@ async function filaDesdeEncabezado(encabezado) {
 // Mantener la lista en caché "caliente" para que abrir un pedido desde
 // cualquier pantalla (links) sea tan rápido como desde la lista de Pedidos.
 const REFRESCO_FONDO_MS = 4 * 60 * 1000;
-function mantenerCacheCaliente() {
-  if (globalThis.__pedidosCacheCaliente) return;
-  globalThis.__pedidosCacheCaliente = setInterval(() => {
-    conCache(CLAVE, obtenerPedidos, { refrescar: true }).catch(() => {});
-  }, REFRESCO_FONDO_MS);
-  globalThis.__pedidosCacheCaliente.unref?.();
-}
 
 // GET /api/pedidos              -> lista completa (con caché)
 // GET /api/pedidos?pedidoId=X   -> solo ese pedido (arreglo de 0 o 1 elemento)
 export async function GET(request) {
   try {
-    mantenerCacheCaliente();
+    mantenerCaliente(CLAVE, obtenerPedidos, { cadaMs: REFRESCO_FONDO_MS });
     const { searchParams } = new URL(request.url);
     const pedidoId = searchParams.get("pedidoId");
     const refrescar = searchParams.get("refrescar") === "1";

@@ -1,13 +1,14 @@
 "use client";
 
-import { Conexion } from "@/conexion";
 import Grid2 from "@mui/material/Grid";
 import { GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
 import DataGrid from "@/app/components/tablas/DataGridRecordado";
 import useEstadoRecordado from "@/app/hooks/useEstadoRecordado";
+import useInforme from "@/app/hooks/useInforme";
+import HoraDatos from "@/app/components/tablas/HoraDatos";
 import { esES } from "@mui/x-data-grid/locales";
 import Banner from "@/app/components/banner/Banner";
-import { useCallback, useEffect, useMemo, useState, useRef } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import {
   Alert,
   Box,
@@ -109,96 +110,31 @@ const gridSlots = {
   noRowsOverlay: MensajeSinPedidos,
 };
 
-let solicitudPedidosEnCurso = null;
-
-const solicitarPedidosAuditoria = () => {
-  if (!solicitudPedidosEnCurso) {
-    solicitudPedidosEnCurso = fetch(
-      "/internal-api/pedidos/informes/auditoria_pedidos_sin_subir_movil",
-      { method: "GET" },
-    )
-      .then(async (response) => {
-        if (!response.ok) {
-          throw new Error(`El servidor respondió HTTP ${response.status}.`);
-        }
-        return response.json();
-      })
-      .finally(() => {
-        solicitudPedidosEnCurso = null;
-      });
-  }
-
-  return solicitudPedidosEnCurso;
-};
-
 const PedidosSinSubirMovil = () => {
   const router = useRouter(); // 👈 NUEVO
 
   const [busqueda, setBusqueda] = useEstadoRecordado("busqueda", "");
   const [busquedaAplicada, setBusquedaAplicada] = useState("");
-  const [pedidos, setPedidos] = useState([]);
-  const [cargando, setCargando] = useState(true);
-  const [errorCarga, setErrorCarga] = useState(false);
-  const [mensajeError, setMensajeError] = useState("");
+  const {
+    datos: pedidos,
+    hora,
+    cargando,
+    error,
+    actualizar: obtenerPedidos,
+  } = useInforme("/pedidos/informes/auditoria_pedidos_sin_subir_movil");
+  const errorCarga = Boolean(error);
+  const mensajeError = error
+    ? `${error.message} Intente actualizar la tabla; si continúa, informe al equipo de sistemas.`
+    : "";
+  // Primera vez: no hay nada que mostrar mientras responde el servidor
+  const sinDatosAun = cargando && !hora;
 
   const inputRef = useRef(null);
-  const montadoRef = useRef(false);
-  const idSolicitudRef = useRef(0);
 
-  const obtenerPedidos = useCallback(async () => {
-    if (!montadoRef.current) return;
-    const idSolicitud = ++idSolicitudRef.current;
-    setCargando(true);
-    setErrorCarga(false);
-    setMensajeError("");
-    try {
-      const result = await solicitarPedidosAuditoria();
-      if (!montadoRef.current || idSolicitud !== idSolicitudRef.current) return;
-
-      let data = [];
-      if (Array.isArray(result)) {
-        data = result;
-      } else if (result?.data && Array.isArray(result.data)) {
-        data = result.data;
-      } else if (result && typeof result === "object") {
-        const possibleArray = Object.values(result).find(Array.isArray);
-        data = possibleArray || [];
-      } else {
-        data = [];
-      }
-
-      setPedidos(data);
-    } catch (error) {
-      if (!montadoRef.current || idSolicitud !== idSolicitudRef.current) return;
-      // Evita que el overlay de errores de Next.js trate un fallo HTTP
-      // controlado como una excepción de desarrollo no manejada.
-      console.warn("No se pudieron cargar los pedidos:", error.message);
-      setErrorCarga(true);
-      setMensajeError(
-        `${error.message} Intente actualizar la tabla; si continúa, informe al equipo de sistemas.`,
-      );
-    } finally {
-      if (montadoRef.current && idSolicitud === idSolicitudRef.current) {
-        setCargando(false);
-      }
-    }
-  }, []);
-
+  // Enfocar el buscador cuando ya hay datos
   useEffect(() => {
-    montadoRef.current = true;
-    obtenerPedidos();
-
-    return () => {
-      montadoRef.current = false;
-      idSolicitudRef.current += 1;
-    };
-  }, [obtenerPedidos]);
-
-  useEffect(() => {
-    if (!cargando && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [cargando]);
+    if (!sinDatosAun) inputRef.current?.focus();
+  }, [sinDatosAun]);
 
   useEffect(() => {
     const timer = setTimeout(() => setBusquedaAplicada(busqueda), 250);
@@ -242,12 +178,12 @@ const PedidosSinSubirMovil = () => {
   const gridSlotProps = useMemo(
     () => ({
       noRowsOverlay: {
-        loading: cargando && pedidos.length === 0,
+        loading: sinDatosAun,
         message: overlay?.mensaje,
         error: errorCarga,
       },
     }),
-    [cargando, pedidos.length, overlay?.mensaje, errorCarga],
+    [sinDatosAun, overlay?.mensaje, errorCarga],
   );
 
   return (
@@ -274,6 +210,7 @@ const PedidosSinSubirMovil = () => {
                 <h2 style={{ margin: 0, overflow: "hidden" }}>
                   <strong>PEDIDOS SIN SUBIR A MÓVIL</strong>
                 </h2>
+                <HoraDatos hora={hora} cargando={cargando} error={error} />
               </Grid2>
 
               <Grid2 sx={{ flexGrow: 1 }}>

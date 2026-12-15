@@ -1,4 +1,6 @@
 import { URL_API_SERVIDOR as API_URL } from "@/conexion";
+import { conCacheInforme } from "@/lib/cacheBackend";
+import { olvidarLista } from "@/lib/listasPequenas";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -23,9 +25,61 @@ const HEADERS_OMITIDOS = new Set([
   "set-cookie",
 ]);
 
+// Informes lentos: nunca se piden dos veces a la vez y se recuerda la última
+// respuesta. La pantalla la pide con ?guardado=1 (ver hooks/useInforme).
+const INFORMES_LENTOS = new Set([
+  "pedidos/informes/auditoria_pedidos_sin_articulos_movil",
+  "pedidos/informes/auditoria_pedidos_sin_subir_movil",
+  "pedidos/informes/detalle_digitados_por_facturar",
+]);
+
+async function responderInforme(ruta, searchParams) {
+  const guardado = searchParams.get("guardado") === "1";
+  searchParams.delete("guardado");
+  const consulta = searchParams.toString();
+  const clave = `${ruta}${consulta ? `?${consulta}` : ""}`;
+
+  try {
+    const { datos, fecha } = await conCacheInforme(
+      clave,
+      async () => {
+        const res = await fetch(`${API_URL}/${clave}`, { cache: "no-store" });
+        if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
+        const texto = await res.text();
+        JSON.parse(texto); // una respuesta dañada no se guarda
+        return texto;
+      },
+      { guardado },
+    );
+    return new Response(datos, {
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+        "X-Datos-Fecha": String(fecha),
+      },
+    });
+  } catch (error) {
+    console.warn(`Informe /${ruta}:`, error.message);
+    return Response.json(
+      { error: "El servidor de la aplicación no pudo consultar el informe." },
+      { status: error.status || 502, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+}
+
 async function forward(request, { params }) {
   const { path = [] } = await params;
   const incomingUrl = new URL(request.url);
+
+  const ruta = path.join("/");
+  if (
+    request.method === "GET" &&
+    INFORMES_LENTOS.has(ruta) &&
+    !request.headers.get("authorization")
+  ) {
+    return responderInforme(ruta, incomingUrl.searchParams);
+  }
+
   // Conservar la "/" final tal como la pidió la app: el backend distingue
   // "/ruta" de "/ruta/" y, si no coincide, responde con una redirección.
   const barraFinal = incomingUrl.pathname.endsWith("/") ? "/" : "";
@@ -60,6 +114,7 @@ async function forward(request, { params }) {
       await new Promise((r) => setTimeout(r, 400));
       response = await fetch(target, opciones);
     }
+    if (!esLectura) olvidarLista(ruta);
     const body = method === "HEAD" || response.status === 204
       ? null
       : await response.arrayBuffer();

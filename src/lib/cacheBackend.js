@@ -45,9 +45,14 @@ function consultar(clave, obtener) {
 /**
  * @param {string} clave  identificador del caché
  * @param {() => Promise<any>} obtener  función que consulta el backend
- * @param {{ refrescar?: boolean }} opciones  refrescar: ignora el caché
+ * @param {{ refrescar?: boolean, frescoMs?: number, maximoMs?: number }} opciones
+ *   refrescar: ignora el caché; frescoMs / maximoMs: cambian los tiempos de arriba
  */
-export async function conCache(clave, obtener, { refrescar = false } = {}) {
+export async function conCache(
+  clave,
+  obtener,
+  { refrescar = false, frescoMs = FRESCO_MS, maximoMs = MAXIMO_MS } = {},
+) {
   const entrada = leer(clave);
   const edad = entrada.fecha ? Date.now() - entrada.fecha : Infinity;
 
@@ -57,8 +62,8 @@ export async function conCache(clave, obtener, { refrescar = false } = {}) {
   }
 
   if (entrada.datos !== undefined) {
-    if (edad < FRESCO_MS) return entrada.datos;
-    if (edad < MAXIMO_MS) {
+    if (edad < frescoMs) return entrada.datos;
+    if (edad < maximoMs) {
       consultar(clave, obtener).catch(() => {});
       return entrada.datos;
     }
@@ -93,4 +98,45 @@ export function invalidarCache(clave) {
   entrada.datos = undefined;
   entrada.fecha = undefined;
   entrada.enCurso = undefined;
+}
+
+/**
+ * Vuelve a pedir los datos cada cierto tiempo para que nadie encuentre la copia
+ * vencida. La copia anterior se sigue entregando mientras llega la nueva (y se
+ * conserva si la consulta falla).
+ *
+ * usadoHaceMenosDe: si nadie ha pedido estos datos en ese tiempo, no se molesta
+ * al backend. La ruta debe llamar a esta función en cada lectura.
+ */
+export function mantenerCaliente(clave, obtener, { cadaMs, usadoHaceMenosDe = Infinity }) {
+  const entrada = leer(clave);
+  entrada.ultimoUso = Date.now();
+  if (entrada.temporizador) return;
+  entrada.temporizador = setInterval(() => {
+    if (Date.now() - entrada.ultimoUso > usadoHaceMenosDe) return;
+    consultar(clave, obtener).catch(() => {});
+  }, cadaMs);
+  entrada.temporizador.unref?.();
+}
+
+/**
+ * Para informes que tardan mucho (4 a 20 s) y que la pantalla muestra con su
+ * hora. El backend se pone mucho más lento si recibe el mismo informe dos
+ * veces a la vez (de 18 s pasa a 72 s), así que siempre se comparte la
+ * consulta que ya esté en curso.
+ *
+ * - guardado: true  -> la última respuesta, si la hay (sin ir al backend)
+ * - guardado: false -> consulta nueva (o la que ya está en curso)
+ *
+ * @returns {Promise<{ datos: any, fecha: number }>}
+ */
+const MAXIMO_INFORME_MS = 12 * 60 * 60 * 1000; // 12 horas
+
+export async function conCacheInforme(clave, obtener, { guardado = false } = {}) {
+  if (guardado) {
+    const datos = leerCache(clave, MAXIMO_INFORME_MS);
+    if (datos !== undefined) return { datos, fecha: leer(clave).fecha };
+  }
+  const datos = await consultar(clave, obtener);
+  return { datos, fecha: leer(clave).fecha ?? Date.now() };
 }
