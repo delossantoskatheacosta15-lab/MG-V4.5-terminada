@@ -1359,7 +1359,7 @@ const CrearCotizacion = () => {
                 sx={{ maxWidth: "100%" }}
               >
                 <Tab label="Detalle líneas" {...a11yProps(0)} />
-                <Tab label="Detalles del cliente" {...a11yProps(1)} />
+                <Tab label="Información del cliente" {...a11yProps(1)} />
               </Tabs>
               {!panelProductos && (
                 <Button
