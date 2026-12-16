@@ -11,30 +11,27 @@ import {
   Button,
   Grid as Grid2,
   Chip,
-  CircularProgress,
   useMediaQuery,
   useTheme,
   Paper,
-  Divider,
   Tooltip,
   Snackbar,
   Alert,
   Popover,
   MenuList,
   MenuItem,
-  Skeleton,
+  LinearProgress,
 } from "@mui/material";
+import { esES } from "@mui/x-data-grid/locales";
 import DataGrid from "@/app/components/tablas/DataGridRecordado";
 import useEstadoRecordado from "@/app/hooks/useEstadoRecordado";
 import CheckIcon from "@mui/icons-material/Check";
-import CachedIcon from "@mui/icons-material/Cached";
+import RefreshIcon from "@mui/icons-material/Refresh";
 
-import HighlightOffIcon from "@mui/icons-material/HighlightOff";
 import FilterAltIcon from "@mui/icons-material/FilterAlt";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import ClearIcon from "@mui/icons-material/Clear";
 import CloseIcon from "@mui/icons-material/Close";
-import AttachMoneyIcon from "@mui/icons-material/AttachMoney";
 import InfoIcon from "@mui/icons-material/Info";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import ErrorIcon from "@mui/icons-material/Error";
@@ -87,21 +84,23 @@ const formatDate = (dateString) => {
   }
 };
 
+// Igual que en Pedidos: "16 dic 2026 07:25:44"
 const formatDateTime = (dateString) => {
   if (!dateString) return "";
-  try {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("es-CO", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    });
-  } catch {
-    return dateString;
-  }
+  const date = new Date(dateString);
+  if (isNaN(date)) return dateString;
+  const fecha = date.toLocaleDateString("es-ES", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+  const hora = date.toLocaleTimeString("es-ES", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  });
+  return `${fecha} ${hora}`;
 };
 
 const quitarTildes = (texto) =>
@@ -110,119 +109,48 @@ const quitarTildes = (texto) =>
 // ------------------------------------------------------------
 // RENDERIZADORES DE CELDAS
 // ------------------------------------------------------------
-function ChipRenderer(params) {
-  const { value, field } = params;
-  const esMoroso = field === "M" && value === "S";
-  const esInactivo = field === "A" && value === "N";
-  const esAutorizado = field === "AUT" && value === "S";
-
-  let color = "";
-  let icon = null;
-
-  if (esAutorizado) {
-    color = COLORS.success;
-    icon = <CheckIcon sx={{ fontSize: "0.8rem", mr: 0.3 }} />;
-  } else if (esMoroso || esInactivo) {
-    color = COLORS.error;
-  }
-
+// LC, DV, M y A: letra sola; en rojo si el cliente es moroso o está inactivo
+function SiNoRenderer({ value, field }) {
+  const alerta =
+    (field === "M" && value === "S") || (field === "A" && value === "N");
   return (
-    <Chip
-      label={value}
-      size="small"
-      icon={icon}
-      sx={{
-        backgroundColor: color ? `${color}22` : undefined,
-        color: color || "inherit",
-        fontWeight: "bold",
-        minWidth: 30,
-        height: 24,
-        fontSize: { xs: "0.7rem", sm: "0.75rem", md: "0.8rem" },
-        "& .MuiChip-label": {
-          padding: { xs: "0 4px", sm: "0 6px", md: "0 8px" },
-        },
-      }}
-    />
+    <span style={alerta ? { color: COLORS.error, fontWeight: 700 } : undefined}>
+      {value}
+    </span>
   );
 }
 
-function ObservacionesRenderer(params) {
-  const contenido = (
-    <Typography
-      variant="body2"
-      sx={{
-        fontSize: { xs: "0.7rem", sm: "0.75rem", md: "0.8rem" },
-        whiteSpace: "normal",
-        wordBreak: "break-word",
-        color: params.value === "RETENIDO" ? COLORS.error : "inherit",
-        fontWeight: params.value === "RETENIDO" ? "bold" : "normal",
-      }}
+function ObservacionesRenderer({ value }) {
+  return (
+    <span
+      style={value === "RETENIDO" ? { color: COLORS.error } : undefined}
     >
-      {params.value}
-    </Typography>
+      {value}
+    </span>
   );
-  if (params.value?.length > 15) {
-    return (
-      <Tooltip
-        title={params.value}
-        arrow
-      >
-        <Box sx={{ width: "100%" }}>{contenido}</Box>
-      </Tooltip>
-    );
-  }
-  return contenido;
 }
 
-function AutorizaRenderer(params) {
-  const nombre = params.value || "Pendiente";
-
+function AutorizaRenderer({ value }) {
   return (
-    <Tooltip title={nombre} arrow enterDelay={500} placement="top">
-      <Typography
-        variant="body2"
-        noWrap
-        sx={{
-          width: "100%",
-          fontSize: { xs: "0.7rem", sm: "0.75rem", md: "0.8rem" },
-          fontWeight: params.value ? "bold" : "normal",
-          color: params.value ? COLORS.success : COLORS.grey,
-          fontStyle: params.value ? "normal" : "italic",
-        }}
-      >
-        {nombre}
-      </Typography>
-    </Tooltip>
+    <span style={{ color: value ? COLORS.success : COLORS.textLight }}>
+      {value || "Pendiente"}
+    </span>
   );
 }
 
-function ClienteRenderer(params) {
+// Pedido y cliente se abren con clic: se ven como el enlace de Pedidos
+function EnlaceRenderer({ value, field }) {
   return (
     <Box
+      component="span"
       sx={{
-        display: "flex",
-        alignItems: "center",
-        gap: 0.5,
+        color: "primary.main",
+        fontWeight: field === "NUMPED" ? 700 : 400,
+        textDecoration: "underline",
         cursor: "pointer",
-        "&:hover": { color: COLORS.error, textDecoration: "underline" },
-        "&:hover .cliente-visibility-icon": { opacity: 1 },
       }}
     >
-      <Typography
-        variant="body2"
-        sx={{ fontSize: "inherit" }}
-      >
-        {params.value}
-      </Typography>
-      <VisibilityIcon
-        className="cliente-visibility-icon"
-        sx={{
-          fontSize: "0.9rem",
-          color: COLORS.error,
-          opacity: 0,
-          transition: "opacity 0.15s ease",
-        }}
-      />
+      {value}
     </Box>
   );
 }
@@ -236,7 +164,6 @@ const createAutorizacionCellRenderer = (usuario) => {
   let chipColor = "";
   let tooltip = "";
   let cursor = "pointer";
-  let icon = null;
 
   if (estaAutorizado) {
     chipColor = COLORS.success;
@@ -244,7 +171,6 @@ const createAutorizacionCellRenderer = (usuario) => {
       ? "Pedido autorizado (haz clic para desautorizar)"
       : "Pedido autorizado";
     cursor = tienePermiso ? "pointer" : "not-allowed";
-    icon = <CheckIcon sx={{ fontSize: "0.8rem", mr: 0.3 }} />;
   } else {
     if (tienePermiso) {
       chipColor = COLORS.error;
@@ -265,13 +191,13 @@ const createAutorizacionCellRenderer = (usuario) => {
       <Chip
         label={value}
         size="small"
-        icon={icon}
         sx={{
           backgroundColor: `${chipColor}22`,
           color: chipColor,
           fontWeight: "bold",
           minWidth: 30,
-          height: 24,
+          height: 20,
+          fontSize: "0.75rem",
           cursor: cursor,
           "&:hover": {
             backgroundColor: tienePermiso ? `${chipColor}44` : `${chipColor}22`,
@@ -292,43 +218,49 @@ const baseColumnsConfig = [
   {
     field: "FECHA",
     headerName: "FECHA",
-    width: { xs: 80, sm: 90, md: 100, lg: 110 },
+    width: { xs: 120, sm: 140, md: 170, lg: 170 },
     minWidth: { xs: 70, sm: 80, md: 90, lg: 100 },
     hideable: false,
+    // Se ordena por la fecha real, no por el texto
+    sortComparator: (a, b, p1, p2) =>
+      String(p1.api.getRow(p1.id)?.FECHA_RAW || "").localeCompare(
+        String(p2.api.getRow(p2.id)?.FECHA_RAW || ""),
+      ),
+    renderCell: (params) => params.row.FECHA_LARGA,
   },
   {
     field: "NUMPED",
-    headerName: "NUMPED",
+    headerName: "PEDIDO",
     width: { xs: 100, sm: 110, md: 140, lg: 140 },
     minWidth: { xs: 90, sm: 100, md: 110, lg: 120 },
     hideable: true,
-    renderCell: ClienteRenderer,
+    renderCell: EnlaceRenderer,
   },
   {
     field: "CLIENTE",
-    headerName: "CLIENTE",
+    headerName: "NIT",
     width: { xs: 110, sm: 130, md: 140, lg: 140 },
     minWidth: { xs: 120, sm: 150, md: 180, lg: 200 },
     hideable: false,
-    renderCell: ClienteRenderer,
+    renderCell: EnlaceRenderer,
   },
   {
     field: "NOMCLIENTE",
-    headerName: "NOMBRE CLIENTE",
-    width: { xs: 120, sm: 150, md: 200, lg: 220 },
+    headerName: "CLIENTE",
+    width: { xs: 120, sm: 150, md: 280, lg: 280 },
     minWidth: { xs: 100, sm: 130, md: 160, lg: 180 },
     hideable: true,
   },
   {
     field: "VEND",
-    headerName: "VEND.",
-    width: { xs: 55, sm: 60, md: 65, lg: 65 },
+    headerName: "VEND",
+    width: { xs: 55, sm: 60, md: 75, lg: 75 },
     minWidth: { xs: 50, sm: 55, md: 60, lg: 60 },
     hideable: true,
   },
   {
     field: "VALORPD",
-    headerName: "VALORPD",
+    headerName: "A FACT",
     width: { xs: 100, sm: 110, md: 120, lg: 130 },
     minWidth: { xs: 90, sm: 100, md: 110, lg: 120 },
     align: "right",
@@ -337,7 +269,7 @@ const baseColumnsConfig = [
   },
   {
     field: "AUT",
-    headerName: "AUT.",
+    headerName: "AUT",
     width: { xs: 50, sm: 55, md: 60, lg: 65 },
     minWidth: { xs: 45, sm: 50, md: 50, lg: 55 },
     hideable: false,
@@ -347,7 +279,7 @@ const baseColumnsConfig = [
     headerName: "LC",
     width: { xs: 40, sm: 45, md: 50, lg: 55 },
     minWidth: { xs: 35, sm: 40, md: 45, lg: 50 },
-    renderCell: ChipRenderer,
+    renderCell: SiNoRenderer,
     hideable: true,
   },
   {
@@ -355,7 +287,7 @@ const baseColumnsConfig = [
     headerName: "DV",
     width: { xs: 40, sm: 45, md: 50, lg: 55 },
     minWidth: { xs: 35, sm: 40, md: 45, lg: 50 },
-    renderCell: ChipRenderer,
+    renderCell: SiNoRenderer,
     hideable: true,
   },
   {
@@ -363,7 +295,7 @@ const baseColumnsConfig = [
     headerName: "M",
     width: { xs: 40, sm: 45, md: 50, lg: 55 },
     minWidth: { xs: 35, sm: 40, md: 45, lg: 50 },
-    renderCell: ChipRenderer,
+    renderCell: SiNoRenderer,
     hideable: true,
   },
   {
@@ -371,7 +303,7 @@ const baseColumnsConfig = [
     headerName: "A",
     width: { xs: 40, sm: 45, md: 50, lg: 55 },
     minWidth: { xs: 35, sm: 40, md: 45, lg: 50 },
-    renderCell: ChipRenderer,
+    renderCell: SiNoRenderer,
     hideable: true,
   },
   {
@@ -383,15 +315,15 @@ const baseColumnsConfig = [
   },
   {
     field: "OBSERVACIONES",
-    headerName: "OBSERVACIONES",
-    width: { xs: 110, sm: 130, md: 150, lg: 170 },
+    headerName: "COMENTARIO",
+    width: { xs: 110, sm: 130, md: 140, lg: 140 },
     minWidth: { xs: 100, sm: 130, md: 160, lg: 180 },
     renderCell: ObservacionesRenderer,
     hideable: false,
   },
   {
     field: "FECHA_HORA_SOLICITUD",
-    headerName: "FECHA HORA SOLICITUD",
+    headerName: "SOLICITUD",
     width: { xs: 120, sm: 130, md: 140, lg: 150 },
     minWidth: { xs: 120, sm: 140, md: 160, lg: 180 },
     valueFormatter: (value) => value || "",
@@ -399,7 +331,7 @@ const baseColumnsConfig = [
   },
   {
     field: "FECHA_HORA_AUTORIZA",
-    headerName: "FECHA HORA AUTORIZA",
+    headerName: "FECHA AUTORIZA",
     width: { xs: 120, sm: 130, md: 140, lg: 150 },
     minWidth: { xs: 120, sm: 140, md: 160, lg: 180 },
     valueFormatter: (value) => value || "",
@@ -458,6 +390,7 @@ const usePedidos = () => {
       const transformados = data.map((item) => ({
         id: item.PEDIDO,
         FECHA: formatDate(item.FECHA_PEDIDO),
+        FECHA_LARGA: formatDateTime(item.FECHA_PEDIDO),
         FECHA_RAW: item.FECHA_PEDIDO,
         NUMPED: item.PEDIDO,
         CLIENTE: item.CLIENTE,
@@ -523,7 +456,6 @@ const Toolbar = ({
   onCerrar,
   totalPendiente,
   isMobile,
-  theme,
 }) => {
   const inputRef = useRef(null);
   const [filterAnchorEl, setFilterAnchorEl] = useState(null);
@@ -540,14 +472,8 @@ const Toolbar = ({
 
   return (
     <Paper
-      elevation={2}
-      sx={{
-        mb: 3,
-        p: { xs: 1.5, sm: 2 },
-        backgroundColor: "#ffffff",
-        borderRadius: 2,
-        boxShadow: theme.shadows[1],
-      }}
+      elevation={1}
+      sx={{ px: 2, py: 1.5, mb: 2 }}
     >
       <Grid2
         container
@@ -571,13 +497,7 @@ const Toolbar = ({
               slotProps={{
                 input: {
                   sx: {
-                    fontSize: { xs: "0.875rem", sm: "1rem" },
                     pr: busqueda ? "30px" : "14px",
-                    borderRadius: 2,
-                    "&:focus-within": {
-                      boxShadow: `0 0 0 2px ${COLORS.primary}33`,
-                      borderColor: COLORS.primary,
-                    },
                   },
                   startAdornment: (
                     <InputAdornment
@@ -783,19 +703,12 @@ const Toolbar = ({
             >
               Total:
             </Typography>
-            <Chip
-              icon={<AttachMoneyIcon sx={{ fontSize: "1rem" }} />}
-              label={formatearMoneda(totalPendiente)}
-              size="small"
-              sx={{
-                fontWeight: "bold",
-                backgroundColor: "#ffebee",
-                color: COLORS.primary,
-                border: "1px solid #ffcdd2",
-                fontSize: { xs: "0.875rem", sm: "1rem" },
-                height: { xs: 28, sm: 32 },
-              }}
-            />
+            <Typography
+              title="Suma de los pedidos sin autorizar (límite de crédito o documentos vencidos)"
+              sx={{ fontWeight: 700, color: COLORS.error, fontSize: { xs: "0.875rem", sm: "1rem" } }}
+            >
+              {formatearMoneda(totalPendiente)}
+            </Typography>
           </Box>
         </Grid2>
 
@@ -820,45 +733,31 @@ const Toolbar = ({
                   height: 36,
                 }}
               >
-                <CachedIcon fontSize="small" />
+                <RefreshIcon fontSize="small" />
               </IconButton>
             ) : (
               <Button
                 variant="contained"
                 color="neutro"
-                size="medium"
                 onClick={onActualizar}
-                startIcon={<CachedIcon />}
+                startIcon={<RefreshIcon />}
                 disabled={cargando}
-                sx={{
-                  px: 2,
-                  fontSize: "0.875rem",
-                }}
               >
-                {cargando ? (
-                  <CircularProgress
-                    size={20}
-                    color="inherit"
-                  />
-                ) : (
-                  "Actualizar"
-                )}
+                {cargando ? "Cargando..." : "Actualizar"}
               </Button>
             )}
 
-            <IconButton
+            <Button
+              variant="contained"
+              color="error"
               onClick={onCerrar}
-              size={isMobile ? "small" : "medium"}
-              sx={{
-                backgroundColor: "pdf.main",
-                color: "pdf.contrastText",
-                width: isMobile ? 36 : 40,
-                height: isMobile ? 36 : 40,
-                "&:hover": { backgroundColor: "pdf.dark" },
-              }}
+              title="Cerrar y volver al inicio"
+              aria-label="Cerrar"
+              startIcon={isMobile ? null : <CloseIcon />}
+              sx={isMobile ? { minWidth: 36, width: 36, height: 36, p: 0 } : undefined}
             >
-              <HighlightOffIcon fontSize={isMobile ? "small" : "medium"} />
-            </IconButton>
+              {isMobile ? <CloseIcon fontSize="small" /> : "Cerrar"}
+            </Button>
           </Box>
         </Grid2>
       </Grid2>
@@ -893,19 +792,6 @@ const FooterBar = ({
         variant="body2"
         sx={{
           fontSize: { xs: "0.875rem", sm: "1rem" },
-          fontWeight: "bold",
-        }}
-      >
-        Registros: {filtradosCount}
-      </Typography>
-      <Divider
-        orientation="vertical"
-        flexItem
-      />
-      <Typography
-        variant="body2"
-        sx={{
-          fontSize: { xs: "0.875rem", sm: "1rem" },
           color: COLORS.textLight,
         }}
       >
@@ -922,19 +808,11 @@ const FooterBar = ({
       >
         Total filtro:
       </Typography>
-      <Chip
-        icon={<AttachMoneyIcon sx={{ fontSize: "1rem" }} />}
-        label={formatearMoneda(totalFiltrado)}
-        size="small"
-        sx={{
-          fontWeight: "bold",
-          backgroundColor: "#ffebee",
-          color: COLORS.primary,
-          border: "1px solid #ffcdd2",
-          fontSize: { xs: "0.875rem", sm: "1rem" },
-          height: { xs: 28, sm: 32 },
-        }}
-      />
+      <Typography
+        sx={{ fontWeight: 700, color: COLORS.error, fontSize: { xs: "0.875rem", sm: "1rem" } }}
+      >
+        {formatearMoneda(totalFiltrado)}
+      </Typography>
     </Box>
   </Paper>
 );
@@ -993,26 +871,21 @@ const PedidosPendientesCartera = () => {
         typeof col.minWidth === "object"
           ? col.minWidth[deviceType] || col.minWidth.md
           : col.minWidth;
-      const renderHeader = columnHeaderTooltips[col.field]
-        ? () => (
-            <Tooltip
-              title={columnHeaderTooltips[col.field]}
-              arrow
-            >
-              <span>{col.headerName}</span>
-            </Tooltip>
-          )
-        : undefined;
+      // La explicación de la sigla sale al pasar el mouse por el título
+      const description = columnHeaderTooltips[col.field];
+      // En esas columnas angostas el menú ⋮ tapaba el título
+      const disableColumnMenu = Boolean(description);
       if (col.field === "AUT") {
         return {
           ...col,
           width,
           minWidth,
-          renderHeader,
+          description,
+          disableColumnMenu,
           renderCell: autorizacionCellRenderer,
         };
       }
-      return { ...col, width, minWidth, renderHeader };
+      return { ...col, width, minWidth, description, disableColumnMenu };
     });
     setColumns(responsiveColumns);
 
@@ -1350,17 +1223,7 @@ const PedidosPendientesCartera = () => {
       )}
       <Box className="container">
         <Box>
-          <Paper
-            elevation={3}
-            sx={{
-              backgroundColor: "#ffffff",
-              padding: { xs: 1.5, sm: 2.5 },
-              borderRadius: 2,
-              marginTop: 2,
-              overflow: "hidden",
-              boxShadow: theme.shadows[2],
-            }}
-          >
+          <Box sx={{ backgroundColor: "#ffffff", padding: 2 }}>
             <Toolbar
               busqueda={busqueda}
               setBusqueda={setBusqueda}
@@ -1371,25 +1234,7 @@ const PedidosPendientesCartera = () => {
               onCerrar={handleCerrar}
               totalPendiente={totalPendiente}
               isMobile={isMobile}
-              theme={theme}
             />
-
-            <Typography
-              variant={isMobile ? "subtitle1" : "h6"}
-              gutterBottom
-              sx={{
-                fontWeight: "bold",
-                color: COLORS.primary,
-                marginBottom: 1.5,
-                paddingBottom: 0.5,
-                borderBottom: `2px solid ${COLORS.borderGrey}`,
-                fontSize: { xs: "0.7rem", sm: "0.8rem", md: "1.05rem" },
-              }}
-            >
-              {isMobile
-                ? "PEDIDOS PENDIENTES"
-                : "LISTADO DE PEDIDOS PENDIENTES POR AUTORIZAR"}
-            </Typography>
 
             {(isMobile || isTablet) && (
               <Box sx={{ mb: 2, display: "flex", justifyContent: "flex-end" }}>
@@ -1412,17 +1257,11 @@ const PedidosPendientesCartera = () => {
             )}
 
             <Box
-              sx={{
-                height: { xs: 450, sm: 550, md: 650 },
-                width: "100%",
-                mb: 2,
-                overflow: "auto",
-              }}
+              sx={{ width: "100%", mb: 2 }}
             >
               <DataGrid
                 rows={cargando ? [] : datosFiltrados}
                 columns={columns}
-                loading={cargando}
                 columnVisibilityModel={columnVisibilityModel}
                 onColumnVisibilityModelChange={setColumnVisibilityModel}
                 onCellClick={handleCellClick}
@@ -1443,71 +1282,20 @@ const PedidosPendientesCartera = () => {
                     : [12, 20, 30]
                 }
                 getRowId={(row) => row.id}
+                localeText={esES.components.MuiDataGrid.defaultProps.localeText}
+                // Mismo estilo que la tabla de Pedidos
                 sx={{
+                  fontSize: "0.78rem",
                   "& .MuiDataGrid-columnHeaderTitle": {
                     fontWeight: "bold",
-                    fontSize: {
-                      xs: "0.7rem",
-                      sm: "0.75rem",
-                      md: "0.8rem",
-                      lg: "0.875rem",
-                    },
-                    whiteSpace: "normal",
-                    lineHeight: 1.2,
+                    fontSize: "0.76rem",
                   },
-                  "& .MuiDataGrid-columnHeaders": {
-                    backgroundColor: COLORS.lightGrey,
-                    minHeight: {
-                      xs: "36px !important",
-                      sm: "42px !important",
-                      md: "48px !important",
-                    },
-                    borderBottom: `2px solid ${COLORS.borderGrey}`,
-                  },
-                  "& .MuiDataGrid-cell": {
-                    fontSize: {
-                      xs: "0.7rem",
-                      sm: "0.75rem",
-                      md: "0.8rem",
-                      xl: "0.875rem",
-                    },
-                    padding: { xs: "2px 4px", sm: "4px 6px", md: "6px 8px" },
-                    "&[data-field='CLIENTE'], &[data-field='NUMPED']": {
-                      cursor: "pointer",
-                      "&:hover": {
-                        textDecoration: "underline",
-                        color: COLORS.primary,
-                      },
-                    },
-                  },
-                  "& .MuiDataGrid-row": {
-                    minHeight: {
-                      xs: "36px !important",
-                      sm: "42px !important",
-                      md: "48px !important",
-                    },
-                    transition: "background-color 0.2s ease",
-                    "&:hover": {
-                      backgroundColor: COLORS.lightGrey,
-                      cursor: "pointer",
-                      borderLeft: `3px solid ${COLORS.primary}`,
-                    },
-                  },
-                  "& .MuiDataGrid-row:nth-of-type(odd)": {
-                    backgroundColor: "#fafafa",
-                  },
-                  border: `1px solid ${COLORS.borderGrey}`,
-                  borderRadius: 2,
-                  "& .MuiDataGrid-cellContent": {
-                    whiteSpace: "normal",
-                    wordBreak: "break-word",
-                  },
-                  "& .MuiDataGrid-footerContainer": {
-                    borderTop: `1px solid ${COLORS.borderGrey}`,
+                  "& .MuiDataGrid-row:hover": {
+                    backgroundColor: "rgba(25, 118, 210, 0.04)",
                   },
                 }}
-                density={isMobile ? "compact" : "standard"}
-                disableColumnMenu={false}
+                autoHeight
+                density="compact"
                 disableRowSelectionOnClick
                 slots={{
                   noRowsOverlay: () => (
@@ -1517,34 +1305,24 @@ const PedidosPendientesCartera = () => {
                         flexDirection: "column",
                         alignItems: "center",
                         justifyContent: "center",
-                        height: "100%",
+                        height: "400px",
                         gap: 2,
                       }}
                     >
                       {cargando ? (
                         <>
-                          <Skeleton
-                            variant="rectangular"
-                            width="90%"
-                            height={40}
+                          <LinearProgress
+                            sx={{ width: 240, maxWidth: "70%", height: 5, borderRadius: 4 }}
                           />
-                          <Skeleton
-                            variant="rectangular"
-                            width="90%"
-                            height={40}
-                          />
-                          <Skeleton
-                            variant="rectangular"
-                            width="90%"
-                            height={40}
-                          />
+                          <Typography variant="body1" sx={{ color: "#546e7a" }}>
+                            Cargando pedidos...
+                          </Typography>
                         </>
                       ) : (
-                        <Typography
-                          variant="body2"
-                          sx={{ fontSize: { xs: "0.75rem", sm: "0.875rem" } }}
-                        >
-                          No se encontraron resultados
+                        <Typography sx={{ color: COLORS.error, fontWeight: "bold" }}>
+                          {error
+                            ? "Error de conexión. No se cargaron los datos"
+                            : "No se encontraron resultados"}
                         </Typography>
                       )}
                     </Box>
@@ -1560,6 +1338,7 @@ const PedidosPendientesCartera = () => {
               isMobile={isMobile}
             />
 
+            {(isMobile || isTablet) && (
             <Box sx={{ mt: 2, display: "flex", justifyContent: "center" }}>
               <Typography
                 variant="caption"
@@ -1571,13 +1350,11 @@ const PedidosPendientesCartera = () => {
               >
                 {isMobile
                   ? "Usa el botón 'Mostrar todas las columnas' para ver todos los campos"
-                  : isTablet
-                  ? "Algunas columnas están ocultas por espacio. Usa el botón para mostrar todas."
-                  : "Todas las columnas visibles"}
+                  : "Algunas columnas están ocultas por espacio. Usa el botón para mostrar todas."}
               </Typography>
             </Box>
-            <Box sx={{ height: 24 }} />
-          </Paper>
+            )}
+          </Box>
         </Box>
       </Box>
 
