@@ -6230,8 +6230,10 @@ export const PedidosC = () => {
             <Box
               sx={{
                 display: "flex",
+                flexWrap: "wrap",
                 alignItems: "center",
-                position: "relative",
+                columnGap: 2,
+                rowGap: 1,
                 mb: 1,
               }}
             >
@@ -6242,7 +6244,7 @@ export const PedidosC = () => {
                 scrollButtons="auto"
                 aria-label="scrollable tabs"
                 sx={{
-                  flexGrow: 1,
+                  maxWidth: "100%",
                   "& .MuiTabs-scrollButtons": {
                     display: "inline-flex",
                   },
@@ -6289,32 +6291,17 @@ export const PedidosC = () => {
                 />
               </Tabs>
               {editandoEncabezado && !panelProductos && (
-                <Box
-                  sx={{
-                    position: "absolute",
-                    right: 0,
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    zIndex: 2,
-                  }}
+                <Button
+                  title="Agregar productos al pedido"
+                  variant="contained"
+                  color="azulFuerte"
+                  sx={{ whiteSpace: "nowrap" }}
+                  onClick={abrirPanelProductos}
+                  disabled={esRedireccionDesdeCrear || pedidoSinEdicion}
+                  startIcon={<AddToPhotosOutlinedIcon />}
                 >
-                  <Button
-                    title="Agregar productos al pedido"
-                    variant="contained"
-                    size="small"
-                    sx={{
-                      height: "35px",
-                      px: 1.5,
-                      fontSize: 13,
-                      whiteSpace: "nowrap",
-                    }}
-                    onClick={abrirPanelProductos}
-                    disabled={esRedireccionDesdeCrear || pedidoSinEdicion}
-                    startIcon={<AddToPhotosOutlinedIcon fontSize="small" />}
-                  >
-                    Ingresar productos
-                  </Button>
-                </Box>
+                  Ingresar productos
+                </Button>
               )}
             </Box>
 
