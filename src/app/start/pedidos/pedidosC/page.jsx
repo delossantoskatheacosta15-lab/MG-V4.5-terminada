@@ -15,9 +15,9 @@ import EditIcon from "@mui/icons-material/Edit";
 import SaveIcon from "@mui/icons-material/Save";
 import CancelIcon from "@mui/icons-material/Cancel";
 import PersonIcon from "@mui/icons-material/Person";
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import Banner from "@/app/components/banner/Banner";
-import ProductosModal from "@/app/components/modals/ProductosModal";
+import PanelProductos from "@/app/components/cotizaciones/PanelProductos";
 import ClientesModal from "@/app/components/modals/ClientesModal";
 import useGenerarPDF from "@/app/hooks/useGenerarPDF";
 import AddIcon from "@mui/icons-material/Add";
@@ -258,7 +258,6 @@ export const PedidosC = () => {
     useState(null);
   //agregar productos
   const [openAgregarProductos, setOpenAgregarProductos] = useState(false);
-  const [productosSeleccionados, setProductosSeleccionados] = useState([]);
 
   // Los pedidos facturados, cancelados o anulados se consultan, pero no se
   // modifican. NORMAL (N) es editable; BACKORDER (B) tiene reglas aparte.
@@ -3922,9 +3921,7 @@ export const PedidosC = () => {
       };
     }
   };
-  const handleProductosSeleccionados = async (productos, hayReemplazos) => {
-    setOpenM(false);
-
+  const handleProductosSeleccionados = (productos) => {
     if (!clienteP?.PEDIDO) {
       console.error("No hay pedido cargado");
       Swal.fire({
@@ -4010,18 +4007,6 @@ export const PedidosC = () => {
     }));
 
     setProductosP((prev) => [...prev, ...productosTemporales]);
-
-    Swal.fire({
-      icon: "success",
-      title: "¡Productos agregados!",
-      html: `
-        <div style="text-align: center">
-          <p>Se agregaron <strong>${productosValidos.length} producto(s)</strong> al pedido</p>
-        </div>
-      `,
-      timer: 2000,
-      showConfirmButton: false,
-    });
   };
 
   const handleCampoChange = (campo, valor) => {
@@ -4374,8 +4359,26 @@ export const PedidosC = () => {
     }
   };
 
-  const handleOpenM = () => setOpenM(true);
-  const handleCloseM = () => setOpenM(false);
+  // El panel de productos (a la derecha) solo se ve mientras se edita
+  const panelProductos = openM && editandoEncabezado;
+  const anchoContenido = { xs: "100%", xl: panelProductos ? "100%" : "80%" };
+  // Anchos del encabezado: con el panel al lado queda menos espacio
+  const conPanel = (normal, alLado) =>
+    panelProductos ? { ...normal, ...alLado } : normal;
+  const abrirPanelProductos = () => {
+    setOpenM(true);
+    if (value !== 0) setValue(0); // Detalle Líneas, para ver lo que se agrega
+  };
+  // Lo que ya tiene el pedido, para marcarlo en el panel
+  const articulosDelPedido = useMemo(
+    () =>
+      (productosP || []).map((p) => ({
+        ARTICULO: String(p.ARTICULO || "").trim(),
+        cantped: p.CPed ?? p.CANTIDAD_PEDIDA,
+        PORC_DCTO: p.PORC_DCTO,
+      })),
+    [productosP],
+  );
 
   useEffect(() => {
     const cargarDatosPestaña = () => {
@@ -4853,6 +4856,15 @@ export const PedidosC = () => {
     },
   ];
 
+  // Con el panel de productos al lado: solo lo que cabe y se edita
+  const columnasConPanel = columnsP
+    .filter(
+      (col) => !["Em", "CDesp", "PActual", "DIF", "DISP"].includes(col.field),
+    )
+    .map((col) =>
+      col.field === "DESCRIPCION" ? { ...col, minWidth: 150 } : col,
+    );
+
   const fDate = (value) => {
     if (!value) return "";
 
@@ -5111,6 +5123,7 @@ export const PedidosC = () => {
     if (editandoAntesRef.current && !editandoEncabezado && clienteP?.PEDIDO) {
       borrarBorradorEdicion(clienteP.PEDIDO);
     }
+    if (editandoAntesRef.current && !editandoEncabezado) setOpenM(false);
     editandoAntesRef.current = editandoEncabezado;
   }, [editandoEncabezado, clienteP?.PEDIDO]);
 
@@ -5267,7 +5280,32 @@ export const PedidosC = () => {
           </Box>
         )}
 
-      <Box className="container">
+      <Box
+        className="container"
+        sx={
+          panelProductos
+            ? {
+                // El pedido y, a la derecha, el panel de productos. En
+                // pantallas pequeñas el panel queda arriba
+                display: "grid !important",
+                gridTemplateColumns: {
+                  xs: "minmax(0, 1fr)",
+                  lg: "minmax(0, 58fr) minmax(0, 42fr)",
+                },
+              }
+            : undefined
+        }
+      >
+        {panelProductos && (
+          <PanelProductos
+            articulos={articulosDelPedido}
+            onAgregar={handleProductosSeleccionados}
+            onClose={() => setOpenM(false)}
+            donde="el pedido"
+            editarPrecio
+            sinRepetir
+          />
+        )}
         <Box
           sx={{
             display: "flex",
@@ -5275,12 +5313,16 @@ export const PedidosC = () => {
             alignItems: "center",
             gap: 1,
             p: 2,
+            minWidth: 0,
+            alignSelf: "start",
           }}
         >
           <Box
             sx={{
-              width: { xs: "100%", xl: "80%" },
+              width: anchoContenido,
               display: "flex",
+              // Con el panel al lado los botones bajan si no caben
+              flexWrap: panelProductos ? "wrap" : "nowrap",
               flexDirection: {
                 xs: "column",
                 md: "row",
@@ -5574,7 +5616,7 @@ export const PedidosC = () => {
             </Box>
           </Box>
 
-          <Box sx={{ width: { xs: "100%", xl: "80%" } }}>
+          <Box sx={{ width: anchoContenido }}>
             <Paper
               elevation={3}
               sx={{
@@ -5594,7 +5636,7 @@ export const PedidosC = () => {
                   mb: 0,
                   width: "100%"
                 }}>
-                <Grid size={{ xs: 4, sm: 2 }}>
+                <Grid size={conPanel({ xs: 4, sm: 2 }, { lg: 3 })}>
                   <Typography variant="body1">
                     Estado:
                     <strong style={{ color: "#d32f2f" }}>
@@ -5604,7 +5646,7 @@ export const PedidosC = () => {
                   </Typography>
                 </Grid>
 
-                <Grid size={{ xs: 8, sm: 4 }}>
+                <Grid size={conPanel({ xs: 8, sm: 4 }, { lg: 6 })}>
                   {/* En pantallas medianas la letra baja un poco para que
                       "NO TIENE - AUTORIZADO SISTEMA WEB" quepa en un renglón */}
                   <Typography
@@ -5646,13 +5688,13 @@ export const PedidosC = () => {
                   </Typography>
                 </Grid>
 
-                <Grid size={{ xs: 4, sm: 1.5 }}>
+                <Grid size={conPanel({ xs: 4, sm: 1.5 }, { lg: 3 })}>
                   <Typography variant="body1">
                     Impreso:
                     <strong> {clienteP?.IMPRESONOM || ""}</strong>
                   </Typography>
                 </Grid>
-                <Grid size={{ xs: 2, sm: 1 }}>
+                <Grid size={conPanel({ xs: 2, sm: 1 }, { lg: 3 })}>
                   <Typography variant="body1">
                     Especial:
                     <strong style={{ color: "#d32f2f" }}>
@@ -5661,13 +5703,13 @@ export const PedidosC = () => {
                     </strong>
                   </Typography>
                 </Grid>
-                <Grid size={{ xs: 4, sm: 2 }}>
+                <Grid size={conPanel({ xs: 4, sm: 2 }, { lg: 6 })}>
                   <Typography variant="body1">
                     Fecha:
                     <strong> {fecha || ""}</strong>
                   </Typography>
                 </Grid>
-                <Grid size={{ xs: 4, sm: 1.5 }}>
+                <Grid size={conPanel({ xs: 4, sm: 1.5 }, { lg: 3 })}>
                   <Typography variant="body1">
                     Nro:
                     <strong style={{ color: "#0549f5" }}>
@@ -5677,7 +5719,7 @@ export const PedidosC = () => {
                   </Typography>
                 </Grid>
 
-                <Grid size={{ xs: 12, sm: 4, md: 3 }}>
+                <Grid size={conPanel({ xs: 12, sm: 4, md: 3 }, { lg: 5, xl: 4 })}>
                   <Box
                     sx={{
                       display: "flex",
@@ -5771,7 +5813,7 @@ export const PedidosC = () => {
                   </Box>
                 </Grid>
 
-                <Grid size={{ xs: 12, sm: 8, md: 7 }}>
+                <Grid size={conPanel({ xs: 12, sm: 8, md: 7 }, { lg: 5, xl: 6 })}>
                   <Box
                     sx={{
                       display: "flex",
@@ -6182,7 +6224,7 @@ export const PedidosC = () => {
             sx={{
               display: "flex",
               flexDirection: "column",
-              width: { xs: "100%", xl: "80%" },
+              width: anchoContenido,
             }}
           >
             <Box
@@ -6246,7 +6288,7 @@ export const PedidosC = () => {
                   }
                 />
               </Tabs>
-              {editandoEncabezado && (
+              {editandoEncabezado && !panelProductos && (
                 <Box
                   sx={{
                     position: "absolute",
@@ -6266,7 +6308,7 @@ export const PedidosC = () => {
                       fontSize: 13,
                       whiteSpace: "nowrap",
                     }}
-                    onClick={() => setOpenM(true)}
+                    onClick={abrirPanelProductos}
                     disabled={esRedireccionDesdeCrear || pedidoSinEdicion}
                     startIcon={<AddToPhotosOutlinedIcon fontSize="small" />}
                   >
@@ -6291,7 +6333,7 @@ export const PedidosC = () => {
                   density="compact"
                   rowHeight={44}
                   rows={productosP || []}
-                  columns={columnsP}
+                  columns={panelProductos ? columnasConPanel : columnsP}
                   getRowId={(row) => {
                     if (row.LINEA || row.ID || row.LINEA_ID) {
                       return `${row.ARTICULO}_${
@@ -6608,7 +6650,7 @@ export const PedidosC = () => {
             </CustomTabPanel>
           </Box>
 
-          <Box sx={{ width: { xs: "100%", xl: "80%" } }}>
+          <Box sx={{ width: anchoContenido }}>
             <Paper
               elevation={3}
               sx={{
@@ -6710,7 +6752,7 @@ export const PedidosC = () => {
               flexDirection: "row",
               display: "flex",
               justifyContent: "flex-end",
-              width: { xs: "100%", xl: "80%" },
+              width: anchoContenido,
               gap: 1,
               mt: 2,
               flexWrap: "wrap",
@@ -6731,14 +6773,6 @@ export const PedidosC = () => {
           </Box>
         </Box>
       </Box>
-      <ProductosModal
-        open={openM}
-        onClose={handleCloseM}
-        setOpen={setOpenM}
-        addArticlesToOrder={handleProductosSeleccionados}
-        setSelectedArticles={setProductosSeleccionados}
-        selectedArticles={productosP}
-      />
     </>
   );
 };
