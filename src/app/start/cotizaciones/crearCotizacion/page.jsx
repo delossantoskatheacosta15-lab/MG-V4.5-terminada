@@ -648,7 +648,7 @@ const CrearCotizacion = () => {
       Swal.fire({
         icon: "warning",
         title: "Sin productos",
-        text: "Agrega productos a la cotización antes de crear el pedido",
+        text: "Ingresa productos a la cotización antes de crear el pedido",
       });
       return;
     }
@@ -1363,14 +1363,14 @@ const CrearCotizacion = () => {
               </Tabs>
               {!panelProductos && (
                 <Button
-                  title="Buscar y agregar productos"
+                  title="Buscar e ingresar productos"
                   variant="contained"
                   color="azulFuerte"
                   startIcon={<AddIcon />}
                   onClick={() => setPanelProductos(true)}
                   sx={{ whiteSpace: "nowrap" }}
                 >
-                  Agregar productos
+                  Ingresar productos
                 </Button>
               )}
             </Box>
@@ -1395,13 +1395,13 @@ const CrearCotizacion = () => {
                     }}
                   >
                     <Typography variant="h6" gutterBottom>
-                      Aún no se han agregado productos.
+                      Aún no se han ingresado productos.
                     </Typography>
                     <Typography variant="body1">
-                      Usa el botón &quot;Agregar productos&quot; para comenzar.
+                      Usa el botón &quot;Ingresar productos&quot; para comenzar.
                     </Typography>
                     <Button
-                      title="Buscar y agregar productos"
+                      title="Buscar e ingresar productos"
                       variant="contained"
                       startIcon={<AddIcon />}
                       sx={{
@@ -1411,7 +1411,7 @@ const CrearCotizacion = () => {
                       }}
                       onClick={() => setPanelProductos(true)}
                     >
-                      Agregar productos
+                      Ingresar productos
                     </Button>
                   </Box>
                 ) : (

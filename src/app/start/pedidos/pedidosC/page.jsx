@@ -6292,7 +6292,7 @@ export const PedidosC = () => {
               </Tabs>
               {editandoEncabezado && !panelProductos && (
                 <Button
-                  title="Agregar productos al pedido"
+                  title="Ingresar productos al pedido"
                   variant="contained"
                   color="azulFuerte"
                   sx={{ whiteSpace: "nowrap" }}

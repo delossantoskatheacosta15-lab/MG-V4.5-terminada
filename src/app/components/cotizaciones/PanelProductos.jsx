@@ -395,8 +395,8 @@ export default function PanelProductos({
           size="small"
           color="primary"
           disabled={bloqueado(row.ARTICULO)}
-          title={`Agregar ${row.ARTICULO}`}
-          aria-label={`Agregar ${row.ARTICULO}`}
+          title={`Ingresar ${row.ARTICULO}`}
+          aria-label={`Ingresar ${row.ARTICULO}`}
           onClick={() => {
             const escrito = pendientes[row.ARTICULO];
             // Sin cantidad escrita se agrega 1
@@ -428,7 +428,7 @@ export default function PanelProductos({
     <Paper
       elevation={3}
       component="section"
-      aria-label="Agregar productos"
+      aria-label="Ingresar productos"
       sx={{
         boxShadow: 4,
         p: 2,
@@ -451,16 +451,16 @@ export default function PanelProductos({
           component="h2"
           sx={{ fontSize: "1rem", fontWeight: 700, flex: 1 }}
         >
-          AGREGAR PRODUCTOS
+          INGRESAR PRODUCTOS
         </Typography>
         <Button
           variant="contained"
           startIcon={<AddIcon />}
           disabled={listos.length === 0}
           onClick={() => agregar(listos)}
-          title="Agregar lo que escribiste"
+          title="Ingresar lo que escribiste"
         >
-          {listos.length > 1 ? `Agregar (${listos.length})` : "Agregar"}
+          {listos.length > 1 ? `Ingresar (${listos.length})` : "Ingresar"}
         </Button>
         <Tooltip title="Cerrar productos">
           <Button
