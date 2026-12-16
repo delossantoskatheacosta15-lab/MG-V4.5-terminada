@@ -8,7 +8,7 @@ import {
   useGridApiRef,
 } from "@mui/x-data-grid";
 import DeleteIcon from "@mui/icons-material/Delete";
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import Swal from "sweetalert2";
 import { Box, CircularProgress, Typography } from "@mui/material";
 
@@ -25,6 +25,9 @@ const ProductosGrid = ({
   mostrarDescuentoFinanciero = false,
   // Solo Crear Cotización: columna SUBTOTAL por línea, al lado de EXIST_REAL
   mostrarSubtotal = false,
+  // Solo Crear Cotización con el panel de productos al lado: menos columnas,
+  // y al agregar un producto se pasa a la página donde quedó
+  compacta = false,
 }) => {
   const formatoMiles = (valor) =>
     Math.round(Number(valor) || 0).toLocaleString("es-CO", {
@@ -112,6 +115,18 @@ const ProductosGrid = ({
     },
     [apiRef],
   );
+
+  const cantidadAnteriorRef = useRef(selectedArticles.length);
+  useEffect(() => {
+    const aumento = selectedArticles.length > cantidadAnteriorRef.current;
+    cantidadAnteriorRef.current = selectedArticles.length;
+    if (!compacta || !aumento) return;
+    const api = apiRef.current;
+    const pageSize = api?.state?.pagination?.paginationModel?.pageSize;
+    if (pageSize) {
+      api.setPage(Math.floor((selectedArticles.length - 1) / pageSize));
+    }
+  }, [selectedArticles.length, compacta, apiRef]);
 
   // COLUMNAS
   const orderColumns = [
@@ -264,13 +279,33 @@ const ProductosGrid = ({
     },
   ];
 
+  const columnasCompactas = {
+    ARTICULO: { width: 78 },
+    DESCRIPCION: { flex: 1, minWidth: 120 },
+    cantped: { width: 58 },
+    PRECIO: { width: 80 },
+    PORC_DCTO: { width: 70 },
+    DESC_FINANCIERO: { width: 86 },
+    SUBTOTAL_LINEA: { width: 94 },
+    actions: { width: 44, headerName: "" },
+  };
+  const columnas = compacta
+    ? orderColumns
+        .filter((col) => columnasCompactas[col.field])
+        .map((col) => ({
+          ...col,
+          ...columnasCompactas[col.field],
+          disableColumnMenu: true,
+        }))
+    : orderColumns;
+
   return (
     <Box sx={{ width: "100%", height: "auto" }}>
       <DataGrid
         apiRef={apiRef}
         density="compact"
         rows={cargando ? [] : selectedArticles}
-        columns={orderColumns}
+        columns={columnas}
         loading={cargando}
         editMode="cell"
         autoHeight
@@ -282,6 +317,15 @@ const ProductosGrid = ({
           "& .MuiDataGrid-columnHeaderTitle": {
             fontWeight: "bold",
           },
+          ...(compacta && {
+            "& .MuiDataGrid-columnHeaderTitle": {
+              fontWeight: "bold",
+              fontSize: "0.76rem",
+            },
+            "& .MuiDataGrid-cell, & .MuiDataGrid-columnHeader": {
+              px: "6px !important",
+            },
+          }),
           width: "100%",
           "& .MuiDataGrid-cell:focus-within input": {
             backgroundColor: "#e3f2fd",

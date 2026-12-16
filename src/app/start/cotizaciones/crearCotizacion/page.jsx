@@ -26,7 +26,7 @@ import Banner from "@/app/components/banner/Banner";
 import { useAuth } from "@/context/authContext";
 import UseImportoExcel from "@/app/hooks/useImportoExcel";
 import ClientesModal from "@/app/components/modals/ClientesModal";
-import ProductosModal from "@/app/components/modals/ProductosModal";
+import PanelProductos from "@/app/components/cotizaciones/PanelProductos";
 import ClienteInfo from "@/app/components/clienteInfo/ClienteInfo";
 import { crearPedidoConProductos } from "@/app/utils/crearPedidoConProductos";
 import {
@@ -147,7 +147,6 @@ const completarConBaseDeDatos = async (articulos, filasExcel) => {
 };
 
 const CrearCotizacion = () => {
-  const inputRef = useRef(null);
   const router = useRouter();
   const { cliente } = useAuth();
   const isSmallScreen = useMediaQuery("(max-width: 600px)");
@@ -159,8 +158,8 @@ const CrearCotizacion = () => {
   const [totalRaw, setTotalRaw] = useState(0);
   const [cargando, setCargando] = useState(true);
   const [openClientModal, setOpenClientModal] = useState(false);
-  const [openProductModal, setOpenProductModal] = useState(false);
-  const [quantities, setQuantities] = useState({});
+  // Panel de productos al lado de la cotización
+  const [panelProductos, setPanelProductos] = useState(false);
   const [selectedArticles, setSelectedArticles] = useState([]);
   const [selectedClient, setSelectedClient] = useState(cliente?.[0] || {});
   const [tabValue, setTabValue] = useState(0);
@@ -267,12 +266,6 @@ const CrearCotizacion = () => {
   };
 
   useEffect(() => {
-    if (openProductModal && !cargando && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [openProductModal, cargando]);
-
-  useEffect(() => {
     if (cliente?.[0] && !selectedClient?.NOMBRE) {
       setSelectedClient(cliente[0]);
     }
@@ -280,25 +273,6 @@ const CrearCotizacion = () => {
 
   const handleOpenClientModal = () => setOpenClientModal(true);
   const handleCloseClientModal = () => setOpenClientModal(false);
-  const handleOpenProductModal = () => setOpenProductModal(true);
-  const handleCloseProductModal = () => {
-    Swal.fire({
-      title: "¿Cerrar sin guardar?",
-      text: "Si cierras ahora, no se guardarán los productos seleccionados.",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#d32f2f",
-      cancelButtonColor: "#37474f",
-      confirmButtonText: "Sí, cerrar",
-      cancelButtonText: "Cancelar",
-      focusCancel: true,
-    }).then((result) => {
-      if (result.isConfirmed) {
-        setOpenProductModal(false);
-        setQuantities({});
-      }
-    });
-  };
 
   const handleSelectClient = useCallback(
     async (clientSelected) => {
@@ -503,8 +477,6 @@ const CrearCotizacion = () => {
       return updatedArticles;
     });
 
-    setQuantities({});
-    setOpenProductModal(false);
   }, []);
 
   const calculateTotals = useCallback((articles) => {
@@ -1088,23 +1060,85 @@ const CrearCotizacion = () => {
     }
   };
 
+  // Con el panel abierto, título y valor en un solo renglón
+  const estiloTotal = panelProductos
+    ? { display: "flex", alignItems: "center", gap: 1 }
+    : { textAlign: "right" };
+
+  // Con el panel de productos abierto van al final, para que las líneas y el
+  // total queden a la vista
+  const observaciones = (
+    <Paper
+      elevation={3}
+      sx={{
+        padding: 2,
+        flex: 1,
+        minWidth: { xs: "100%", sm: 0 },
+        display: "flex",
+        flexDirection: "column",
+        boxShadow: 4,
+        my: 1,
+        gap: 1,
+      }}
+    >
+      <TextField
+        label="Observaciones"
+        size="small"
+        multiline
+        minRows={2}
+        value={notas}
+        onChange={(e) => setNotas(e.target.value)}
+        variant="outlined"
+        fullWidth
+        slotProps={{
+          input: {
+            sx: { alignItems: "start" },
+          }
+        }}
+      />
+    </Paper>
+  );
+
   return (
     <>
       <Banner />
 
       <Box
         sx={{
-          display: "flex",
-          flexDirection: "column",
+          display: "grid",
+          // Con el panel abierto: productos a la izquierda y la cotización a
+          // la derecha. En pantallas pequeñas, uno encima del otro.
+          gridTemplateColumns: {
+            xs: "minmax(0, 1fr)",
+            lg: panelProductos
+              ? "minmax(0, 42fr) minmax(0, 58fr)"
+              : "minmax(0, 1fr)",
+          },
+          alignItems: "start",
           gap: 1,
           px: 2,
           py: 3,
           width: "100%",
         }}
       >
+        {panelProductos && (
+          <PanelProductos
+            articulos={selectedArticles}
+            onAgregar={addArticlesToOrder}
+            onClose={() => setPanelProductos(false)}
+          />
+        )}
         <Box
           sx={{
-            width: { xs: "100%", md: "80%" },
+            display: "flex",
+            flexDirection: "column",
+            gap: 1,
+            minWidth: 0,
+          }}
+        >
+        <Box
+          sx={{
+            width: { xs: "100%", md: panelProductos ? "100%" : "80%" },
             display: "flex",
             mx: "auto",
             flexDirection: {
@@ -1149,23 +1183,25 @@ const CrearCotizacion = () => {
               },
             }}
           >
-            <Button
-              title="Seleccionar Productos"
-              aria-label="Seleccionar Productos"
-              variant="contained"
-              startIcon={<AddIcon />}
-              sx={{
-                minHeight: "36px",
-                height: "auto",
-                padding: "6px 16px",
-                whiteSpace: "normal",
-                wordBreak: "break-word",
-                width: "auto",
-              }}
-              onClick={handleOpenProductModal}
-            >
-              Productos
-            </Button>
+            {!panelProductos && (
+              <Button
+                title="Seleccionar Productos"
+                aria-label="Seleccionar Productos"
+                variant="contained"
+                startIcon={<AddIcon />}
+                sx={{
+                  minHeight: "36px",
+                  height: "auto",
+                  padding: "6px 16px",
+                  whiteSpace: "normal",
+                  wordBreak: "break-word",
+                  width: "auto",
+                }}
+                onClick={() => setPanelProductos(true)}
+              >
+                Productos
+              </Button>
+            )}
 
             <UseImportoExcel
               onImportData={handleImportData}
@@ -1235,7 +1271,7 @@ const CrearCotizacion = () => {
 
         <Box
           sx={{
-            width: { xs: "100%", md: "80%" },
+            width: { xs: "100%", md: panelProductos ? "100%" : "80%" },
             display: "flex",
             // Cliente a todo el ancho y Observaciones debajo
             flexDirection: "column",
@@ -1250,12 +1286,22 @@ const CrearCotizacion = () => {
             tiposPedido={tiposPedido}
             // Todo en una fila: NIT, nombre, dirección, tipo de pedido y GUARDAR
             enUnaFila
-            anchos={{
-              nit: { sm: 4, lg: 1.5 },
-              nombre: { sm: 8, lg: 3 },
-              direccion: { sm: 5, lg: 3 },
-              tipoPedido: { sm: 7, lg: 4.5 },
-            }}
+            anchos={
+              panelProductos
+                ? {
+                    // Con el panel abierto, en dos filas
+                    nit: { sm: 4 },
+                    nombre: { sm: 8 },
+                    direccion: { sm: 5 },
+                    tipoPedido: { sm: 7 },
+                  }
+                : {
+                    nit: { sm: 4, lg: 1.5 },
+                    nombre: { sm: 8, lg: 3 },
+                    direccion: { sm: 5, lg: 3 },
+                    tipoPedido: { sm: 7, lg: 4.5 },
+                  }
+            }
             selectedOrderType={selectedOrderType}
             handleSelectOrderType={handleSelectOrderType}
             accionTipoPedido={
@@ -1316,40 +1362,12 @@ const CrearCotizacion = () => {
             }
           />
 
-          <Paper
-            elevation={3}
-            sx={{
-              padding: 2,
-              flex: 1,
-              minWidth: { xs: "100%", sm: 0 },
-              display: "flex",
-              flexDirection: "column",
-              boxShadow: 4,
-              my: 1,
-              gap: 1,
-            }}
-          >
-            <TextField
-              label="Observaciones"
-              size="small"
-              multiline
-              minRows={2}
-              value={notas}
-              onChange={(e) => setNotas(e.target.value)}
-              variant="outlined"
-              fullWidth
-              slotProps={{
-                input: {
-                  sx: { alignItems: "start" },
-                }
-              }}
-            />
-          </Paper>
+          {!panelProductos && observaciones}
         </Box>
 
         <Box
           sx={{
-            width: { xs: "100%", md: "80%" },
+            width: { xs: "100%", md: panelProductos ? "100%" : "80%" },
             display: "flex",
             mx: "auto",
             px: 2,
@@ -1411,7 +1429,7 @@ const CrearCotizacion = () => {
                         whiteSpace: "normal",
                         wordBreak: "break-word",
                       }}
-                      onClick={handleOpenProductModal}
+                      onClick={() => setPanelProductos(true)}
                     >
                       Agregar Productos
                     </Button>
@@ -1424,6 +1442,7 @@ const CrearCotizacion = () => {
                     calculateTotals={calculateTotals}
                     mostrarDescuentoFinanciero
                     mostrarSubtotal
+                    compacta={panelProductos}
                     onProductDeleted={() => {
                       Swal.fire({
                         icon: "success",
@@ -1445,16 +1464,22 @@ const CrearCotizacion = () => {
 
         <Box
           sx={{
-            width: { xs: "100%", md: "80%" },
+            width: { xs: "100%", md: panelProductos ? "100%" : "80%" },
             display: "flex",
             mx: "auto",
             px: 2,
+            // Con el panel al lado, el total siempre a la vista
+            ...(panelProductos && {
+              position: { lg: "sticky" },
+              bottom: { lg: 8 },
+              zIndex: 2,
+            }),
           }}
         >
           <Paper
             elevation={3}
             sx={{
-              padding: 2,
+              padding: panelProductos ? 1 : 2,
               display: "flex",
               justifyContent: "flex-end",
               alignItems: "center",
@@ -1473,7 +1498,7 @@ const CrearCotizacion = () => {
                 width: "100%",
               }}
             >
-              <Box sx={{ textAlign: "right" }}>
+              <Box sx={estiloTotal}>
                 <Typography
                   variant="body1"
                   sx={{ fontSize: 16, fontWeight: "bold" }}
@@ -1484,7 +1509,7 @@ const CrearCotizacion = () => {
                   {subTotal.toLocaleString("es-CO")}
                 </Typography>
               </Box>
-              <Box sx={{ textAlign: "right" }}>
+              <Box sx={estiloTotal}>
                 <Typography
                   variant="body1"
                   sx={{ fontSize: 16, fontWeight: "bold" }}
@@ -1502,17 +1527,11 @@ const CrearCotizacion = () => {
             </Box>
           </Paper>
         </Box>
+          {panelProductos && (
+            <Box sx={{ px: 2 }}>{observaciones}</Box>
+          )}
+        </Box>
       </Box>
-
-      <ProductosModal
-        open={openProductModal}
-        onClose={handleCloseProductModal}
-        setOpen={setOpenProductModal}
-        addArticlesToOrder={addArticlesToOrder}
-        setSelectedArticles={setSelectedArticles}
-        setSubTotal={setSubTotal}
-        setTotal={setTotal}
-      />
 
       <ClientesModal
         open={openClientModal}
