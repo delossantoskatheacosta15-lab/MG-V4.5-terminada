@@ -1424,15 +1424,6 @@ const CrearCotizacion = () => {
                     mostrarDescuentoFinanciero
                     mostrarSubtotal
                     compacta={panelProductos}
-                    onProductDeleted={() => {
-                      Swal.fire({
-                        icon: "success",
-                        title: "Producto eliminado",
-                        text: "El producto se eliminó correctamente",
-                        timer: 1500,
-                        showConfirmButton: false,
-                      });
-                    }}
                   />
                 )}
               </Box>

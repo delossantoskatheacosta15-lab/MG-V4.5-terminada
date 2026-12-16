@@ -19,7 +19,6 @@ const ProductosGrid = ({
   calculateTotals = () => {},
   cargando = false,
   errorCarga = false,
-  onProductDeleted,
   // Solo Crear Cotización: columna DESC. FINANCIERO (de cada línea), al
   // lado de %DESC
   mostrarDescuentoFinanciero = false,
@@ -52,16 +51,12 @@ const ProductosGrid = ({
           setSelectedArticles((prevArticles) => {
             const updated = prevArticles.filter((row) => row.id !== articuloId);
             calculateTotals(updated);
-
-            if (onProductDeleted) {
-              onProductDeleted();
-            }
             return updated;
           });
         }
       });
     },
-    [setSelectedArticles, calculateTotals, onProductDeleted],
+    [setSelectedArticles, calculateTotals],
   );
 
   // Mientras se edita CANT, PRECIO o %DESC, las flechas ↑ ↓ (y Enter, hacia
