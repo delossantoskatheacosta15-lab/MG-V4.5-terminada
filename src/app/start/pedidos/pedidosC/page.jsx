@@ -5876,7 +5876,22 @@ export const PedidosC = () => {
                       </Typography>
                     </AccordionSummary>
 
-                    <AccordionDetails sx={{ p: 3 }}>
+                    <AccordionDetails
+                      sx={{
+                        p: 3,
+                        // Sin editar, los campos siguen bloqueados pero se
+                        // leen con la letra normal (no en gris clarito)
+                        ...(!editandoEncabezado && {
+                          "& .MuiInputBase-input.Mui-disabled": {
+                            color: "text.primary",
+                            WebkitTextFillColor: "#000000",
+                          },
+                          "& .MuiInputLabel-root.Mui-disabled": {
+                            color: "text.secondary",
+                          },
+                        }),
+                      }}
+                    >
                       <Grid container spacing={1} sx={{
                         alignItems: "center"
                       }}>
