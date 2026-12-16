@@ -1365,11 +1365,12 @@ const CrearCotizacion = () => {
                 <Button
                   title="Buscar y agregar productos"
                   variant="contained"
+                  color="azulFuerte"
                   startIcon={<AddIcon />}
                   onClick={() => setPanelProductos(true)}
                   sx={{ whiteSpace: "nowrap" }}
                 >
-                  Agregar pedidos
+                  Agregar productos
                 </Button>
               )}
             </Box>
@@ -1397,11 +1398,12 @@ const CrearCotizacion = () => {
                       Aún no se han agregado productos.
                     </Typography>
                     <Typography variant="body1">
-                      Usa el botón &quot;Agregar pedidos&quot; para comenzar.
+                      Usa el botón &quot;Agregar productos&quot; para comenzar.
                     </Typography>
                     <Button
                       title="Buscar y agregar productos"
                       variant="contained"
+                      color="azulFuerte"
                       startIcon={<AddIcon />}
                       sx={{
                         mt: 2,
@@ -1410,7 +1412,7 @@ const CrearCotizacion = () => {
                       }}
                       onClick={() => setPanelProductos(true)}
                     >
-                      Agregar pedidos
+                      Agregar productos
                     </Button>
                   </Box>
                 ) : (
