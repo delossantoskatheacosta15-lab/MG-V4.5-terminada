@@ -1403,7 +1403,6 @@ const CrearCotizacion = () => {
                     <Button
                       title="Buscar y agregar productos"
                       variant="contained"
-                      color="azulFuerte"
                       startIcon={<AddIcon />}
                       sx={{
                         mt: 2,
