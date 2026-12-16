@@ -867,23 +867,6 @@ const CrearPedido = () => {
             }}
           >
             <Button
-              title="Seleccionar Cliente"
-              aria-label="Seleccionar Cliente"
-              onClick={handleOpenClientModal}
-              variant="contained"
-              color="azul"
-              startIcon={<SearchIcon />}
-              sx={{
-                minHeight: "36px",
-                height: "auto",
-                padding: "6px 16px",
-              }}
-            >
-              Cliente
-            </Button>
-
-
-            <Button
               title="Agregar Productos"
               variant="contained"
               startIcon={<AddIcon />}
@@ -946,7 +929,7 @@ const CrearPedido = () => {
         <Box
           sx={{
             width: { xs: "100%", md: "80%" },
-            height: 205,
+            minHeight: 205,
             display: "flex",
             flexDirection: {
               xs: "column",
@@ -963,6 +946,19 @@ const CrearPedido = () => {
             tiposPedido={tiposPedido}
             selectedOrderType={selectedOrderType}
             handleSelectOrderType={handleSelectOrderType}
+            accionTitulo={
+              <Button
+                title="Seleccionar Cliente"
+                aria-label="Seleccionar Cliente"
+                onClick={handleOpenClientModal}
+                variant="contained"
+                color="azulFuerte"
+                startIcon={<SearchIcon />}
+                sx={{ whiteSpace: "nowrap" }}
+              >
+                Cliente
+              </Button>
+            }
             direccionEmbarque={direccionEmbarque}
             setDireccionEmbarque={setDireccionEmbarque}
             direccionesEmbarque={direccionesEmbarque}
