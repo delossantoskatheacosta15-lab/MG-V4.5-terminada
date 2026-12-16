@@ -258,11 +258,12 @@ const columnsP = [
       const cellStyle = {
         color:
           AUTORIZADO === "APROBADO"
-            ? "#00ff00"
+            ? "#008000"
             : AUTORIZADO === "RETENIDO"
             ? "#d32f2f"
             : "#000000",
         backgroundColor: "transparent",
+        fontSize: "inherit",
         display: "flex",
         alignItems: "center",
         height: "100%",
