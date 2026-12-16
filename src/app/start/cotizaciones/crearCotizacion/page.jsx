@@ -668,7 +668,7 @@ const CrearCotizacion = () => {
     creandoPedidoRef.current = true;
     setOpenTipoPedido(false);
     setCreandoPedido(true);
-    guardarCotizacion({ silencioso: true });
+    const { id: idCotizacion } = guardarCotizacion({ silencioso: true });
     Swal.fire({
       title: "Creando pedido...",
       text: tipo.nombre,
@@ -689,11 +689,22 @@ const CrearCotizacion = () => {
       sessionStorage.setItem(`volverA:${idPedido}`, "cotizaciones");
       localStorage.removeItem("cotizacionTemp");
       localStorage.removeItem("clienteTemp");
+      // Ya es un pedido: sale de la lista de cotizaciones. Si los productos no
+      // quedaron en el pedido se conserva, para no perderlos
+      if (lineasOk) {
+        const guardadas = JSON.parse(
+          localStorage.getItem("cotizaciones") || "[]",
+        );
+        localStorage.setItem(
+          "cotizaciones",
+          JSON.stringify(guardadas.filter((c) => c.id !== idCotizacion)),
+        );
+      }
       if (!lineasOk) {
         await Swal.fire({
           icon: "warning",
           title: "Pedido creado sin productos",
-          text: `El pedido ${idPedido} se creó, pero no se pudieron guardar los productos de la cotización. Agrégalos con "Ingresar productos".`,
+          text: `El pedido ${idPedido} se creó, pero no se pudieron guardar los productos de la cotización. Agrégalos con "Ingresar productos". La cotización sigue en la lista.`,
           confirmButtonText: "Ir al pedido",
         });
       }
@@ -1157,26 +1168,6 @@ const CrearCotizacion = () => {
               },
             }}
           >
-            {!panelProductos && (
-              <Button
-                title="Seleccionar Productos"
-                aria-label="Seleccionar Productos"
-                variant="contained"
-                startIcon={<AddIcon />}
-                sx={{
-                  minHeight: "36px",
-                  height: "auto",
-                  padding: "6px 16px",
-                  whiteSpace: "normal",
-                  wordBreak: "break-word",
-                  width: "auto",
-                }}
-                onClick={() => setPanelProductos(true)}
-              >
-                Productos
-              </Button>
-            )}
-
             <UseImportoExcel
               onImportData={handleImportData}
               editMode={true}
@@ -1318,8 +1309,7 @@ const CrearCotizacion = () => {
                 aria-label="Seleccionar Cliente"
                 onClick={handleOpenClientModal}
                 variant="contained"
-                color="azul"
-                size="small"
+                color="azulFuerte"
                 startIcon={<SearchIcon />}
                 sx={{
                   whiteSpace: "nowrap",
@@ -1351,16 +1341,38 @@ const CrearCotizacion = () => {
               boxShadow: 4,
             }}
           >
-            <Tabs
-              value={tabValue}
-              onChange={handleTabChange}
-              aria-label="Pestañas del pedido"
-              variant="scrollable"
-              scrollButtons="auto"
+            <Box
+              sx={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                columnGap: 2,
+                rowGap: 1,
+              }}
             >
-              <Tab label="Detalle líneas" {...a11yProps(0)} />
-              <Tab label="Detalles del cliente" {...a11yProps(1)} />
-            </Tabs>
+              <Tabs
+                value={tabValue}
+                onChange={handleTabChange}
+                aria-label="Pestañas del pedido"
+                variant="scrollable"
+                scrollButtons="auto"
+                sx={{ maxWidth: "100%" }}
+              >
+                <Tab label="Detalle líneas" {...a11yProps(0)} />
+                <Tab label="Detalles del cliente" {...a11yProps(1)} />
+              </Tabs>
+              {!panelProductos && (
+                <Button
+                  title="Buscar y agregar productos"
+                  variant="contained"
+                  startIcon={<AddIcon />}
+                  onClick={() => setPanelProductos(true)}
+                  sx={{ whiteSpace: "nowrap" }}
+                >
+                  Agregar pedidos
+                </Button>
+              )}
+            </Box>
 
             <TabPanel value={tabValue} index={0}>
               <Box
@@ -1385,11 +1397,10 @@ const CrearCotizacion = () => {
                       Aún no se han agregado productos.
                     </Typography>
                     <Typography variant="body1">
-                      Usa el botón &quot;Agregar Productos&quot; para comenzar.
+                      Usa el botón &quot;Agregar pedidos&quot; para comenzar.
                     </Typography>
                     <Button
-                      title="Seleccionar Productos"
-                      aria-label="Seleccionar Productos"
+                      title="Buscar y agregar productos"
                       variant="contained"
                       startIcon={<AddIcon />}
                       sx={{
@@ -1399,7 +1410,7 @@ const CrearCotizacion = () => {
                       }}
                       onClick={() => setPanelProductos(true)}
                     >
-                      Agregar Productos
+                      Agregar pedidos
                     </Button>
                   </Box>
                 ) : (

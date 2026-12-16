@@ -44,6 +44,13 @@ const baseTheme = createTheme({
       dark: "#c6dcf2",
       contrastText: "#1d4f82",
     },
+    // Botón fuerte en azul oscuro (Cliente en Crear Cotización): color="azulFuerte"
+    azulFuerte: {
+      main: "#1d4f82",
+      light: "#3f6f9f",
+      dark: "#153b62",
+      contrastText: "#ffffff",
+    },
     // Botones de apoyo (Actualizar, Volver, Cancelar): color="neutro"
     neutro: {
       main: "#37474f",
