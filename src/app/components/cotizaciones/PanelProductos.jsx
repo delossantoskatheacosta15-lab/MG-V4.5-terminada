@@ -326,7 +326,9 @@ export default function PanelProductos({
         flexDirection: "column",
         gap: 1.5,
         minWidth: 0,
-        // Al lado: siempre a la vista, del alto de la pantalla
+        // Al lado: a la derecha, siempre a la vista, del alto de la pantalla.
+        // En pantallas pequeñas queda arriba de la cotización
+        order: { lg: 1 },
         position: { lg: "sticky" },
         top: { lg: 16 },
         height: { xs: 460, lg: "calc(100vh - 120px)" },

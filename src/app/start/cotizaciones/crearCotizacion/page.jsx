@@ -1111,7 +1111,7 @@ const CrearCotizacion = () => {
           gridTemplateColumns: {
             xs: "minmax(0, 1fr)",
             lg: panelProductos
-              ? "minmax(0, 42fr) minmax(0, 58fr)"
+              ? "minmax(0, 58fr) minmax(0, 42fr)"
               : "minmax(0, 1fr)",
           },
           alignItems: "start",
