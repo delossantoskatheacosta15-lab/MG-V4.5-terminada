@@ -88,8 +88,33 @@ const formatoNumero = (
 
 // Estado de la búsqueda para poder volver desde el pedido (con la "✖" de
 // pedidosC o con la flecha "atrás" del navegador) tal como se dejó: criterio, texto, artículo, pestaña y datos ya cargados.
+//
+// En el historial del navegador la búsqueda es un paso aparte (?volver=1):
+// pedido -> atrás -> la búsqueda -> atrás -> la pantalla vacía.
 const CLAVE_ESTADO_BUSQUEDA = "buscarProdEstado";
+const MARCA_BUSQUEDA = "?volver=1";
 let guardarEstadoBusqueda = () => {};
+// Al recargar con F5 la pantalla abre vacía, como siempre
+let primeraVez = true;
+
+const enBuscarProductos = () =>
+  window.location.pathname.includes("/buscarProd");
+const hayMarcaBusqueda = () =>
+  new URLSearchParams(window.location.search).get("volver") === "1";
+const seRecargoEstaPantalla = () => {
+  const entrada = performance.getEntriesByType("navigation")[0];
+  return entrada?.type === "reload" && entrada.name.includes("/buscarProd");
+};
+const ponerMarcaBusqueda = () => {
+  if (enBuscarProductos() && !hayMarcaBusqueda()) {
+    window.history.pushState(null, "", MARCA_BUSQUEDA);
+  }
+};
+const quitarMarcaBusqueda = () => {
+  if (enBuscarProductos() && hayMarcaBusqueda()) {
+    window.history.replaceState(null, "", window.location.pathname);
+  }
+};
 
 // Número de pedido como link a la pantalla del pedido (igual que en las demás pantallas)
 const renderLinkPedido = (params) => {
@@ -109,12 +134,6 @@ const renderLinkPedido = (params) => {
       onClick={(event) => {
         event.stopPropagation();
         guardarEstadoBusqueda();
-        // Deja marcada esta página en el historial: la flecha "atrás" del
-        // navegador vuelve a ?volver=1 y se restaura la búsqueda. (Con Ctrl o
-        // Shift el pedido se abre aparte y esta pantalla no cambia.)
-        if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
-          window.history.replaceState(null, "", "?volver=1");
-        }
       }}
       style={{ color: "#00796b", fontWeight: 600, textDecoration: "underline" }}
     >
@@ -385,6 +404,7 @@ const BuscarProductos = () => {
   const [errorBusqueda, setErrorBusqueda] = useState(false);
   const theme = useTheme();
   const textFieldRef = useRef(null);
+  const guardarRef = useRef(() => {});
   // Consultas en curso, para cancelarlas al cambiar de producto o salir
   const consultasRef = useRef({ pedidos: null, facturas: null });
 
@@ -399,6 +419,7 @@ const BuscarProductos = () => {
   // Guardar la búsqueda actual antes de abrir un pedido
   useEffect(() => {
     guardarEstadoBusqueda = () => {
+      if (productos.length === 0) return; // nada que recordar
       const estado = {
         criterio, valorBusqueda, productos, seleccionarArticulo,
         value, pedidos, facturas, busquedaRealizada,
@@ -423,43 +444,15 @@ const BuscarProductos = () => {
           );
         } catch {
           // Sin espacio: al volver se mostrará la búsqueda vacía
+          sessionStorage.removeItem(CLAVE_ESTADO_BUSQUEDA);
         }
       }
     };
+    guardarRef.current = guardarEstadoBusqueda;
     return () => {
       guardarEstadoBusqueda = () => {};
     };
   }, [criterio, valorBusqueda, productos, seleccionarArticulo, value, pedidos, facturas, busquedaRealizada, cargandoPedidos, cargandoFacturas]);
-
-  // Al volver desde el pedido (?volver=1), restaurar la búsqueda
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("volver") !== "1") return;
-    window.history.replaceState(null, "", window.location.pathname);
-
-    const guardado = sessionStorage.getItem(CLAVE_ESTADO_BUSQUEDA);
-    if (!guardado) return;
-    try {
-      const estado = JSON.parse(guardado);
-      setCriterio(estado.criterio || "CODIGO");
-      setValorBusqueda(estado.valorBusqueda || "");
-      setProductos(Array.isArray(estado.productos) ? estado.productos : []);
-      setSeleccionarArticulo(estado.seleccionarArticulo || "");
-      setPedidos(Array.isArray(estado.pedidos) ? estado.pedidos : []);
-      setFacturas(Array.isArray(estado.facturas) ? estado.facturas : []);
-      setBusquedaRealizada(Boolean(estado.busquedaRealizada));
-      setValue(Number(estado.value) || 0);
-      // Con espera: en desarrollo React monta la pantalla dos veces y la
-      // primera vez cancelaría la consulta
-      setTimeout(() => {
-        (estado.faltan || []).forEach((tipo) =>
-          cargarDetalle(tipo, estado.seleccionarArticulo?.ARTICULO),
-        );
-      }, 0);
-    } catch {
-      sessionStorage.removeItem(CLAVE_ESTADO_BUSQUEDA);
-    }
-  }, []);
 
   const options = [{ label: "CODIGO" }, { label: "REFERENCIA" }];
 
@@ -527,6 +520,7 @@ const BuscarProductos = () => {
         setProductos(productosFiltrados);
 
         if (productosFiltrados.length > 0) {
+          ponerMarcaBusqueda();
           escogerArticulo(productosFiltrados[0]);
           setValue(0);
           //Evitar dejar console.log() en produccion
@@ -604,6 +598,7 @@ const BuscarProductos = () => {
         }
 
         setProductos(datos);
+        ponerMarcaBusqueda();
         escogerArticulo(datos[0]);
         setValue(0);
       }
@@ -709,6 +704,83 @@ const BuscarProductos = () => {
   const reintentarSiFallo = (tipo, fallo) => {
     if (fallo) cargarDetalle(tipo, seleccionarArticulo?.ARTICULO);
   };
+
+  const limpiarBusqueda = () => {
+    setValorBusqueda("");
+    setProductos([]);
+    setBusquedaRealizada(false);
+    escogerArticulo(null);
+    setValue(0); // Reiniciar pestaña
+  };
+
+  const restaurarBusqueda = () => {
+    const guardado = sessionStorage.getItem(CLAVE_ESTADO_BUSQUEDA);
+    if (!guardado) {
+      quitarMarcaBusqueda();
+      return;
+    }
+    try {
+      const estado = JSON.parse(guardado);
+      setCriterio(estado.criterio || "CODIGO");
+      setValorBusqueda(estado.valorBusqueda || "");
+      setProductos(Array.isArray(estado.productos) ? estado.productos : []);
+      setSeleccionarArticulo(estado.seleccionarArticulo || "");
+      setPedidos(Array.isArray(estado.pedidos) ? estado.pedidos : []);
+      setFacturas(Array.isArray(estado.facturas) ? estado.facturas : []);
+      setBusquedaRealizada(Boolean(estado.busquedaRealizada));
+      setValue(Number(estado.value) || 0);
+      // Con espera: en desarrollo React monta la pantalla dos veces y la
+      // primera vez cancelaría la consulta
+      setTimeout(() => {
+        (estado.faltan || []).forEach((tipo) =>
+          cargarDetalle(tipo, estado.seleccionarArticulo?.ARTICULO),
+        );
+      }, 0);
+    } catch {
+      sessionStorage.removeItem(CLAVE_ESTADO_BUSQUEDA);
+      quitarMarcaBusqueda();
+    }
+  };
+
+  useEffect(() => {
+    // Al entrar: si se vuelve a una búsqueda, queda como estaba
+    if (hayMarcaBusqueda()) {
+      if (primeraVez && seRecargoEstaPantalla()) quitarMarcaBusqueda();
+      else restaurarBusqueda();
+    }
+    primeraVez = false;
+
+    // Flechas del navegador sin salir de esta pantalla
+    const alMoverHistorial = () => {
+      if (!enBuscarProductos()) return;
+      if (hayMarcaBusqueda()) {
+        restaurarBusqueda();
+      } else {
+        guardarRef.current(); // por si luego le dan "adelante"
+        limpiarBusqueda();
+      }
+    };
+    // Al irse a otra pantalla por el menú también se recuerda
+    const alSalir = () => guardarRef.current();
+    // "Buscar por Código/Referencia" del menú estando ya aquí: Next no vuelve a
+    // montar la pantalla, así que se deja vacía a mano
+    const alTocarMenu = (event) => {
+      const enlace = event.target.closest?.('a[href^="/start/buscarProd"]');
+      if (!enlace || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      guardarRef.current();
+      limpiarBusqueda();
+    };
+    document.addEventListener("click", alTocarMenu, true);
+    window.addEventListener("popstate", alMoverHistorial);
+    window.addEventListener("pagehide", alSalir);
+    return () => {
+      document.removeEventListener("click", alTocarMenu, true);
+      window.removeEventListener("popstate", alMoverHistorial);
+      window.removeEventListener("pagehide", alSalir);
+      alSalir();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const tituloPestana = (nombre, cargando, error, cantidad) =>
     `${nombre}: ${cargando ? "..." : error === true ? "error" : cantidad}`;
@@ -837,11 +909,8 @@ const BuscarProductos = () => {
                                   <IconButton
                                     aria-label="Limpiar búsqueda"
                                     onClick={() => {
-                                      setValorBusqueda("");
-                                      setProductos([]);
-                                      setBusquedaRealizada(false);
-                                      escogerArticulo(null);
-                                      setValue(0); // Reiniciar pestaña
+                                      limpiarBusqueda();
+                                      quitarMarcaBusqueda();
                                       textFieldRef.current?.focus(); // Devuelve el foco
                                     }}
                                     size="small"
