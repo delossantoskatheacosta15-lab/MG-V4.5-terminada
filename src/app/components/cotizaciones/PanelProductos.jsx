@@ -4,7 +4,8 @@
 // en pantallas pequeñas) y se queda abierto para seguir buscando.
 //
 // Con el teclado: escribir y Enter busca y pasa a la cantidad; Enter en la
-// cantidad agrega el producto y vuelve al buscador; ↑ ↓ cambian de fila.
+// cantidad agrega el producto y vuelve al buscador; ↑ ↓ cambian de fila y Tab
+// pasa de la cantidad al descuento.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -58,14 +59,12 @@ export default function PanelProductos({
   const [hayMas, setHayMas] = useState(false);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(false);
-  // Cantidades escritas y aún no agregadas: { código: { cantidad, producto } }.
+  // Lo escrito y aún no agregado:
+  // { código: { cantidad, descuento, producto } }.
   // Se conservan al buscar otra cosa o cambiar de página.
   const [pendientes, setPendientes] = useState({});
 
   const esCelular = useMediaQuery((theme) => theme.breakpoints.down("sm"));
-  // En pantallas medianas el %DESC se ve solo en la cotización, para que la
-  // referencia tenga espacio
-  const esMediana = useMediaQuery((theme) => theme.breakpoints.down("xl"));
   const buscadorRef = useRef(null);
   const tablaRef = useRef(null);
   const irACantidadRef = useRef(false);
@@ -78,6 +77,12 @@ export default function PanelProductos({
     });
     return mapa;
   }, [articulos]);
+
+  // El descuento que ya tiene cada producto en la cotización
+  const descuentoEnCotizacion = useMemo(
+    () => Object.fromEntries(articulos.map((a) => [a.ARTICULO, a.PORC_DCTO])),
+    [articulos],
+  );
 
   useEffect(() => {
     buscadorRef.current?.focus();
@@ -120,9 +125,10 @@ export default function PanelProductos({
     return () => control.abort();
   }, [consulta]);
 
-  const enfocarCantidad = useCallback((codigo, intento = 0) => {
+  const enfocarCasilla = useCallback((codigo, campo = "cantidad", intento = 0) => {
     const casillas = [
-      ...(tablaRef.current?.querySelectorAll("input[data-codigo]") || []),
+      ...(tablaRef.current?.querySelectorAll(`input[data-campo="${campo}"]`) ||
+        []),
     ];
     const casilla = codigo
       ? casillas.find((c) => c.dataset.codigo === codigo)
@@ -132,7 +138,7 @@ export default function PanelProductos({
       casilla.select();
       casilla.scrollIntoView({ block: "nearest" });
     } else if (intento < 15) {
-      requestAnimationFrame(() => enfocarCantidad(codigo, intento + 1));
+      requestAnimationFrame(() => enfocarCasilla(codigo, campo, intento + 1));
     }
   }, []);
 
@@ -140,9 +146,9 @@ export default function PanelProductos({
   useEffect(() => {
     if (cargando || !irACantidadRef.current) return;
     irACantidadRef.current = false;
-    if (productos.length > 0) enfocarCantidad(productos[0].ARTICULO);
+    if (productos.length > 0) enfocarCasilla(productos[0].ARTICULO);
     else buscadorRef.current?.select(); // para escribir otra cosa encima
-  }, [cargando, productos, enfocarCantidad]);
+  }, [cargando, productos, enfocarCasilla]);
 
   const buscar = () => {
     irACantidadRef.current = true;
@@ -158,27 +164,50 @@ export default function PanelProductos({
     buscadorRef.current?.focus();
   };
 
-  const escribirCantidad = (producto, valor) => {
-    const cantidad = valor.replace(",", ".");
-    if (!/^\d*\.?\d*$/.test(cantidad)) return;
-    setPendientes((prev) => {
-      const nuevo = { ...prev };
-      if (cantidad === "") delete nuevo[producto.ARTICULO];
-      else nuevo[producto.ARTICULO] = { cantidad, producto };
-      return nuevo;
-    });
+  // campo: "cantidad" o "descuento"
+  const escribir = (producto, campo, valor) => {
+    const numero = valor.replace(",", ".");
+    if (!/^\d*\.?\d*$/.test(numero)) return;
+    if (campo === "descuento" && parseFloat(numero) > 100) return;
+    setPendientes((prev) => ({
+      ...prev,
+      [producto.ARTICULO]: {
+        ...prev[producto.ARTICULO],
+        producto,
+        [campo]: numero,
+      },
+    }));
   };
 
+  // Si se deja el descuento vacío, vuelve a salir el que tenía
+  const salirDeDescuento = (codigo) =>
+    setPendientes((prev) =>
+      prev[codigo]?.descuento === ""
+        ? { ...prev, [codigo]: { ...prev[codigo], descuento: undefined } }
+        : prev,
+    );
+
+  const tieneCantidad = (p) => parseFloat(p?.cantidad) > 0;
+  const tieneDescuento = (p) => Number.isFinite(parseFloat(p?.descuento));
+
+  // Con cantidad se agrega. Si el producto ya está en la cotización, también
+  // se le puede cambiar solo el descuento
   const listos = Object.values(pendientes).filter(
-    (p) => parseFloat(p.cantidad) > 0,
+    (p) =>
+      tieneCantidad(p) ||
+      (tieneDescuento(p) && enCotizacion[p.producto.ARTICULO] > 0),
   );
 
   const agregar = (lista) => {
     if (lista.length === 0) return;
     onAgregar(
-      lista.map(({ cantidad, producto }) => ({
-        ...producto,
-        cantped: parseFloat(cantidad),
+      lista.map((p) => ({
+        ...p.producto,
+        cantped: tieneCantidad(p) ? parseFloat(p.cantidad) : 0,
+        ...(tieneDescuento(p) && {
+          PORC_DCTO: parseFloat(p.descuento),
+          cambiarDescuento: true,
+        }),
       })),
     );
     setPendientes((prev) => {
@@ -190,20 +219,53 @@ export default function PanelProductos({
     buscadorRef.current?.select();
   };
 
-  const teclaEnCantidad = (event, producto) => {
+  const teclaEnCasilla = (event, producto, campo) => {
     // La tabla no debe usar estas teclas mientras se escribe
     event.stopPropagation();
     if (event.key === "Enter") {
       event.preventDefault();
-      agregar(listos); // este y los demás que tengan cantidad
+      // Con descuento pero sin cantidad: falta la cantidad
+      if (
+        campo === "descuento" &&
+        !listos.some((p) => p.producto.ARTICULO === producto.ARTICULO)
+      ) {
+        enfocarCasilla(producto.ARTICULO);
+      } else {
+        agregar(listos); // este y los demás que estén listos
+      }
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       const actual = productos.findIndex((p) => p.ARTICULO === producto.ARTICULO);
       const destino = productos[actual + (event.key === "ArrowDown" ? 1 : -1)];
-      if (destino) enfocarCantidad(destino.ARTICULO);
+      if (destino) enfocarCasilla(destino.ARTICULO, campo);
       else if (event.key === "ArrowUp") buscadorRef.current?.focus();
     }
   };
+
+  const casilla = (row, campo, etiqueta, valor) => (
+    <TextField
+      size="small"
+      value={valor}
+      onChange={(e) => escribir(row, campo, e.target.value)}
+      onKeyDown={(e) => teclaEnCasilla(e, row, campo)}
+      onFocus={(e) => e.target.select()}
+      onBlur={() => campo === "descuento" && salirDeDescuento(row.ARTICULO)}
+      onClick={(e) => {
+        e.stopPropagation();
+        e.target.select?.(); // para escribir encima sin borrar
+      }}
+      slotProps={{
+        htmlInput: {
+          inputMode: "decimal",
+          "data-codigo": row.ARTICULO,
+          "data-campo": campo,
+          "aria-label": `${etiqueta} de ${row.ARTICULO}`,
+          style: { textAlign: "right", padding: "5px 6px" },
+        },
+      }}
+      sx={{ width: "100%", "& input": { fontSize: "0.8rem" } }}
+    />
+  );
 
   const columnas = [
     { field: "ARTICULO", headerName: "CÓDIGO", width: esCelular ? 72 : 78 },
@@ -241,13 +303,6 @@ export default function PanelProductos({
       valueFormatter: formatoMiles,
     },
     {
-      field: "PORC_DCTO",
-      headerName: "%DESC",
-      width: 64,
-      align: "right",
-      headerAlign: "right",
-    },
-    {
       field: "TOTAL_DISP",
       headerName: "DISP",
       width: 56,
@@ -258,32 +313,38 @@ export default function PanelProductos({
     {
       field: "CANTIDAD",
       headerName: "CANT",
-      width: 68,
+      width: esCelular ? 56 : 62,
       align: "right",
       headerAlign: "right",
-      renderCell: ({ row }) => (
-        <TextField
-          size="small"
-          value={pendientes[row.ARTICULO]?.cantidad ?? ""}
-          onChange={(e) => escribirCantidad(row, e.target.value)}
-          onKeyDown={(e) => teclaEnCantidad(e, row)}
-          onClick={(e) => e.stopPropagation()}
-          slotProps={{
-            htmlInput: {
-              inputMode: "decimal",
-              "data-codigo": row.ARTICULO,
-              "aria-label": `Cantidad de ${row.ARTICULO}`,
-              style: { textAlign: "right", padding: "5px 6px" },
-            },
-          }}
-          sx={{ width: "100%", "& input": { fontSize: "0.8rem" } }}
-        />
-      ),
+      renderCell: ({ row }) =>
+        casilla(
+          row,
+          "cantidad",
+          "Cantidad",
+          pendientes[row.ARTICULO]?.cantidad ?? "",
+        ),
+    },
+    {
+      field: "PORC_DCTO",
+      headerName: "%DESC",
+      width: 60,
+      align: "right",
+      headerAlign: "right",
+      renderCell: ({ row }) =>
+        casilla(
+          row,
+          "descuento",
+          "Descuento",
+          pendientes[row.ARTICULO]?.descuento ??
+            descuentoEnCotizacion[row.ARTICULO] ??
+            row.PORC_DCTO,
+        ),
     },
     {
       field: "agregar",
       headerName: "",
-      width: 42,
+      width: 38,
+      minWidth: 38,
       align: "center",
       renderCell: ({ row }) => (
         <IconButton
@@ -295,9 +356,9 @@ export default function PanelProductos({
             const escrito = pendientes[row.ARTICULO];
             // Sin cantidad escrita se agrega 1
             agregar([
-              parseFloat(escrito?.cantidad) > 0
+              tieneCantidad(escrito)
                 ? escrito
-                : { cantidad: "1", producto: row },
+                : { ...escrito, cantidad: "1", producto: row },
             ]);
           }}
         >
@@ -309,8 +370,7 @@ export default function PanelProductos({
     // En celular el precio y el disponible van debajo de la referencia
     .filter(
       (col) =>
-        !(esCelular && ["PRECIO", "TOTAL_DISP"].includes(col.field)) &&
-        !(esMediana && col.field === "PORC_DCTO"),
+        !(esCelular && ["PRECIO", "TOTAL_DISP"].includes(col.field)),
     )
     .map((col) => ({ ...col, sortable: false, disableColumnMenu: true }));
 
@@ -347,7 +407,7 @@ export default function PanelProductos({
           startIcon={<AddIcon />}
           disabled={listos.length === 0}
           onClick={() => agregar(listos)}
-          title="Agregar los productos que tienen cantidad"
+          title="Agregar lo que escribiste"
         >
           {listos.length > 1 ? `Agregar (${listos.length})` : "Agregar"}
         </Button>
@@ -377,7 +437,7 @@ export default function PanelProductos({
             buscar();
           } else if (e.key === "ArrowDown") {
             e.preventDefault();
-            enfocarCantidad();
+            enfocarCasilla();
           }
         }}
         slotProps={{

@@ -419,7 +419,14 @@ const CrearCotizacion = () => {
   );
 
   const addArticlesToOrder = useCallback((newArticles) => {
-    const articlesWithCalculatedTotal = newArticles.map((art, index) => {
+    // Productos a los que se les escribió el descuento en el panel: si ya
+    // estaban en la cotización, queda el nuevo
+    const conDescuentoNuevo = new Set(
+      newArticles.filter((a) => a.cambiarDescuento).map((a) => a.ARTICULO),
+    );
+    const articlesWithCalculatedTotal = newArticles.map((articulo, index) => {
+      const art = { ...articulo };
+      delete art.cambiarDescuento;
       const priceUnit = parseFloat(art.PRECIO) || 0;
       const quantity = parseFloat(art.cantped) || 0;
       const taxRate = parseFloat(art.PORC_IMPUESTO) / 100 || 0;
@@ -454,6 +461,9 @@ const CrearCotizacion = () => {
             ...updatedArticles[existingArticleIndex],
             cantped:
               updatedArticles[existingArticleIndex].cantped + newArt.cantped,
+            ...(conDescuentoNuevo.has(newArt.ARTICULO) && {
+              PORC_DCTO: newArt.PORC_DCTO,
+            }),
             id: existingId,
           };
           const updatedArt = updatedArticles[existingArticleIndex];
