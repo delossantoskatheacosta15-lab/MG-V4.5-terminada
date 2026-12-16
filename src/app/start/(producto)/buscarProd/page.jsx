@@ -378,6 +378,16 @@ const BuscarProductos = () => {
   const [errorBusqueda, setErrorBusqueda] = useState(false);
   const theme = useTheme();
   const textFieldRef = useRef(null);
+  // Consultas en curso, para cancelarlas al cambiar de producto o salir
+  const consultasRef = useRef({ pedidos: null, facturas: null });
+
+  useEffect(() => {
+    const consultas = consultasRef.current;
+    return () => {
+      consultas.pedidos?.abort();
+      consultas.facturas?.abort();
+    };
+  }, []);
 
   // Guardar la búsqueda actual antes de abrir un pedido
   useEffect(() => {
@@ -385,6 +395,11 @@ const BuscarProductos = () => {
       const estado = {
         criterio, valorBusqueda, productos, seleccionarArticulo,
         value, pedidos, facturas, busquedaRealizada,
+        // Lo que no alcanzó a cargar se pide de nuevo al volver
+        faltan: [
+          cargandoPedidos && "pedidos",
+          cargandoFacturas && "facturas",
+        ].filter(Boolean),
       };
       try {
         sessionStorage.setItem(CLAVE_ESTADO_BUSQUEDA, JSON.stringify(estado));
@@ -393,7 +408,11 @@ const BuscarProductos = () => {
         try {
           sessionStorage.setItem(
             CLAVE_ESTADO_BUSQUEDA,
-            JSON.stringify({ ...estado, facturas: [], value: value === 2 ? 0 : value }),
+            JSON.stringify({
+              ...estado,
+              facturas: [],
+              faltan: [...new Set([...estado.faltan, "facturas"])],
+            }),
           );
         } catch {
           // Sin espacio: al volver se mostrará la búsqueda vacía
@@ -403,7 +422,7 @@ const BuscarProductos = () => {
     return () => {
       guardarEstadoBusqueda = () => {};
     };
-  }, [criterio, valorBusqueda, productos, seleccionarArticulo, value, pedidos, facturas, busquedaRealizada]);
+  }, [criterio, valorBusqueda, productos, seleccionarArticulo, value, pedidos, facturas, busquedaRealizada, cargandoPedidos, cargandoFacturas]);
 
   // Al volver desde el pedido (?volver=1), restaurar la búsqueda
   useEffect(() => {
@@ -423,6 +442,9 @@ const BuscarProductos = () => {
       setFacturas(Array.isArray(estado.facturas) ? estado.facturas : []);
       setBusquedaRealizada(Boolean(estado.busquedaRealizada));
       setValue(Number(estado.value) || 0);
+      (estado.faltan || []).forEach((tipo) =>
+        cargarDetalle(tipo, estado.seleccionarArticulo?.ARTICULO),
+      );
     } catch {
       sessionStorage.removeItem(CLAVE_ESTADO_BUSQUEDA);
     }
@@ -460,6 +482,7 @@ const BuscarProductos = () => {
     }
 
     setCargandoArticulos(true);
+    escogerArticulo(null); // quita lo de la búsqueda anterior
     setBusquedaRealizada(true);
     setErrorConexionProductos(false); // reset antes de la búsqueda
 
@@ -493,7 +516,7 @@ const BuscarProductos = () => {
         setProductos(productosFiltrados);
 
         if (productosFiltrados.length > 0) {
-          setSeleccionarArticulo(productosFiltrados[0]);
+          escogerArticulo(productosFiltrados[0]);
           setValue(0);
           //Evitar dejar console.log() en produccion
           //console.log("Referencia encontrada...");
@@ -570,7 +593,7 @@ const BuscarProductos = () => {
         }
 
         setProductos(datos);
-        setSeleccionarArticulo(datos[0]);
+        escogerArticulo(datos[0]);
         setValue(0);
       }
     } catch (error) {
@@ -601,116 +624,83 @@ const BuscarProductos = () => {
   };
 
   const handleRowClick = (params) => {
-    setSeleccionarArticulo(params.row);
+    if (params.row.ARTICULO !== seleccionarArticulo?.ARTICULO) {
+      escogerArticulo(params.row);
+    }
   };
 
-  const obtenerPedidos = async (seleccionarArticulo) => {
-    if (!seleccionarArticulo?.ARTICULO) return [];
+  // Pedidos o facturas de un producto. Si se escoge otro producto antes de que
+  // responda, se cancela la consulta anterior para no mezclar datos.
+  const cargarDetalle = async (tipo, codigo) => {
+    const { guardar, setCargando, setError } =
+      tipo === "pedidos"
+        ? {
+            guardar: setPedidos,
+            setCargando: setCargandoPedidos,
+            setError: setErrorConexionPedidos,
+          }
+        : {
+            guardar: setFacturas,
+            setCargando: setCargandoFacturas,
+            setError: setErrorConexionFacturas,
+          };
 
+    consultasRef.current[tipo]?.abort();
+    consultasRef.current[tipo] = null;
+    guardar([]);
+    setError(false);
+    if (!codigo) {
+      setCargando(false);
+      return;
+    }
+
+    const consulta = new AbortController();
+    consultasRef.current[tipo] = consulta;
+    setCargando(true);
     try {
       const response = await fetch(
-        `/api/productos/pedidos/${encodeURIComponent(
-          seleccionarArticulo.ARTICULO,
-        )}`,
-        { method: "GET", headers: { "Content-Type": "application/json" } },
+        `/api/productos/${tipo}/${encodeURIComponent(codigo)}`,
+        { signal: consulta.signal },
       );
-
-      if (!response.ok) {
-        if (response.status === 404) {
-          // Aquí sí es válido decir "no hay pedidos"
-          return [];
-        }
-        if (response.status >= 500) {
-          // El backend falla con algunos artículos (p. ej. sin pedidos):
-          // se informa dentro de la tabla, sin ventana emergente.
-          console.warn(`El servidor no pudo consultar los pedidos (${response.status})`);
-          setErrorConexionPedidos("servidor");
-          return null;
-        }
+      if (response.ok) {
+        const datos = await response.json();
+        if (consultasRef.current[tipo] !== consulta) return;
+        guardar(Array.isArray(datos) ? datos : []);
+      } else if (response.status >= 500) {
+        // El backend falla con algunos artículos (p. ej. sin pedidos):
+        // se informa dentro de la tabla
+        console.warn(`El servidor no pudo consultar ${tipo} (${response.status})`);
+        if (consultasRef.current[tipo] === consulta) setError("servidor");
+      } else if (response.status !== 404) {
         throw new Error(`Error en la solicitud: ${response.status}`);
       }
-
-      return await response.json();
     } catch (error) {
-      console.warn("Error al cargar los pedidos", error);
-      setErrorConexionPedidos(true); // marcamos error de conexión
-      Swal.fire({
-        title: "❌ Error al cargar los pedidos",
-        text: "Por favor, revise su conexión e intente nuevamente.",
-        icon: "error",
-        confirmButtonColor: "#00796b",
-        focusConfirm: true,
-        customClass: { container: "swal-top" },
-      });
-      return null; // importante: no devolver []
-    }
-  };
-
-  const obtenerFacturas = async (seleccionarArticulo) => {
-    if (!seleccionarArticulo?.ARTICULO) return [];
-
-    try {
-      const response = await fetch(
-        `/api/productos/facturas/${encodeURIComponent(
-          seleccionarArticulo.ARTICULO,
-        )}`,
-        { method: "GET", headers: { "Content-Type": "application/json" } },
-      );
-
-      if (!response.ok) {
-        if (response.status === 404) {
-          // Aquí sí es válido decir "no hay facturas"
-          return [];
-        }
-        if (response.status >= 500) {
-          // El backend falla con algunos artículos (p. ej. sin facturas):
-          // se informa dentro de la tabla, sin ventana emergente.
-          console.warn(`El servidor no pudo consultar las facturas (${response.status})`);
-          setErrorConexionFacturas("servidor");
-          return null;
-        }
-        throw new Error(`Error en la solicitud: ${response.status}`);
+      if (consulta.signal.aborted) return;
+      // Sin ventana emergente (carga sola): el error se ve en la pestaña
+      console.warn(`Error al cargar ${tipo}`, error);
+      setError(true);
+    } finally {
+      if (consultasRef.current[tipo] === consulta) {
+        consultasRef.current[tipo] = null;
+        setCargando(false);
       }
-
-      return await response.json();
-    } catch (error) {
-      console.warn("Error al cargar las facturas", error);
-      setErrorConexionFacturas(true); // marcamos error de conexión
-      Swal.fire({
-        title: "❌ Error al cargar las facturas",
-        text: "Por favor, revise su conexión e intente nuevamente.",
-        icon: "error",
-        confirmButtonColor: "#00796b",
-        focusConfirm: true,
-        customClass: { container: "swal-top" },
-      });
-      return null; // importante: no devolver []
     }
   };
 
-  const conseguirPedidos = async () => {
-    setCargandoPedidos(true);
-    setPedidos([]);
-    setErrorConexionPedidos(false); // reset
-    try {
-      const datos = await obtenerPedidos(seleccionarArticulo);
-      if (datos) setPedidos(datos); // solo si hubo datos válidos
-    } finally {
-      setCargandoPedidos(false);
-    }
+  // Escoge el producto y carga de una vez sus pedidos y sus facturas
+  const escogerArticulo = (articulo) => {
+    setSeleccionarArticulo(articulo || "");
+    cargarDetalle("pedidos", articulo?.ARTICULO);
+    cargarDetalle("facturas", articulo?.ARTICULO);
   };
 
-  const conseguirFacturas = async () => {
-    setCargandoFacturas(true);
-    setFacturas([]); // Opcional: limpiar mientras carga
-    setErrorConexionFacturas(false); // reset
-    try {
-      const datos = await obtenerFacturas(seleccionarArticulo);
-      if (datos) setFacturas(datos); // solo si hubo datos válidos
-    } finally {
-      setCargandoFacturas(false);
-    }
+  // Al entrar a la pestaña ya están cargados; solo se reintenta si falló
+  const reintentarSiFallo = (tipo, fallo) => {
+    if (fallo) cargarDetalle(tipo, seleccionarArticulo?.ARTICULO);
   };
+
+  const tituloPestana = (nombre, cargando, error, cantidad) =>
+    `${nombre}: ${cargando ? "..." : error === true ? "error" : cantidad}`;
 
   return (
     <>
@@ -839,9 +829,7 @@ const BuscarProductos = () => {
                                       setValorBusqueda("");
                                       setProductos([]);
                                       setBusquedaRealizada(false);
-                                      setSeleccionarArticulo("");
-                                      setFacturas([]);
-                                      setPedidos([]);
+                                      escogerArticulo(null);
                                       setValue(0); // Reiniciar pestaña
                                       textFieldRef.current?.focus(); // Devuelve el foco
                                     }}
@@ -957,14 +945,14 @@ const BuscarProductos = () => {
                       {...a11yProps(0)}
                     />
                     <Tab
-                      label={`Pedidos: ${pedidos.length}`}
+                      label={tituloPestana("Pedidos", cargandoPedidos, errorConexionPedidos, pedidos.length)}
                       {...a11yProps(1)}
-                      onClick={conseguirPedidos}
+                      onClick={() => reintentarSiFallo("pedidos", errorConexionPedidos)}
                     />
                     <Tab
-                      label={`Facturas: ${facturas.length}`}
+                      label={tituloPestana("Facturas", cargandoFacturas, errorConexionFacturas, facturas.length)}
                       {...a11yProps(2)}
-                      onClick={conseguirFacturas}
+                      onClick={() => reintentarSiFallo("facturas", errorConexionFacturas)}
                     />
                   </Tabs>
                   <Typography
