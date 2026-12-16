@@ -10,6 +10,7 @@ import SaveIcon from "@mui/icons-material/Save";
 import CloseIcon from "@mui/icons-material/Close";
 import SearchIcon from "@mui/icons-material/Search";
 import AddIcon from "@mui/icons-material/Add";
+import ShoppingCartCheckoutIcon from "@mui/icons-material/ShoppingCartCheckout";
 import {
   Box,
   Button,
@@ -27,6 +28,7 @@ import { useAuth } from "@/context/authContext";
 import UseImportoExcel from "@/app/hooks/useImportoExcel";
 import ClientesModal from "@/app/components/modals/ClientesModal";
 import PanelProductos from "@/app/components/cotizaciones/PanelProductos";
+import TipoPedidoModal from "@/app/components/cotizaciones/TipoPedidoModal";
 import ClienteInfo from "@/app/components/clienteInfo/ClienteInfo";
 import { crearPedidoConProductos } from "@/app/utils/crearPedidoConProductos";
 import {
@@ -165,8 +167,6 @@ const CrearCotizacion = () => {
   const [tabValue, setTabValue] = useState(0);
   const [cotizacion, setCotizacion] = useState(null);
   const [modoEdicion, setModoEdicion] = useState(false);
-  const [selectedOrderType, setSelectedOrderType] = useState("");
-  const [selectedOrderTypeData, setSelectedOrderTypeData] = useState(null);
   const { auth } = useAuth();
   const [fechaHora] = useState(format(new Date(), "yyyyMMddHHmmss"));
   // Estados para dirección de embarque
@@ -629,32 +629,13 @@ const CrearCotizacion = () => {
     return () => clearTimeout(espera);
   }, [hayCotizacionGuardada, resumenActual]);
 
-  // Tipos de pedido (prefijos) para crear el pedido desde la cotización
-  const [tiposPedido, setTiposPedido] = useState([]);
-  useEffect(() => {
-    fetch(`${Conexion.url}/pedidos/prefijos`)
-      .then((r) => (r.ok ? r.json() : []))
-      .then((data) =>
-        setTiposPedido(
-          (Array.isArray(data) ? data : []).map((p) => ({
-            id: p.id,
-            nombre: p.descripcion,
-            prefijo: p.prefijo,
-          })),
-        ),
-      )
-      .catch((error) => console.warn("Error al obtener los prefijos", error));
-  }, []);
-  const handleSelectOrderType = (event, value) => {
-    setSelectedOrderType(value?.nombre || "");
-    setSelectedOrderTypeData(value || null);
-  };
-
-  // GUARDAR al lado del tipo de pedido: guarda la cotización (por si hay
-  // cambios), crea el pedido con sus productos y abre la pantalla del pedido
+  // CONVERTIR A PEDIDO: revisa la cotización y pregunta el tipo de pedido. Al
+  // escogerlo guarda la cotización (por si hay cambios), crea el pedido con sus
+  // productos y abre la pantalla del pedido
+  const [openTipoPedido, setOpenTipoPedido] = useState(false);
   const [creandoPedido, setCreandoPedido] = useState(false);
   const creandoPedidoRef = useRef(false);
-  const crearPedidoDesdeCotizacion = async () => {
+  const convertirAPedido = () => {
     if (!selectedClient?.CLIENTE) {
       Swal.fire({
         icon: "warning",
@@ -679,35 +660,18 @@ const CrearCotizacion = () => {
       });
       return;
     }
-    if (!selectedOrderTypeData?.prefijo) {
-      Swal.fire({
-        icon: "warning",
-        title: "Selecciona un tipo de pedido",
-        text: "Debes seleccionar el tipo de pedido antes de crear el pedido",
-      });
-      return;
-    }
+    setOpenTipoPedido(true);
+  };
+
+  const crearPedidoDesdeCotizacion = async (tipo) => {
     if (creandoPedidoRef.current) return;
-
-    const confirmacion = await Swal.fire({
-      title: "¿Crear el pedido?",
-      text: `Se creará un pedido ${selectedOrderTypeData.nombre} con los ${selectedArticles.length} productos de esta cotización.`,
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonColor: "#00796b",
-      cancelButtonColor: "#37474f",
-      confirmButtonText: "Sí, crear",
-      cancelButtonText: "Cancelar",
-      focusCancel: true,
-    });
-    if (!confirmacion.isConfirmed) return;
-
     creandoPedidoRef.current = true;
+    setOpenTipoPedido(false);
     setCreandoPedido(true);
     guardarCotizacion({ silencioso: true });
     Swal.fire({
       title: "Creando pedido...",
-      text: "Por favor espera",
+      text: tipo.nombre,
       allowOutsideClick: false,
       showConfirmButton: false,
       didOpen: () => Swal.showLoading(),
@@ -718,7 +682,7 @@ const CrearCotizacion = () => {
         direccionEmbarque,
         notas,
         articulos: selectedArticles,
-        prefijo: selectedOrderTypeData.prefijo,
+        prefijo: tipo.prefijo,
         usuario: auth?.PER_Usuario || auth?.USUARIO || "",
       });
       // Al cerrar el pedido se vuelve a Cotizaciones
@@ -1293,8 +1257,7 @@ const CrearCotizacion = () => {
           {/* AHORA ClienteInfo recibe TODAS las props necesarias */}
           <ClienteInfo
             cliente={selectedClient}
-            tiposPedido={tiposPedido}
-            // Todo en una fila: NIT, nombre, dirección, tipo de pedido y GUARDAR
+            // Todo en una fila: NIT, nombre, dirección y CONVERTIR A PEDIDO
             enUnaFila
             anchos={
               panelProductos
@@ -1302,42 +1265,37 @@ const CrearCotizacion = () => {
                     // Con el panel abierto, en dos filas
                     nit: { sm: 4 },
                     nombre: { sm: 8 },
-                    direccion: { sm: 5 },
-                    tipoPedido: { sm: 7 },
+                    direccion: { sm: 12 },
                   }
                 : {
                     nit: { sm: 4, lg: 1.5 },
-                    nombre: { sm: 8, lg: 3 },
-                    direccion: { sm: 5, lg: 3 },
-                    tipoPedido: { sm: 7, lg: 4.5 },
+                    nombre: { sm: 8, lg: 3.5 },
+                    direccion: { sm: 12, lg: 7 },
                   }
             }
-            selectedOrderType={selectedOrderType}
-            handleSelectOrderType={handleSelectOrderType}
-            accionTipoPedido={
+            accionDireccion={
               <Tooltip
                 title={
                   modoEdicion
-                    ? "Crear el pedido con esta cotización e ir al pedido"
-                    : "Primero guarda la cotización antes de crear el pedido"
+                    ? "Crear un pedido con esta cotización"
+                    : "Primero guarda la cotización para convertirla a pedido"
                 }
               >
                 <span>
                   <Button
-                    aria-label="Crear pedido"
                     variant="contained"
-                    onClick={crearPedidoDesdeCotizacion}
+                    fullWidth
+                    onClick={convertirAPedido}
                     disabled={
                       creandoPedido ||
                       !modoEdicion ||
-                      !selectedClient?.CLIENTE ||
-                      !selectedOrderTypeData
+                      !selectedClient?.CLIENTE
                     }
                     startIcon={
                       creandoPedido ? (
                         <CircularProgress size={16} color="inherit" />
                       ) : (
-                        <SaveIcon />
+                        <ShoppingCartCheckoutIcon />
                       )
                     }
                     sx={{
@@ -1345,7 +1303,7 @@ const CrearCotizacion = () => {
                       whiteSpace: "nowrap",
                     }}
                   >
-                    Guardar
+                    Convertir a pedido
                   </Button>
                 </span>
               </Tooltip>
@@ -1543,6 +1501,11 @@ const CrearCotizacion = () => {
         </Box>
       </Box>
 
+        <TipoPedidoModal
+          open={openTipoPedido}
+          onClose={() => setOpenTipoPedido(false)}
+          onEscoger={crearPedidoDesdeCotizacion}
+        />
       <ClientesModal
         open={openClientModal}
         onClose={handleCloseClientModal}

@@ -26,7 +26,7 @@ const ClienteInfo = ({
   setDireccionesEmbarque,
   // Botón opcional al lado del tipo de pedido (p. ej. GUARDAR en Crear Pedido)
   accionTipoPedido = null,
-  // Botón opcional al lado de la dirección (p. ej. CLIENTE en Crear Cotización)
+  // Botón opcional al lado de la dirección (p. ej. CONVERTIR A PEDIDO en Crear Cotización)
   accionDireccion = null,
   // Botón opcional al lado del título "INFORMACIÓN DEL CLIENTE"
   accionTitulo = null,
@@ -216,6 +216,7 @@ const ClienteInfo = ({
               <Box
                 sx={{
                   display: "flex",
+                  flexWrap: { xs: "wrap", sm: "nowrap" },
                   alignItems: "flex-start"
                 }}>
                 <LocationOnIcon
@@ -280,7 +281,18 @@ const ClienteInfo = ({
                   />
                 </Box>
                 {accionDireccion && (
-                  <Box sx={{ ml: 1, alignSelf: "flex-end" }}>{accionDireccion}</Box>
+                  // En celular va debajo de la dirección
+                  <Box
+                    sx={{
+                      ml: { xs: 0, sm: 1 },
+                      mt: { xs: 1.5, sm: 0 },
+                      width: { xs: "100%", sm: "auto" },
+                      alignSelf: "flex-end",
+                      "& > span": { display: "block" },
+                    }}
+                  >
+                    {accionDireccion}
+                  </Box>
                 )}
               </Box>
             </Grid>
