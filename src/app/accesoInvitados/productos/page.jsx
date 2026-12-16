@@ -427,7 +427,7 @@ const BuscarReferencia = () => {
                     justifyContent: "center",
                   }}
                 >
-                  <h3 style={{ margin: 0, color: "#db2093" }}>
+                  <h3 style={{ margin: 0, color: "#00796b" }}>
                     {seleccionarArticulo.ARTICULO} -{" "}
                     {seleccionarArticulo.DESCRIPCION}
                   </h3>

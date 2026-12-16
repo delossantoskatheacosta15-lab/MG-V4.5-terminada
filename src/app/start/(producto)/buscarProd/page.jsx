@@ -884,7 +884,7 @@ const BuscarProductos = () => {
                   <h3
                     style={{
                       margin: 0,
-                      color: "#db2093",
+                      color: "#00796b",
                       overflowWrap: "anywhere",
                     }}
                   >
