@@ -86,8 +86,8 @@ const formatoNumero = (
   }).format(numero);
 };
 
-// Estado de la búsqueda para poder volver desde el pedido ("✖" en pedidosC)
-// tal como se dejó: criterio, texto, artículo, pestaña y datos ya cargados.
+// Estado de la búsqueda para poder volver desde el pedido (con la "✖" de
+// pedidosC o con la flecha "atrás" del navegador) tal como se dejó: criterio, texto, artículo, pestaña y datos ya cargados.
 const CLAVE_ESTADO_BUSQUEDA = "buscarProdEstado";
 let guardarEstadoBusqueda = () => {};
 
@@ -109,6 +109,12 @@ const renderLinkPedido = (params) => {
       onClick={(event) => {
         event.stopPropagation();
         guardarEstadoBusqueda();
+        // Deja marcada esta página en el historial: la flecha "atrás" del
+        // navegador vuelve a ?volver=1 y se restaura la búsqueda. (Con Ctrl o
+        // Shift el pedido se abre aparte y esta pantalla no cambia.)
+        if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
+          window.history.replaceState(null, "", "?volver=1");
+        }
       }}
       style={{ color: "#00796b", fontWeight: 600, textDecoration: "underline" }}
     >
@@ -442,9 +448,13 @@ const BuscarProductos = () => {
       setFacturas(Array.isArray(estado.facturas) ? estado.facturas : []);
       setBusquedaRealizada(Boolean(estado.busquedaRealizada));
       setValue(Number(estado.value) || 0);
-      (estado.faltan || []).forEach((tipo) =>
-        cargarDetalle(tipo, estado.seleccionarArticulo?.ARTICULO),
-      );
+      // Con espera: en desarrollo React monta la pantalla dos veces y la
+      // primera vez cancelaría la consulta
+      setTimeout(() => {
+        (estado.faltan || []).forEach((tipo) =>
+          cargarDetalle(tipo, estado.seleccionarArticulo?.ARTICULO),
+        );
+      }, 0);
     } catch {
       sessionStorage.removeItem(CLAVE_ESTADO_BUSQUEDA);
     }
