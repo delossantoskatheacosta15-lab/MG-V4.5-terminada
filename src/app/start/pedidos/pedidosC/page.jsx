@@ -4879,8 +4879,7 @@ export const PedidosC = () => {
   // Excel de Detalle Líneas: las columnas de la tabla y todos los productos (no
   // solo los de la página), en el orden en que se ven
   const lineasParaExcel = () => {
-    const enLaTabla = value === 0 && apiRefLineas.current?.state;
-    const filas = enLaTabla
+    const filas = apiRefLineas.current?.state
       ? gridFilteredSortedRowEntriesSelector(apiRefLineas).map((f) => f.model)
       : productosP || [];
     const decimales = { PRECIO: 0, PActual: 0, DIF: 0, PORC_DCTO: 1, PORC_IMPUESTO: 1 };
@@ -5594,11 +5593,6 @@ export const PedidosC = () => {
                   </Button>
                   </span>
                 </Tooltip>
-              <BotonExcel
-                datos={lineasParaExcel}
-                comoTabla
-                disabled={!clienteP?.PEDIDO || !productosP?.length}
-              />
               <Especial
                 disabled={
                   esRedireccionDesdeCrear ||
@@ -6363,6 +6357,16 @@ export const PedidosC = () => {
                 >
                   Ingresar productos
                 </Button>
+              )}
+              {/* Encima de la tabla que exporta, pegado a la derecha */}
+              {value === 0 && (
+                <Box sx={{ ml: "auto" }}>
+                  <BotonExcel
+                    datos={lineasParaExcel}
+                    comoTabla
+                    disabled={!clienteP?.PEDIDO || !productosP?.length}
+                  />
+                </Box>
               )}
             </Box>
 
