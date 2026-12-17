@@ -23,6 +23,13 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
     return new Date(dateString).toLocaleDateString("es-ES", options);
   };
 
+  const fechaReal = (celda) =>
+    new Date(celda.api.getRow(celda.id)?.FECHA_DESPACHO).getTime() || 0;
+
+  // Valores como se ven en la tabla, para que el filtro "=" los encuentre
+  const redondear = (value) => Math.round(Number(value) || 0);
+  const unDecimal = (value) => Math.round((Number(value) || 0) * 10) / 10;
+
   // Texto largo en un solo renglón: se corta con "…" y se ve completo al
   // pasar el mouse
   const textoCompletoAlPasar = (params) =>
@@ -63,7 +70,11 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
       field: "FECHA_DESPACHO",
       headerName: "FECHA",
       width: 108,
-      renderCell: (params) => fDate(params.value),
+      // El filtro busca la fecha como se ve ("17 dic 2026"); el orden sí va
+      // por la fecha real
+      valueGetter: (value) => (value ? fDate(value) : ""),
+      sortComparator: (a, b, celdaA, celdaB) =>
+        fechaReal(celdaA) - fechaReal(celdaB),
     },
     { field: "ANULADA", headerName: "AN", width: 48 },
     {
@@ -71,6 +82,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
       headerName: "V. FACT",
       width: 82,
       type: "number",
+      valueGetter: redondear,
       valueFormatter: (value) => {
         const numero = Number(value) || 0;
         const redondeado = Math.round(numero);
@@ -90,6 +102,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
       headerName: "CANT",
       width: 66,
       type: "number",
+      valueGetter: unDecimal,
       valueFormatter: (value) => {
         const numero = Number(value) || 0;
         return numero % 1 === 0
@@ -108,6 +121,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
       headerName: "P. UNIT",
       width: 78,
       type: "number",
+      valueGetter: redondear,
       valueFormatter: (value) => {
         const numero = Number(value) || 0;
         const redondeado = Math.round(numero);
@@ -119,6 +133,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
       headerName: "IVA %",
       width: 66,
       type: "number",
+      valueGetter: redondear,
       valueFormatter: (value) => {
         const numero = Number(value) || 0;
         const redondeado = Math.round(numero);
@@ -130,6 +145,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
       headerName: "DTO %",
       width: 70,
       type: "number",
+      valueGetter: unDecimal,
       valueFormatter: (value) => {
         const numero = Number(value) || 0;
         return numero % 1 === 0
@@ -154,6 +170,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
       headerName: "V. TOTAL",
       width: 90,
       type: "number",
+      valueGetter: redondear,
       valueFormatter: (value) => {
         const numero = Number(value) || 0;
         const redondeado = Math.round(numero);
@@ -210,15 +227,34 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
         }}
         // Un renglón por fila, del mismo alto que la ficha de Pedidos
         getRowHeight={() => 44}
-        // Son 17 columnas: sin el menú ⋮ los títulos caben completos (se
-        // sigue ordenando con clic en el título)
-        disableColumnMenu
         sx={{
           minHeight: "400px", // ✅ Altura mínima también en el DataGrid
           // Títulos en un solo renglón
           "& .MuiDataGrid-columnHeaderTitle": {
             whiteSpace: "nowrap",
             fontWeight: "bold",
+          },
+          // Son 17 columnas: el menú ⋮ (ordenar, filtrar) sale encima, al pasar
+          // el mouse, sin quitarle espacio al título
+          "& .MuiDataGrid-columnHeader .MuiDataGrid-menuIcon": {
+            position: "absolute",
+            right: 0,
+            top: "50%",
+            transform: "translateY(-50%)",
+            zIndex: 1,
+            margin: 0,
+            backgroundColor: "#fff",
+            borderRadius: "50%",
+          },
+          // En las de números el título va a la derecha: el ⋮ sale a la izquierda
+          "& .MuiDataGrid-columnHeader--alignRight .MuiDataGrid-menuIcon": {
+            right: "auto",
+            left: 0,
+          },
+          // La flechita gris al pasar el mouse tapaba el título; solo se ve en
+          // la columna ordenada o filtrada
+          "& .MuiDataGrid-columnHeader:not(.MuiDataGrid-columnHeader--sorted):not(.MuiDataGrid-columnHeader--filtered) .MuiDataGrid-iconButtonContainer": {
+            display: "none",
           },
           // Misma letra que la ficha de Pedidos (más pequeña en pantallas de
           // menos de 1400px). En pantallas medianas solo se reduce el margen
