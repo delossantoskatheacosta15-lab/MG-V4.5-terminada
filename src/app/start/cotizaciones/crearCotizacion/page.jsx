@@ -14,6 +14,7 @@ import ShoppingCartCheckoutIcon from "@mui/icons-material/ShoppingCartCheckout";
 import {
   Box,
   Button,
+  InputAdornment,
   Paper,
   Tab,
   Tabs,
@@ -163,6 +164,15 @@ const CrearCotizacion = () => {
   // Panel de productos al lado de la cotización
   const [panelProductos, setPanelProductos] = useState(false);
   const [selectedArticles, setSelectedArticles] = useState([]);
+  // Descuento financiero para todas las líneas: lo que se escribe en el campo
+  // y el último que se aplicó con Enter (null = ninguno). También lo llevan los
+  // productos que se ingresen después; cada línea se puede cambiar en la tabla
+  const [textoDescFin, setTextoDescFin] = useState("");
+  const [descFinTodos, setDescFinTodos] = useState(null);
+  const descFinTodosRef = useRef(null);
+  useEffect(() => {
+    descFinTodosRef.current = descFinTodos;
+  }, [descFinTodos]);
   const [selectedClient, setSelectedClient] = useState(cliente?.[0] || {});
   const [tabValue, setTabValue] = useState(0);
   const [cotizacion, setCotizacion] = useState(null);
@@ -208,6 +218,8 @@ const CrearCotizacion = () => {
             ),
           })),
         );
+        setDescFinTodos(cotizacion.descFinTodos ?? null);
+        setTextoDescFin(String(cotizacion.descFinTodos ?? ""));
         setNotas(cotizacion.notas || "");
         setSubTotal(cotizacion.subTotal || 0);
         setTotal(cotizacion.total || 0);
@@ -325,7 +337,10 @@ const CrearCotizacion = () => {
         const taxPercentage = parseFloat(row["IVA"]) || 0;
         const discountPercentage = parseFloat(row["DESC"]) || 0;
         const descuentoFin = Math.min(
-          Math.max(parseFloat(row["DESC_FIN"]) || 0, 0),
+          Math.max(
+            parseFloat(row["DESC_FIN"] ?? descFinTodosRef.current) || 0,
+            0,
+          ),
           100,
         );
         const codigo = row["CODIGO"] ? String(row["CODIGO"]).trim() : null;
@@ -479,7 +494,11 @@ const CrearCotizacion = () => {
             updatedSubtotalArticle * (1 - updatedDiscountRate);
           updatedArt.Total = updatedTotalWithDiscount * (1 + updatedTaxRate);
         } else {
-          updatedArticles.push(newArt);
+          updatedArticles.push({
+            ...newArt,
+            DESC_FINANCIERO:
+              newArt.DESC_FINANCIERO ?? descFinTodosRef.current ?? 0,
+          });
         }
       });
 
@@ -500,6 +519,27 @@ const CrearCotizacion = () => {
     setTotalRaw(totalFinal);
   }, []);
 
+  // Devuelve si se aplicó
+  const aplicarDescFinATodos = () => {
+    const texto = textoDescFin.trim().replace(",", ".");
+    if (texto === "") return false;
+    const valor = Number(texto);
+    if (isNaN(valor) || valor < 0 || valor > 100) {
+      Swal.fire({
+        icon: "warning",
+        title: "Descuento no válido",
+        text: "El descuento financiero debe ser un número entre 0 y 100.",
+      });
+      return false;
+    }
+    setDescFinTodos(valor);
+    setTextoDescFin(String(valor));
+    setSelectedArticles((lineas) =>
+      lineas.map((linea) => ({ ...linea, DESC_FINANCIERO: valor })),
+    );
+    return true;
+  };
+
   const generarNuevoId = () => {
     const prefijo = auth?.PREFIJO || "";
     if (prefijo == "") {
@@ -517,6 +557,7 @@ const CrearCotizacion = () => {
       articulos: selectedArticles,
       notas,
       direccionEmbarque,
+      descFinTodos,
     });
   const ultimoGuardadoRef = useRef(null);
 
@@ -547,6 +588,7 @@ const CrearCotizacion = () => {
       notas,
       // El descuento financiero ya va en cada línea (DESC_FINANCIERO)
       descuentoFinanciero: 0,
+      descFinTodos,
       subTotal: subTotalRaw,
       total: totalRaw,
       descuentoTotal: descuentoTotal,
@@ -1347,7 +1389,7 @@ const CrearCotizacion = () => {
                 flexWrap: "wrap",
                 alignItems: "center",
                 columnGap: 2,
-                rowGap: 1,
+                rowGap: 1.5,
               }}
             >
               <Tabs
@@ -1373,6 +1415,41 @@ const CrearCotizacion = () => {
                   Ingresar productos
                 </Button>
               )}
+              <TextField
+                label="Desc. financiero"
+                title="Escribe el % y presiona Enter: se pone en todos los productos"
+                size="small"
+                value={textoDescFin}
+                onChange={(e) => setTextoDescFin(e.target.value)}
+                // El número queda siempre seleccionado (al entrar, con clic y
+                // después de Enter): lo que se escriba lo reemplaza
+                onFocus={(e) => e.target.select()}
+                onMouseDown={(e) => {
+                  // El navegador quita la selección al hacer clic sobre ella
+                  if (e.target.tagName !== "INPUT") return;
+                  e.preventDefault();
+                  e.target.focus();
+                  e.target.select();
+                }}
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter") return;
+                  e.preventDefault();
+                  const casilla = e.target;
+                  if (aplicarDescFinATodos())
+                    setTimeout(() => casilla.select(), 0);
+                }}
+                // Sin Enter no se aplica: vuelve a mostrar el que está puesto
+                onBlur={() => setTextoDescFin(String(descFinTodos ?? ""))}
+                sx={{ width: 150 }}
+                slotProps={{
+                  htmlInput: { inputMode: "decimal", autoComplete: "off" },
+                  input: {
+                    endAdornment: (
+                      <InputAdornment position="end">%</InputAdornment>
+                    ),
+                  },
+                }}
+              />
             </Box>
 
             <TabPanel value={tabValue} index={0}>
