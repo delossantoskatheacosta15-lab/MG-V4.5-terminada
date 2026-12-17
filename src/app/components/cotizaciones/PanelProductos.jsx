@@ -69,6 +69,9 @@ export default function PanelProductos({
   // Se conservan al buscar otra cosa o cambiar de página.
   const [pendientes, setPendientes] = useState({});
 
+  // Turno en que se le puso cantidad a cada producto: se agregan en ese orden
+  const turnoRef = useRef(0);
+
   const esCelular = useMediaQuery((theme) => theme.breakpoints.down("sm"));
   const buscadorRef = useRef(null);
   const tablaRef = useRef(null);
@@ -183,14 +186,24 @@ export default function PanelProductos({
       campo === "precio" ? valor.replace(/\./g, "") : valor.replace(",", ".");
     if (!(campo === "precio" ? /^\d*$/ : /^\d*\.?\d*$/).test(numero)) return;
     if (campo === "descuento" && parseFloat(numero) > 100) return;
-    setPendientes((prev) => ({
-      ...prev,
-      [producto.ARTICULO]: {
-        ...prev[producto.ARTICULO],
-        producto,
-        [campo]: numero,
-      },
-    }));
+    const turno = ++turnoRef.current;
+    setPendientes((prev) => {
+      const anterior = prev[producto.ARTICULO];
+      return {
+        ...prev,
+        [producto.ARTICULO]: {
+          ...anterior,
+          producto,
+          [campo]: numero,
+          // Corregir la cantidad no cambia el turno; borrarla y volver a
+          // escribirla, o ponerla después del descuento, sí
+          turno:
+            anterior && (campo !== "cantidad" || anterior.cantidad)
+              ? anterior.turno
+              : turno,
+        },
+      };
+    });
   };
 
   // Si el descuento o el precio se deja vacío, vuelve a salir el que tenía
@@ -214,12 +227,14 @@ export default function PanelProductos({
 
   // Con cantidad se agrega. Si el producto ya está en la cotización, también
   // se le puede cambiar solo el descuento
-  const listos = Object.values(pendientes).filter(
-    (p) =>
-      !bloqueado(p.producto.ARTICULO) &&
-      (tieneCantidad(p) ||
-        (tieneDescuento(p) && yaEsta(p.producto.ARTICULO))),
-  );
+  const listos = Object.values(pendientes)
+    .filter(
+      (p) =>
+        !bloqueado(p.producto.ARTICULO) &&
+        (tieneCantidad(p) ||
+          (tieneDescuento(p) && yaEsta(p.producto.ARTICULO))),
+    )
+    .sort((a, b) => a.turno - b.turno);
 
   const agregar = (lista) => {
     if (lista.length === 0) return;

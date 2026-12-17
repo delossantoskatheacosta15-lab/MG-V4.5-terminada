@@ -55,6 +55,7 @@ import { sub } from "date-fns";
 import { AddToPhotosOutlined } from "@mui/icons-material";
 import { SearchIcon } from "lucide-react";
 import { esc } from "@/app/utils/escaparHtml";
+import { ordenarLineas } from "@/app/utils/ordenarLineas";
 import RefreshIcon from "@mui/icons-material/Refresh";
 
 const encodeParams = (obj) => {
@@ -1237,7 +1238,7 @@ export const PedidosC = () => {
         return null;
       }
 
-      const datos = await response.json();
+      const datos = ordenarLineas(await response.json());
 
       if (datos && Array.isArray(datos)) {
         setDatosImpresion(datos);
@@ -1431,7 +1432,7 @@ export const PedidosC = () => {
         const cache = localStorage.getItem(`pedidoLineas:${pedidoIdEsperado}`);
         const lineasGuardadas = cache ? JSON.parse(cache) : null;
         if (Array.isArray(lineasGuardadas)) {
-          setProductosP(lineasGuardadas);
+          setProductosP(ordenarLineas(lineasGuardadas));
           tieneCache = true;
         }
       } catch (error) {
@@ -1471,7 +1472,9 @@ export const PedidosC = () => {
       const datos = await response.json();
 
       if (datos && Array.isArray(datos)) {
-        const productosReales = datos.filter((p) => !p.TEMPORAL && !p.id_temp);
+        const productosReales = ordenarLineas(
+          datos.filter((p) => !p.TEMPORAL && !p.id_temp),
+        );
 
         if (clienteP?.PEDIDO === pedidoIdEsperado) {
           setProductosP(productosReales);
@@ -2737,6 +2740,16 @@ export const PedidosC = () => {
     }
   };
 
+  // Los productos nuevos, en el orden en que se eligieron (el de la tabla):
+  // rowsEditados no sirve para eso, pone primero los códigos que son números
+  const enOrdenDeLaTabla = (cambios) => {
+    const posicion = new Map(
+      (productosP || []).map((p, i) => [String(p.ARTICULO), i]),
+    );
+    const lugar = ([articulo]) => posicion.get(articulo) ?? posicion.size;
+    return [...cambios].sort((a, b) => lugar(a) - lugar(b));
+  };
+
   const aplicarTodosLosCambios = async () => {
     try {
       const cambiosParaAplicar = Object.entries(rowsEditados);
@@ -2752,8 +2765,8 @@ export const PedidosC = () => {
 
       const resultados = [];
 
-      const adiciones = cambiosParaAplicar.filter(
-        ([_, cambio]) => cambio.tipo === "AGREGAR",
+      const adiciones = enOrdenDeLaTabla(
+        cambiosParaAplicar.filter(([_, cambio]) => cambio.tipo === "AGREGAR"),
       );
 
       const eliminaciones = cambiosParaAplicar.filter(
@@ -3314,10 +3327,12 @@ export const PedidosC = () => {
 
   // auto = true: se agregan los productos nuevos sin preguntar (al cerrar con ✖)
   const confirmarProductosAlGuardar = async (auto = false) => {
-    const productosNuevosPendientes = Object.entries(rowsEditados).filter(
-      ([_, cambio]) =>
-        cambio.tipo === "AGREGAR" &&
-        cambio.pendienteConfirmacionAlGuardar === true,
+    const productosNuevosPendientes = enOrdenDeLaTabla(
+      Object.entries(rowsEditados).filter(
+        ([_, cambio]) =>
+          cambio.tipo === "AGREGAR" &&
+          cambio.pendienteConfirmacionAlGuardar === true,
+      ),
     );
 
     if (productosNuevosPendientes.length === 0) {
@@ -4497,7 +4512,7 @@ export const PedidosC = () => {
           );
         }
 
-        setProductosP(datos);
+        setProductosP(ordenarLineas(datos));
         setTimeout(() => {
           depurarLineasPedido();
         }, 100);

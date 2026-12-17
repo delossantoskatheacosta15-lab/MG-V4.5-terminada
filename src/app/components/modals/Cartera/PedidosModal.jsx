@@ -35,6 +35,7 @@ import Swal from "sweetalert2";
 import CloseIcon from "@mui/icons-material/Close";
 import { formatoDinero } from "@/app/utils/formatoDinero";
 import { esc } from "@/app/utils/escaparHtml";
+import { ordenarLineas } from "@/app/utils/ordenarLineas";
 
 // Componente auxiliar para mostrar el contenido de cada pestaña
 function CustomTabPanel(props) {
@@ -181,7 +182,7 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
       }
 
       const datos = await response.json();
-      setProductosP(Array.isArray(datos) ? datos : []);
+      setProductosP(Array.isArray(datos) ? ordenarLineas(datos) : []);
     } catch (error) {
       console.error("Error cargando productos:", error);
       setProductosP([]);
@@ -198,7 +199,7 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
       const res = await fetch(`/api/pedidos/imprimir/${pedidoId}`);
       if (res.ok) {
         const data = await res.json();
-        setDatosImpresion(Array.isArray(data) ? data : [data]);
+        setDatosImpresion(Array.isArray(data) ? ordenarLineas(data) : [data]);
       }
     } catch (error) {
       console.error("Error cargando datos de impresión:", error);
