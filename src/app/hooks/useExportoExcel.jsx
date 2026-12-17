@@ -32,10 +32,33 @@ const nombrePorDefecto = () => {
   return nombreDeArchivo(`${pantalla} ${fechaParaArchivo()}`, "xlsx");
 };
 
-const BotonExcel = ({ datos, disabled = false, nombreArchivo }) => {
+// La hoja como se ve la tabla: cada columna del ancho de su texto y los
+// números con punto de miles (siguen siendo números, se pueden sumar)
+const darFormatoDeTabla = (hoja, filas) => {
+  hoja["!cols"] = Object.keys(filas[0]).map((titulo) => ({
+    wch:
+      Math.max(
+        titulo.length,
+        ...filas.map((fila) => String(fila[titulo] ?? "").length),
+      ) + 2,
+  }));
+  Object.values(hoja).forEach((celda) => {
+    if (celda?.t === "n")
+      celda.z = Number.isInteger(celda.v) ? "#,##0" : "#,##0.0##";
+  });
+};
+
+// datos: las filas, o una función que las arma al dar clic
+const BotonExcel = ({
+  datos: origen,
+  disabled = false,
+  nombreArchivo,
+  comoTabla = false,
+}) => {
   const [loading, setLoading] = useState(false);
 
   const handleDownload = () => {
+    const datos = typeof origen === "function" ? origen() : origen;
     if (!Array.isArray(datos) || datos.length === 0) {
       Swal.fire({
         icon: "info",
@@ -51,6 +74,7 @@ const BotonExcel = ({ datos, disabled = false, nombreArchivo }) => {
     try {
       const libro = XLSX.utils.book_new();
       const hoja = XLSX.utils.json_to_sheet(redondearDinero(datos));
+      if (comoTabla) darFormatoDeTabla(hoja, datos);
       XLSX.utils.book_append_sheet(libro, hoja, "Datos");
       XLSX.writeFile(libro, nombreArchivo || nombrePorDefecto());
     } catch (error) {

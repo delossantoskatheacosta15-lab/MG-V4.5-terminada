@@ -6,7 +6,11 @@ import PropTypes from "prop-types";
 import { Conexion } from "@/conexion";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import Grid from "@mui/material/Grid";
-import { DataGrid, useGridApiRef } from "@mui/x-data-grid";
+import {
+  DataGrid,
+  gridFilteredSortedRowEntriesSelector,
+  useGridApiRef,
+} from "@mui/x-data-grid";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/authContext";
 import PrintIcon from "@mui/icons-material/Print";
@@ -26,6 +30,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import useCalculoSumaSaldo from "@/app/hooks/useCalculoSumaSaldo";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import UseImportoExcel from "@/app/hooks/useImportoExcel";
+import BotonExcel from "@/app/hooks/useExportoExcel";
 import SepararPedido from "@/app/components/pedidos/separarPedido";
 import Pendientes from "@/app/components/pedidos/pendiente";
 import Disp from "@/app/components/pedidos/Disp";
@@ -4871,6 +4876,42 @@ export const PedidosC = () => {
     },
   ];
 
+  // Excel de Detalle Líneas: las columnas de la tabla y todos los productos (no
+  // solo los de la página), en el orden en que se ven
+  const lineasParaExcel = () => {
+    const enLaTabla = value === 0 && apiRefLineas.current?.state;
+    const filas = enLaTabla
+      ? gridFilteredSortedRowEntriesSelector(apiRefLineas).map((f) => f.model)
+      : productosP || [];
+    const decimales = { PRECIO: 0, PActual: 0, DIF: 0, PORC_DCTO: 1, PORC_IMPUESTO: 1 };
+    return filas.map((fila) =>
+      Object.fromEntries(
+        columnsP
+          .filter((col) => col.field !== "acciones")
+          .map((col) => {
+            const dato = fila[col.field];
+            // Los nombres traen espacios de más, que en pantalla no se ven
+            if (col.type !== "number" || dato == null || dato === "")
+              return [
+                col.headerName,
+                String(dato ?? "").replace(/\s+/g, " ").trim(),
+              ];
+            const numero = Number(dato);
+            if (isNaN(numero)) return [col.headerName, dato];
+            return [
+              col.headerName,
+              // DIF se muestra sin signo
+              Number(
+                (col.field === "DIF" ? Math.abs(numero) : numero).toFixed(
+                  decimales[col.field] ?? 3,
+                ),
+              ),
+            ];
+          }),
+      ),
+    );
+  };
+
   // Con el panel de productos al lado: solo lo que cabe y se edita
   const columnasConPanel = columnsP
     .filter(
@@ -5553,6 +5594,11 @@ export const PedidosC = () => {
                   </Button>
                   </span>
                 </Tooltip>
+              <BotonExcel
+                datos={lineasParaExcel}
+                comoTabla
+                disabled={!clienteP?.PEDIDO || !productosP?.length}
+              />
               <Especial
                 disabled={
                   esRedireccionDesdeCrear ||
