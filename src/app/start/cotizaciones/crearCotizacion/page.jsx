@@ -10,11 +10,12 @@ import SaveIcon from "@mui/icons-material/Save";
 import CloseIcon from "@mui/icons-material/Close";
 import SearchIcon from "@mui/icons-material/Search";
 import AddIcon from "@mui/icons-material/Add";
+import PercentIcon from "@mui/icons-material/Percent";
 import ShoppingCartCheckoutIcon from "@mui/icons-material/ShoppingCartCheckout";
 import {
   Box,
   Button,
-  InputAdornment,
+  InputBase,
   Paper,
   Tab,
   Tabs,
@@ -519,25 +520,24 @@ const CrearCotizacion = () => {
     setTotalRaw(totalFinal);
   }, []);
 
-  // Devuelve si se aplicó
+  const escribirDescFin = (valor) => {
+    const numero = valor.replace(",", ".");
+    if (/^\d*\.?\d*$/.test(numero) && !(Number(numero) > 100))
+      setTextoDescFin(valor);
+  };
+
   const aplicarDescFinATodos = () => {
-    const texto = textoDescFin.trim().replace(",", ".");
-    if (texto === "") return false;
-    const valor = Number(texto);
-    if (isNaN(valor) || valor < 0 || valor > 100) {
-      Swal.fire({
-        icon: "warning",
-        title: "Descuento no válido",
-        text: "El descuento financiero debe ser un número entre 0 y 100.",
-      });
-      return false;
+    const valor = parseFloat(textoDescFin.replace(",", "."));
+    if (isNaN(valor)) {
+      // Vacío: vuelve a mostrar el que está puesto
+      setTextoDescFin(String(descFinTodos ?? ""));
+      return;
     }
     setDescFinTodos(valor);
     setTextoDescFin(String(valor));
     setSelectedArticles((lineas) =>
       lineas.map((linea) => ({ ...linea, DESC_FINANCIERO: valor })),
     );
-    return true;
   };
 
   const generarNuevoId = () => {
@@ -1415,41 +1415,85 @@ const CrearCotizacion = () => {
                   Ingresar productos
                 </Button>
               )}
-              <TextField
-                label="Desc. financiero"
-                title="Escribe el % y presiona Enter: se pone en todos los productos"
-                size="small"
-                value={textoDescFin}
-                onChange={(e) => setTextoDescFin(e.target.value)}
-                // El número queda siempre seleccionado (al entrar, con clic y
-                // después de Enter): lo que se escriba lo reemplaza
-                onFocus={(e) => e.target.select()}
-                onMouseDown={(e) => {
-                  // El navegador quita la selección al hacer clic sobre ella
-                  if (e.target.tagName !== "INPUT") return;
-                  e.preventDefault();
-                  e.target.focus();
-                  e.target.select();
-                }}
-                onKeyDown={(e) => {
-                  if (e.key !== "Enter") return;
-                  e.preventDefault();
-                  const casilla = e.target;
-                  if (aplicarDescFinATodos())
-                    setTimeout(() => casilla.select(), 0);
-                }}
-                // Sin Enter no se aplica: vuelve a mostrar el que está puesto
-                onBlur={() => setTextoDescFin(String(descFinTodos ?? ""))}
-                sx={{ width: 150 }}
-                slotProps={{
-                  htmlInput: { inputMode: "decimal", autoComplete: "off" },
-                  input: {
-                    endAdornment: (
-                      <InputAdornment position="end">%</InputAdornment>
-                    ),
+              <Box
+                component="label"
+                title="Escribe el % y presiona Enter (o haz clic afuera): se pone en todos los productos"
+                sx={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  height: 37,
+                  borderRadius: "10px",
+                  overflow: "hidden",
+                  border: "2px solid",
+                  borderColor: "primary.main",
+                  bgcolor: "primary.main",
+                  color: "#fff",
+                  cursor: "text",
+                  transition: "box-shadow .15s",
+                  "&:hover": { boxShadow: 3 },
+                  "&:focus-within": {
+                    boxShadow: "0 0 0 3px rgba(0, 121, 107, 0.3)",
                   },
                 }}
-              />
+              >
+                <PercentIcon sx={{ fontSize: 18, ml: 1.25, mr: 0.75 }} />
+                <Typography
+                  component="span"
+                  sx={{
+                    fontSize: "0.875rem",
+                    fontWeight: 600,
+                    whiteSpace: "nowrap",
+                    mr: 1.25,
+                  }}
+                >
+                  Desc. financiero
+                </Typography>
+                <InputBase
+                  value={textoDescFin}
+                  placeholder="0"
+                  onChange={(e) => escribirDescFin(e.target.value)}
+                  // El número queda siempre seleccionado (al entrar, con clic y
+                  // después de Enter): lo que se escriba lo reemplaza
+                  onFocus={(e) => e.target.select()}
+                  onMouseDown={(e) => {
+                    // El navegador quita la selección al hacer clic sobre ella
+                    if (e.target.tagName !== "INPUT") return;
+                    e.preventDefault();
+                    e.target.focus();
+                    e.target.select();
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key !== "Enter") return;
+                    e.preventDefault();
+                    const casilla = e.target;
+                    aplicarDescFinATodos();
+                    setTimeout(() => casilla.select(), 0);
+                  }}
+                  // Al hacer clic afuera también se aplica, pero solo si se
+                  // cambió el número: así no se pierde lo cambiado por línea
+                  onBlur={() => {
+                    if (textoDescFin !== String(descFinTodos ?? ""))
+                      aplicarDescFinATodos();
+                  }}
+                  inputProps={{
+                    inputMode: "decimal",
+                    autoComplete: "off",
+                    "aria-label": "Descuento financiero para todos los productos",
+                  }}
+                  sx={{
+                    width: 64,
+                    height: "100%",
+                    bgcolor: "#fff",
+                    "& input": {
+                      textAlign: "center",
+                      fontWeight: 700,
+                      fontSize: "1rem",
+                      color: "primary.main",
+                      p: 0,
+                    },
+                  }}
+                />
+              </Box>
             </Box>
 
             <TabPanel value={tabValue} index={0}>
