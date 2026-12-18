@@ -540,7 +540,7 @@ const Cotizaciones = () => {
       // Quien hizo la cotización (las guardadas antes no lo tienen: se pone
       // quien la imprime)
       const realizo = String(realizadoPor || nombreUsuario || "").trim();
-      if (realizo) pdf.text(`Realizado por: ${realizo}`, 200, y + 107);
+      if (realizo) pdf.text(`Realizado por: ${realizo}`, 14, y + 121);
 
       pdf.rect(12, y + 9, 452, 88);
       pdf.rect(469, y + 9, 125, 88);
