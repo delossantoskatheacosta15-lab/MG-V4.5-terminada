@@ -4841,6 +4841,12 @@ export const PedidosC = () => {
       },
       type: "number",
       editable: false,
+      // Con diferencia de precio, en rojo para que resalte. Si se ve 0 (no hay
+      // diferencia, o es de centavos) queda normal
+      cellClassName: (params) =>
+        Math.round(Math.abs(Number(params.value) || 0)) !== 0
+          ? "dif-con-diferencia"
+          : "",
     },
     {
       field: "PORC_DCTO",
@@ -6525,6 +6531,13 @@ export const PedidosC = () => {
                     "& .MuiDataGrid-cell": {
                       fontSize: "0.8rem",
                       py: 0,
+                    },
+                    // DIF con diferencia de precio: rojo clarito con letra
+                    // roja, como en el panel de productos
+                    "& .MuiDataGrid-cell.dif-con-diferencia": {
+                      backgroundColor: "#fdecea",
+                      color: "#c62828",
+                      fontWeight: 700,
                     },
                     "& .MuiDataGrid-columnHeaderTitle": {
                       fontWeight: "bold",
