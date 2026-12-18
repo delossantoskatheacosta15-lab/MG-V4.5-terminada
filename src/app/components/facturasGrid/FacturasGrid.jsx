@@ -8,6 +8,8 @@ import {
   Button,
   Link as MuiLink,
 } from "@mui/material";
+import { useCallback, useEffect } from "react";
+import { useGridApiRef } from "@mui/x-data-grid";
 import DataGrid from "@/app/components/tablas/DataGridRecordado";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
@@ -29,18 +31,6 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
   // Valores como se ven en la tabla, para que el filtro "=" los encuentre
   const redondear = (value) => Math.round(Number(value) || 0);
   const unDecimal = (value) => Math.round((Number(value) || 0) * 10) / 10;
-
-  // Texto largo en un solo renglón: se corta con "…" y se ve completo al
-  // pasar el mouse
-  const textoCompletoAlPasar = (params) =>
-    params.value ? (
-      <span
-        title={String(params.value)}
-        style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
-      >
-        {params.value}
-      </span>
-    ) : null;
 
   const columnsF = [
     {
@@ -96,7 +86,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
       cellClassName: "pedido-cell",
     },
     { field: "ARTICULO", headerName: "CÓDIGO", width: 90 },
-    { field: "DESCRIPCION", headerName: "DESCRIPCIÓN", width: 142, renderCell: textoCompletoAlPasar },
+    { field: "DESCRIPCION", headerName: "DESCRIPCIÓN", width: 142 },
     {
       field: "CANTIDAD",
       headerName: "CANT",
@@ -179,22 +169,32 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
     },
     { field: "IDRUTERO", headerName: "RUTERO", width: 86 },
     { field: "IDGUIA", headerName: "GUÍA", width: 62 },
-    { field: "OBSERVACIONES", headerName: "NOTAS", width: 130, renderCell: textoCompletoAlPasar },
-    { field: "RUBRO1", headerName: "DOCS 2", width: 82, renderCell: textoCompletoAlPasar },
+    { field: "OBSERVACIONES", headerName: "NOTAS", width: 130 },
+    { field: "RUBRO1", headerName: "DOCS 2", width: 82 },
   ];
 
-  // En pantallas pequeñas cada columna puede bajar hasta el 70% de su ancho,
-  // así caben las 17 sin correr a la derecha. Factura y fecha siempre se ven
-  // completas; descripción y notas ceden más (se ven completas al pasar el mouse).
-  const MINIMOS = { FACTURA: 92, FECHA_DESPACHO: 98, PEDIDO: 88, DESCRIPCION: 100, OBSERVACIONES: 52 };
-  // Se reparten aquí (y no con el ajuste general de las tablas) para poder
-  // fijar esos mínimos
-  const columnas = columnsF.map((c) => ({
-    ...c,
-    width: undefined,
-    flex: c.width,
-    minWidth: MINIMOS[c.field] ?? Math.round(c.width * 0.7),
-  }));
+  // Cada columna del ancho de su contenido y de su título, en un solo
+  // renglón: se ve todo. Si sobra espacio se reparte; si no cabe, la tabla se
+  // corre de lado. Se vuelve a medir al cambiar las filas o la página.
+  const apiRef = useGridApiRef();
+  const ajustarAnchos = useCallback(() => {
+    const api = apiRef.current;
+    if (!api?.autosizeColumns) return;
+    // Un momento después, cuando ya se dibujaron las filas nuevas
+    setTimeout(
+      () =>
+        api.autosizeColumns({
+          includeHeaders: true,
+          includeOutliers: true,
+          expand: true,
+        }),
+      50,
+    );
+  }, [apiRef]);
+  const filas = cargando || !facturas ? [] : facturas;
+  useEffect(() => {
+    if (filas.length) ajustarAnchos();
+  }, [filas, ajustarAnchos]);
 
   return (
     <Paper
@@ -212,8 +212,10 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
       <DataGrid
         recordarComo={recordarComo}
         density="compact"
+        apiRef={apiRef}
         rows={cargando || !facturas ? [] : ordenarPorFechaDesc(facturas, "FECHA_DESPACHO")}
-        columns={columnas}
+        columns={columnsF}
+        onPaginationModelChange={ajustarAnchos}
         ajustarColumnas={false}
         loading={cargando}
         autoHeight // ✅ Añadir esta prop
@@ -257,12 +259,10 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
             display: "none",
           },
           // Misma letra que la ficha de Pedidos (más pequeña en pantallas de
-          // menos de 1400px). En pantallas medianas solo se reduce el margen
-          // de las celdas para que quepan las 17 columnas
+          // menos de 1400px). En pantallas medianas se reduce el margen de las
+          // celdas para que quepan más columnas a la vista
           "@media (max-width: 1800px)": {
             "& .MuiDataGrid-cell, & .MuiDataGrid-columnHeader": { px: "5px !important" },
-            // si un título no cabe, pasa a dos renglones (como en Pedidos)
-            "& .MuiDataGrid-columnHeaderTitle": { whiteSpace: "normal", lineHeight: 1.15 },
           },
           "@media (max-width: 1400px)": {
             fontSize: "0.8rem",
