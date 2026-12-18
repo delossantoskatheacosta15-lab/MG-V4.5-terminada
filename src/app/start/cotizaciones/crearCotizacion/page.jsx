@@ -179,6 +179,8 @@ const CrearCotizacion = () => {
   const [cotizacion, setCotizacion] = useState(null);
   const [modoEdicion, setModoEdicion] = useState(false);
   const { auth } = useAuth();
+  // Nombre de quien está usando la app: queda como "Realizado por" en el PDF
+  const nombreUsuario = auth?.PER_Nom || auth?.PER_Usuario || "";
   const [fechaHora] = useState(format(new Date(), "yyyyMMddHHmmss"));
   // Estados para dirección de embarque
   const [direccionEmbarque, setDireccionEmbarque] = useState(null);
@@ -581,6 +583,7 @@ const CrearCotizacion = () => {
     // IMPORTANTE: Incluir la dirección en la cotización
     const nuevaCotizacion = {
       ...cotizacion,
+      realizadoPor: cotizacion?.realizadoPor || nombreUsuario,
       id: nuevoId,
       numero: nuevoId,
       cliente: selectedClient,
@@ -797,6 +800,7 @@ const CrearCotizacion = () => {
       subTotalRaw: subTotalRaw,
       totalRaw: totalRaw,
       direccionEmbarque: direccionEmbarque, // Incluir dirección en el PDF si quieres
+      realizadoPor: cotizacion?.realizadoPor,
     };
 
     generarPDFCotizacion(cotizacionParaImprimir);
@@ -814,6 +818,7 @@ const CrearCotizacion = () => {
       subTotalRaw,
       totalRaw,
       direccionEmbarque,
+      realizadoPor,
     } = cotizacion;
 
     const columnsParaPDF = [
@@ -1010,6 +1015,10 @@ const CrearCotizacion = () => {
         14,
         y + 107,
       );
+      // Quien hizo la cotización (las guardadas antes no lo tienen: se pone
+      // quien la imprime)
+      const realizo = String(realizadoPor || nombreUsuario || "").trim();
+      if (realizo) pdf.text(`Realizado por: ${realizo}`, 200, y + 107);
 
       pdf.rect(12, y + 9, 452, 88);
       pdf.rect(469, y + 9, 125, 88);

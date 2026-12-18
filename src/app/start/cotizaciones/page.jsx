@@ -37,6 +37,7 @@ import SendIcon from "@mui/icons-material/Send";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
 import { abrirPdf } from "@/app/utils/abrirPdf";
+import { useAuth } from "@/context/authContext";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import AddIcon from "@mui/icons-material/Add";
 
@@ -65,6 +66,9 @@ const fDate = (value) => {
 };
 
 const Cotizaciones = () => {
+  const { auth } = useAuth();
+  // Para las cotizaciones guardadas sin "Realizado por" (las de antes)
+  const nombreUsuario = auth?.PER_Nom || auth?.PER_Usuario || "";
   const router = useRouter();
   const [selectedClient, setSelectedClient] = useState(null);
   const [selectedArticles, setSelectedArticles] = useState([]);
@@ -334,6 +338,7 @@ const Cotizaciones = () => {
       descuentoFinanciero = 0,
       subTotalRaw = 0,
       totalRaw = 0,
+      realizadoPor,
     } = cotizacion;
 
     const { iva: ivaTotal } = totalesCotizacion(articulos, descuentoFinanciero);
@@ -532,6 +537,10 @@ const Cotizaciones = () => {
         14,
         y + 107,
       );
+      // Quien hizo la cotización (las guardadas antes no lo tienen: se pone
+      // quien la imprime)
+      const realizo = String(realizadoPor || nombreUsuario || "").trim();
+      if (realizo) pdf.text(`Realizado por: ${realizo}`, 200, y + 107);
 
       pdf.rect(12, y + 9, 452, 88);
       pdf.rect(469, y + 9, 125, 88);
