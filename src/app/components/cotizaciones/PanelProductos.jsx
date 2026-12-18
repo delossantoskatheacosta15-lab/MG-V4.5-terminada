@@ -31,6 +31,32 @@ import { Conexion } from "@/conexion";
 const FILAS = 20;
 const SIN_PRODUCTOS = [];
 
+// Búsquedas ya hechas (texto y página): por unos minutos se muestran sin volver
+// a consultar el servidor, al pasar de página o repetir una búsqueda. No más
+// tiempo, para que el disponible (DISP) no quede viejo. Se comparte entre
+// cotizaciones y pedidos, y se pierde al recargar la página.
+const MINUTOS_GUARDADO = 3;
+const MAXIMO_GUARDADAS = 50;
+const guardadas = new Map(); // "texto|página" -> { lista, hora }
+
+const buscarGuardada = (clave) => {
+  const guardada = guardadas.get(clave);
+  if (!guardada) return null;
+  if (Date.now() - guardada.hora > MINUTOS_GUARDADO * 60000) {
+    guardadas.delete(clave);
+    return null;
+  }
+  return guardada.lista;
+};
+
+const guardarBusqueda = (clave, lista) => {
+  guardadas.delete(clave);
+  guardadas.set(clave, { lista, hora: Date.now() });
+  // Se olvidan las más viejas
+  while (guardadas.size > MAXIMO_GUARDADAS)
+    guardadas.delete(guardadas.keys().next().value);
+};
+
 const formatoMiles = (valor) =>
   Math.round(Number(valor) || 0).toLocaleString("es-CO", {
     useGrouping: "always",
@@ -98,6 +124,18 @@ export default function PanelProductos({
 
   useEffect(() => {
     const control = new AbortController();
+    const clave = `${consulta.texto.toLowerCase()}|${consulta.pagina}`;
+    const mostrar = (lista) => {
+      setProductos(lista.filter((p) => p.ARTICULO).map(limpiarProducto));
+      setHayMas(lista.length >= FILAS);
+      setError(false);
+      setCargando(false);
+    };
+    const yaBuscada = buscarGuardada(clave);
+    if (yaBuscada) {
+      mostrar(yaBuscada);
+      return undefined;
+    }
     const cargar = async () => {
       setCargando(true);
       setError(false);
@@ -108,7 +146,7 @@ export default function PanelProductos({
         });
         if (consulta.texto) params.set("search", consulta.texto);
         const respuesta = await fetch(
-          `${Conexion.url}/productos/listar_solo_para_mg/paginacion?${params}`,
+          `${Conexion.url}/productos/listar_solo_para_mg/paginacion/?${params}`,
           { signal: control.signal },
         );
         if (!respuesta.ok) throw new Error(`Error ${respuesta.status}`);
@@ -117,9 +155,8 @@ export default function PanelProductos({
           ? datos
           : datos?.products || datos?.data || [];
         if (control.signal.aborted) return;
-        setProductos(lista.filter((p) => p.ARTICULO).map(limpiarProducto));
-        setHayMas(lista.length >= FILAS);
-        setCargando(false);
+        guardarBusqueda(clave, lista);
+        mostrar(lista);
       } catch (err) {
         if (control.signal.aborted) return;
         console.warn("No se pudieron cargar los productos:", err);
