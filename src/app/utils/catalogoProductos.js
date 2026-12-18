@@ -1,6 +1,8 @@
 "use client";
 
-// Lista de productos guardada en el navegador (localStorage), para que buscar
+// Lista de productos guardada en el navegador (IndexedDB, no localStorage:
+// ocupa más de un millón de caracteres y localStorage, que solo aguanta unos
+// cinco, lo necesitan las cotizaciones), para que buscar
 // en el panel de productos de cotizaciones y pedidos no llame a la API.
 // La API solo se usa:
 //  - la primera vez (o la primera vez del día), para traer la lista completa;
@@ -9,11 +11,13 @@
 //    momento de los que se van a agregar (ver `traerActualizados`).
 
 import { Conexion } from "@/conexion";
+import { leer, guardar as guardarEnNavegador } from "@/app/utils/almacenNavegador";
 
-const CLAVE = "catalogoProductos:v1";
+const CLAVE = "productos:v1";
+// Donde estaba antes (localStorage): se borra para no ocupar ese espacio
+const CLAVE_VIEJA = "catalogoProductos:v1";
 
-// Se guarda como filas de valores (sin repetir los nombres de los campos en
-// cada producto): ocupa la mitad
+// Los campos que se guardan de cada producto
 const CAMPOS = [
   "ARTICULO",
   "DESCRIPCION",
@@ -48,34 +52,27 @@ const preparar = (productos, hora) => ({
   textos: productos.map((p) => normalizar(`${p.ARTICULO} ${p.DESCRIPCION}`)),
 });
 
-const leerGuardado = () => {
+const leerGuardado = async () => {
   try {
-    const guardado = JSON.parse(localStorage.getItem(CLAVE) || "null");
-    if (!guardado?.filas?.length) return null;
-    const campos = guardado.campos || CAMPOS;
-    const productos = guardado.filas.map((fila) =>
-      Object.fromEntries(campos.map((campo, i) => [campo, fila[i]])),
-    );
-    return preparar(productos, guardado.hora || 0);
+    localStorage.removeItem(CLAVE_VIEJA);
   } catch {
-    return null;
+    // sin localStorage: nada que borrar
   }
+  const guardado = await leer(CLAVE);
+  return guardado?.productos?.length ? preparar(guardado.productos, guardado.hora || 0) : null;
 };
 
+// Se guarda un momento después, sin frenar lo que esté haciendo el usuario
+let guardarPendiente = null;
 const guardar = () => {
-  if (!enMemoria) return;
-  try {
-    localStorage.setItem(
-      CLAVE,
-      JSON.stringify({
-        hora: enMemoria.hora,
-        campos: CAMPOS,
-        filas: enMemoria.productos.map((p) => CAMPOS.map((c) => p[c] ?? null)),
-      }),
+  if (!enMemoria || guardarPendiente) return;
+  guardarPendiente = setTimeout(() => {
+    guardarPendiente = null;
+    const soloCampos = enMemoria.productos.map((p) =>
+      Object.fromEntries(CAMPOS.map((c) => [c, p[c] ?? null])),
     );
-  } catch {
-    // Sin espacio en el navegador: la lista dura mientras la página esté abierta
-  }
+    guardarEnNavegador(CLAVE, { hora: enMemoria.hora, productos: soloCampos });
+  }, 300);
 };
 
 // Un producto por código (el servidor a veces repite uno en dos bodegas)
@@ -108,7 +105,10 @@ const esDeHoy = (hora) => new Date(hora).toDateString() === new Date().toDateStr
  * `alActualizar` se llama cuando llega una lista nueva traída por detrás.
  */
 export async function obtenerCatalogo({ forzar = false, alActualizar } = {}) {
-  if (!enMemoria) enMemoria = leerGuardado();
+  if (!enMemoria) {
+    const guardado = await leerGuardado();
+    if (!enMemoria) enMemoria = guardado;
+  }
   const pedir = () => {
     if (!pidiendo) {
       pidiendo = pedirAlServidor().finally(() => {

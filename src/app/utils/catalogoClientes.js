@@ -55,6 +55,16 @@ const pedirAlServidor = async () => {
   return enMemoria;
 };
 
+// Se guarda un momento después, sin frenar lo que esté haciendo el usuario
+let guardarPendiente = null;
+const guardarLuego = () => {
+  if (guardarPendiente) return;
+  guardarPendiente = setTimeout(() => {
+    guardarPendiente = null;
+    if (enMemoria) guardar(CLAVE, enMemoria);
+  }, 300);
+};
+
 const esDeHoy = (hora) => new Date(hora).toDateString() === new Date().toDateString();
 
 /** Lo que haya ya en memoria, sin esperar (para mostrar de una vez). */
@@ -111,7 +121,7 @@ export async function traerClienteActualizado(codigo, { esperaMaxima = 5000 } = 
       const i = enMemoria.clientes.findIndex((c) => c.CLIENTE === codigo);
       if (i >= 0) {
         enMemoria.clientes[i] = soloCampos(cliente);
-        guardar(CLAVE, enMemoria);
+        guardarLuego();
       }
     }
     return cliente;
