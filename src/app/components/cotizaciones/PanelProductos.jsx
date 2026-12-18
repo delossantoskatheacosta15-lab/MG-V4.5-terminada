@@ -3,6 +3,9 @@
 // Panel para agregar productos sin tapar la cotización o el pedido: va al lado
 // (o encima, en pantallas pequeñas) y se queda abierto para seguir buscando.
 //
+// Busca en la lista de productos guardada en el navegador (sin llamar a la
+// API); solo al ingresar se consultan precio y disponible de ese momento.
+//
 // Con el teclado: escribir y Enter busca y pasa a la cantidad; Enter en la
 // cantidad agrega el producto y vuelve al buscador; ↑ ↓ cambian de fila y Tab
 // pasa de la cantidad al descuento.
@@ -25,37 +28,16 @@ import AddIcon from "@mui/icons-material/Add";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import CloseIcon from "@mui/icons-material/Close";
+import RefreshIcon from "@mui/icons-material/Refresh";
 import SearchIcon from "@mui/icons-material/Search";
-import { Conexion } from "@/conexion";
+import {
+  buscarEnCatalogo,
+  obtenerCatalogo,
+  traerActualizados,
+} from "@/app/utils/catalogoProductos";
 
 const FILAS = 20;
 const SIN_PRODUCTOS = [];
-
-// Búsquedas ya hechas (texto y página): por unos minutos se muestran sin volver
-// a consultar el servidor, al pasar de página o repetir una búsqueda. No más
-// tiempo, para que el disponible (DISP) no quede viejo. Se comparte entre
-// cotizaciones y pedidos, y se pierde al recargar la página.
-const MINUTOS_GUARDADO = 3;
-const MAXIMO_GUARDADAS = 50;
-const guardadas = new Map(); // "texto|página" -> { lista, hora }
-
-const buscarGuardada = (clave) => {
-  const guardada = guardadas.get(clave);
-  if (!guardada) return null;
-  if (Date.now() - guardada.hora > MINUTOS_GUARDADO * 60000) {
-    guardadas.delete(clave);
-    return null;
-  }
-  return guardada.lista;
-};
-
-const guardarBusqueda = (clave, lista) => {
-  guardadas.delete(clave);
-  guardadas.set(clave, { lista, hora: Date.now() });
-  // Se olvidan las más viejas
-  while (guardadas.size > MAXIMO_GUARDADAS)
-    guardadas.delete(guardadas.keys().next().value);
-};
 
 const formatoMiles = (valor) =>
   Math.round(Number(valor) || 0).toLocaleString("es-CO", {
@@ -86,10 +68,10 @@ export default function PanelProductos({
 }) {
   const [texto, setTexto] = useState("");
   const [consulta, setConsulta] = useState({ texto: "", pagina: 0 });
-  const [productos, setProductos] = useState(SIN_PRODUCTOS);
-  const [hayMas, setHayMas] = useState(false);
+  const [catalogo, setCatalogo] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(false);
+  const [ingresando, setIngresando] = useState(false);
   // Lo escrito y aún no agregado:
   // { código: { cantidad, descuento, precio, producto } }.
   // Se conservan al buscar otra cosa o cambiar de página.
@@ -122,53 +104,36 @@ export default function PanelProductos({
     buscadorRef.current?.focus();
   }, []);
 
-  useEffect(() => {
-    const control = new AbortController();
-    const clave = `${consulta.texto.toLowerCase()}|${consulta.pagina}`;
-    const mostrar = (lista) => {
-      setProductos(lista.filter((p) => p.ARTICULO).map(limpiarProducto));
-      setHayMas(lista.length >= FILAS);
-      setError(false);
-      setCargando(false);
-    };
-    const yaBuscada = buscarGuardada(clave);
-    if (yaBuscada) {
-      mostrar(yaBuscada);
-      return undefined;
-    }
-    const cargar = async () => {
-      setCargando(true);
-      setError(false);
-      try {
-        const params = new URLSearchParams({
-          skip: String(consulta.pagina * FILAS),
-          limit: String(FILAS),
-        });
-        if (consulta.texto) params.set("search", consulta.texto);
-        const respuesta = await fetch(
-          `${Conexion.url}/productos/listar_solo_para_mg/paginacion/?${params}`,
-          { signal: control.signal },
-        );
-        if (!respuesta.ok) throw new Error(`Error ${respuesta.status}`);
-        const datos = await respuesta.json();
-        const lista = Array.isArray(datos)
-          ? datos
-          : datos?.products || datos?.data || [];
-        if (control.signal.aborted) return;
-        guardarBusqueda(clave, lista);
-        mostrar(lista);
-      } catch (err) {
-        if (control.signal.aborted) return;
-        console.warn("No se pudieron cargar los productos:", err);
-        setProductos(SIN_PRODUCTOS);
-        setHayMas(false);
+  // La lista guardada (o la del servidor, si es la primera vez)
+  const cargarCatalogo = useCallback((forzar = false) => {
+    setCargando(true);
+    setError(false);
+    obtenerCatalogo({ forzar, alActualizar: setCatalogo })
+      .then((lista) => setCatalogo(lista))
+      .catch((err) => {
+        console.warn("No se pudo cargar la lista de productos:", err);
         setError(true);
-        setCargando(false);
-      }
-    };
-    cargar();
-    return () => control.abort();
-  }, [consulta]);
+      })
+      .finally(() => setCargando(false));
+  }, []);
+  useEffect(() => {
+    cargarCatalogo();
+  }, [cargarCatalogo]);
+
+  const encontrados = useMemo(
+    () => buscarEnCatalogo(catalogo, consulta.texto),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [catalogo, catalogo?.hora, consulta.texto],
+  );
+  const totalPaginas = Math.max(1, Math.ceil(encontrados.length / FILAS));
+  const productos = useMemo(
+    () =>
+      encontrados
+        .slice(consulta.pagina * FILAS, (consulta.pagina + 1) * FILAS)
+        .map(limpiarProducto),
+    [encontrados, consulta],
+  );
+  const hayMas = encontrados.length > (consulta.pagina + 1) * FILAS;
 
   const enfocarCasilla = useCallback((codigo, campo = "cantidad", intento = 0) => {
     const casillas = [
@@ -273,11 +238,22 @@ export default function PanelProductos({
     )
     .sort((a, b) => a.turno - b.turno);
 
-  const agregar = (lista) => {
-    if (lista.length === 0) return;
+  // Al ingresar sí se consulta la API: el precio y el disponible de este
+  // momento de los productos que se van a agregar
+  const agregar = async (lista) => {
+    if (lista.length === 0 || ingresando) return;
+    setIngresando(true);
+    const actualizados = await traerActualizados(
+      lista.map((p) => p.producto.ARTICULO),
+    );
+    // La tabla muestra lo traído
+    if (Object.keys(actualizados).length) setCatalogo((c) => (c ? { ...c } : c));
+    setIngresando(false);
     onAgregar(
       lista.map((p) => ({
-        ...p.producto,
+        ...(actualizados[p.producto.ARTICULO]
+          ? limpiarProducto(actualizados[p.producto.ARTICULO])
+          : p.producto),
         cantped: tieneCantidad(p) ? parseFloat(p.cantidad) : 0,
         ...(tieneDescuento(p) && {
           PORC_DCTO: parseFloat(p.descuento),
@@ -446,7 +422,7 @@ export default function PanelProductos({
         <IconButton
           size="small"
           color="primary"
-          disabled={bloqueado(row.ARTICULO)}
+          disabled={bloqueado(row.ARTICULO) || ingresando}
           title={`Ingresar ${row.ARTICULO}`}
           aria-label={`Ingresar ${row.ARTICULO}`}
           onClick={() => {
@@ -508,11 +484,15 @@ export default function PanelProductos({
         <Button
           variant="contained"
           startIcon={<AddIcon />}
-          disabled={listos.length === 0}
+          disabled={listos.length === 0 || ingresando}
           onClick={() => agregar(listos)}
           title="Ingresar lo que escribiste"
         >
-          {listos.length > 1 ? `Ingresar (${listos.length})` : "Ingresar"}
+          {ingresando
+            ? "Ingresando…"
+            : listos.length > 1
+              ? `Ingresar (${listos.length})`
+              : "Ingresar"}
         </Button>
         <Tooltip title="Cerrar productos">
           <Button
@@ -588,7 +568,7 @@ export default function PanelProductos({
           localeText={{
             ...esES.components.MuiDataGrid.defaultProps.localeText,
             noRowsLabel: error
-              ? "Error de conexión. No se cargaron los productos"
+              ? "Error de conexión. No se cargó la lista de productos"
               : "No se encontraron productos",
           }}
           sx={{
@@ -618,8 +598,6 @@ export default function PanelProductos({
         />
       </Box>
 
-      {/* El servidor no dice cuántos productos hay en total: solo se sabe si
-          hay otra página */}
       <Box
         sx={{
           display: "flex",
@@ -629,7 +607,26 @@ export default function PanelProductos({
           my: -0.5,
         }}
       >
-        <Typography variant="body2">Página {consulta.pagina + 1}</Typography>
+        {/* De cuándo es la lista guardada; el botón la trae de nuevo */}
+        <Tooltip title="Traer de nuevo la lista de productos (precios y disponible)">
+          <span style={{ marginRight: "auto" }}>
+            <Button
+              size="small"
+              color="neutro"
+              startIcon={<RefreshIcon />}
+              disabled={cargando}
+              onClick={() => cargarCatalogo(true)}
+              sx={{ textTransform: "none" }}
+            >
+              {catalogo?.hora
+                ? `Actualizar · lista de las ${new Date(catalogo.hora).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}`
+                : "Actualizar lista"}
+            </Button>
+          </span>
+        </Tooltip>
+        <Typography variant="body2">
+          Página {consulta.pagina + 1} de {totalPaginas}
+        </Typography>
         <IconButton
           size="small"
           aria-label="Página anterior"
