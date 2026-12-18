@@ -45,12 +45,19 @@ async function obtenerClientes() {
 }
 
 // Refrescar cada 9 minutos (la copia se descarta a los 10) para que nadie
-// tenga que esperar los ~3 s de la consulta completa.
+// tenga que esperar los ~3 s de la consulta completa. Solo si alguien la pidió
+// en la última media hora: mientras el backend arma esta lista sus demás
+// consultas esperan (probado: una lista de 0,01 s tardó 7 s), y cada navegador
+// ya guarda su propia copia (ver src/app/utils/catalogoClientes.js).
 const REFRESCO_FONDO_MS = 9 * 60 * 1000;
+const SOLO_SI_SE_USO_EN_MS = 30 * 60 * 1000;
 
 export async function GET(request) {
   try {
-    mantenerCaliente(CLAVE, obtenerClientes, { cadaMs: REFRESCO_FONDO_MS });
+    mantenerCaliente(CLAVE, obtenerClientes, {
+      cadaMs: REFRESCO_FONDO_MS,
+      usadoHaceMenosDe: SOLO_SI_SE_USO_EN_MS,
+    });
     const parametros = new URL(request.url).searchParams;
     const refrescar = parametros.get("refrescar") === "1";
     const clientes = await conCache(CLAVE, obtenerClientes, { refrescar });

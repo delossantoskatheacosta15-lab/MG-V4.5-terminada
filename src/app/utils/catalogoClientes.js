@@ -43,8 +43,13 @@ const sinRepetidos = (lista) => {
   });
 };
 
-const pedirAlServidor = async () => {
-  const respuesta = await fetch(`${Conexion.url}/clientes/listar/`);
+// campos=buscador: la versión liviana (70% menos datos), que ya trae todos
+// los CAMPOS de arriba. refrescar=1 (botón "Actualizar"): la lista nueva del
+// backend y no la copia que guarda el servidor de la app.
+const pedirAlServidor = async (refrescar = false) => {
+  const respuesta = await fetch(
+    `${Conexion.url}/clientes/listar/?campos=buscador${refrescar ? "&refrescar=1" : ""}`,
+  );
   if (!respuesta.ok) throw new Error(`Error ${respuesta.status}`);
   const datos = await respuesta.json();
   if (!Array.isArray(datos) || !datos.length) {
@@ -83,7 +88,7 @@ export async function obtenerClientes({ forzar = false, alActualizar } = {}) {
   }
   const pedir = () => {
     if (!pidiendo) {
-      pidiendo = pedirAlServidor().finally(() => {
+      pidiendo = pedirAlServidor(forzar).finally(() => {
         pidiendo = null;
       });
     }
