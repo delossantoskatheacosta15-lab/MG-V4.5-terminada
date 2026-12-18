@@ -1,7 +1,13 @@
 "use client";
 
 import Box from "@mui/material/Box";
-import { Conexion } from "@/conexion";
+import Button from "@mui/material/Button";
+import RefreshIcon from "@mui/icons-material/Refresh";
+import {
+  clientesYaCargados,
+  obtenerClientes,
+  traerClienteActualizado,
+} from "@/app/utils/catalogoClientes";
 import Grid from "@mui/material/Grid";
 import { IconButton, InputAdornment, Modal, TextField } from "@mui/material";
 import { DataGrid, GridCloseIcon } from "@mui/x-data-grid";
@@ -74,9 +80,8 @@ const columns = [
 const quitarTildes = (texto) =>
   texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-// Lista de clientes guardada mientras la app esté abierta: al volver a abrir
-// el buscador aparece de inmediato (y se actualiza en segundo plano).
-let clientesEnMemoria = null;
+// La lista de clientes está guardada en el navegador (ver catalogoClientes):
+// buscar no llama a la API. Solo se consulta al elegir el cliente.
 
 // La tabla muestra como máximo esta cantidad de resultados: con miles de filas
 // cada búsqueda tardaba en verse (sobre todo en modo desarrollo)
@@ -102,32 +107,34 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
   const { setCliente } = useAuth();
   const [busqueda, setBusqueda] = useState("");
   const [selectedRows, setSelectedRows] = useState([]);
-  const [tablaClientes, setTablaClientes] = useState(() => clientesEnMemoria || []);
+  const [tablaClientes, setTablaClientes] = useState(
+    () => clientesYaCargados()?.clientes || [],
+  );
+  const [horaLista, setHoraLista] = useState(() => clientesYaCargados()?.hora || 0);
   const inputRef = useRef(null);
-  const [cargando, setCargando] = useState(() => !clientesEnMemoria);
+  const [cargando, setCargando] = useState(() => !clientesYaCargados());
   const [errorCarga, setErrorCarga] = useState(false);
+  const [eligiendo, setEligiendo] = useState(false);
 
-  const conseguirClientes = useCallback(async (signal) => {
-    try {
-      const response = await fetch(`${Conexion.url}/clientes/listar/?campos=buscador`, {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
-        signal,
-      });
+  const mostrarLista = useCallback((lista) => {
+    if (!lista?.clientes) return;
+    setTablaClientes(lista.clientes);
+    setHoraLista(lista.hora);
+  }, []);
 
-      if (!response.ok) {
-        throw new Error("Network response was not ok");
-      }
-      const data = await response.json();
-      setErrorCarga(false); // sin error
-      return data;
-    } catch (error) {
-      if (error.name === "AbortError") return [];
-      console.error("❌ Error al cargar datos:", error);
-      setErrorCarga(true); // marcar error
-      if (open) {
+  // La lista guardada (o la del servidor, si es la primera vez o se pide
+  // actualizar)
+  const cargarClientes = useCallback(
+    async (forzar = false) => {
+      setCargando(true);
+      try {
+        mostrarLista(await obtenerClientes({ forzar, alActualizar: mostrarLista }));
+        setErrorCarga(false);
+      } catch (error) {
+        console.error("❌ Error al cargar clientes:", error);
+        setErrorCarga(true);
         Swal.fire({
-          title: "❌ Error al cargar los datos iniciales",
+          title: "❌ Error al cargar los clientes",
           text: "Por favor, revise su conexión e intente nuevamente.",
           icon: "error",
           confirmButtonColor: "#00796b",
@@ -136,10 +143,12 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
             container: "swal-top",
           },
         });
+      } finally {
+        setCargando(false);
       }
-      return [];
-    }
-  }, [open]);
+    },
+    [mostrarLista],
+  );
 
   useEffect(() => {
     if (open) {
@@ -162,38 +171,8 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
   }, [open]);
 
   useEffect(() => {
-    if (!open) return;
-
-    const controller = new AbortController();
-    let activo = true;
-    // Si ya hay una lista guardada se muestra de una vez; la nueva llega detrás
-    if (clientesEnMemoria) {
-      setTablaClientes(clientesEnMemoria);
-      setCargando(false);
-    } else {
-      setCargando(true);
-    }
-
-    const fetchClientes = async () => {
-      const datos = await conseguirClientes(controller.signal);
-      if (!activo) return;
-
-      if (Array.isArray(datos) && datos.length > 0) {
-        clientesEnMemoria = datos;
-        setTablaClientes(datos);
-      } else if (!clientesEnMemoria) {
-        setTablaClientes([]);
-      }
-      setCargando(false);
-    };
-
-    fetchClientes();
-
-    return () => {
-      activo = false;
-      controller.abort();
-    };
-  }, [open, conseguirClientes]);
+    if (open) cargarClientes();
+  }, [open, cargarClientes]);
 
   const handleChange = (e) => {
     setBusqueda(e.target.value);
@@ -238,14 +217,20 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
   };
 
   const handleSelectionChange = useCallback(
-    (selectionModel) => {
+    async (selectionModel) => {
       setSelectedRows(selectionModel);
-      if (selectionModel.length > 0) {
-        const clienteSeleccionado = tablaClientes.find(
+      if (selectionModel.length > 0 && !eligiendo) {
+        const guardado = tablaClientes.find(
           (elemento) => elemento.CLIENTE === selectionModel[0],
         );
 
-        if (clienteSeleccionado) {
+        if (guardado) {
+          // Al elegirlo sí se consulta la API: los datos de este momento
+          // (si no responde, se usa lo guardado)
+          setEligiendo(true);
+          const actualizado = await traerClienteActualizado(guardado.CLIENTE);
+          setEligiendo(false);
+          const clienteSeleccionado = actualizado || guardado;
           const clienteCompleto = {
             CLIENTE: clienteSeleccionado.CLIENTE,
             NOMBRE_CLIENTE: clienteSeleccionado.NOMBREALIAS,
@@ -280,7 +265,7 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
         }
       }
     },
-    [tablaClientes, seleccionarCliente, setOpen],
+    [tablaClientes, seleccionarCliente, setOpen, eligiendo],
   );
   const alSeleccionar = useCallback(
     (modelo, detalles) => handleSelectionChange(idsSeleccion(modelo, detalles)),
@@ -348,6 +333,26 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
             </Grid>
           </Box>
 
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
+            <Button
+              size="small"
+              color="neutro"
+              startIcon={<RefreshIcon />}
+              disabled={cargando}
+              onClick={() => cargarClientes(true)}
+              title="Traer de nuevo la lista de clientes"
+              sx={{ textTransform: "none" }}
+            >
+              {horaLista
+                ? `Actualizar · lista de las ${new Date(horaLista).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}${new Date(horaLista).toDateString() === new Date().toDateString() ? "" : ` del ${new Date(horaLista).toLocaleDateString("es-CO")}`}`
+                : "Actualizar lista"}
+            </Button>
+            {eligiendo && (
+              <Box sx={{ color: "text.secondary", fontSize: "0.85rem" }}>
+                Consultando el cliente…
+              </Box>
+            )}
+          </Box>
           {clientesFiltrados.length > MAXIMO_FILAS && (
             <Box sx={{ color: "text.secondary", fontSize: "0.85rem", mb: 1 }}>
               Mostrando {MAXIMO_FILAS} de{" "}
@@ -369,7 +374,7 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
               <DataGrid
                 rows={filasTabla}
                 columns={columns}
-                loading={cargando && tablaClientes.length === 0}
+                loading={(cargando && tablaClientes.length === 0) || eligiendo}
                 pageSizeOptions={[10, 20, 30]}
                 onRowSelectionModelChange={alSeleccionar}
                 rowSelectionModel={modeloSeleccion(selectedRows)}

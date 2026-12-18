@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { useAuth } from "@/context/authContext";
 import { Conexion } from "@/conexion";
+import { obtenerClientes } from "@/app/utils/catalogoClientes";
 
 export const useGuiaDespacho = () => {
   // Obtiene el contexto de autenticación para identificar al usuario actual
@@ -457,17 +458,14 @@ export const useGuiaDespacho = () => {
 
   // ==================== FUNCIONES DE CARGA DE DATOS EXTERNOS ====================
 
-  // Carga la lista completa de clientes desde la API
+  // La lista de clientes guardada en el navegador (solo se pide a la API la
+  // primera vez o la primera vez del día; ver catalogoClientes)
   const cargarTodosLosClientes = useCallback(async () => {
-    try {
-      const response = await fetch(`${Conexion.url}/clientes/listar/`);
-      if (!response.ok) throw new Error("Error al cargar clientes");
-      const data = await response.json();
-      setTodosLosClientes(data);
-      return data;
-    } catch (error) {
-      throw error;
-    }
+    const lista = await obtenerClientes({
+      alActualizar: (nueva) => setTodosLosClientes(nueva.clientes),
+    });
+    setTodosLosClientes(lista.clientes);
+    return lista.clientes;
   }, []);
 
   // Carga las facturas disponibles para un cliente específico
