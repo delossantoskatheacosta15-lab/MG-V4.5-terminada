@@ -1,6 +1,8 @@
 "use client";
 
-import * as XLSX from "xlsx";
+// La librería de Excel pesa unos 460 KB: se descarga solo cuando se usa,
+// no al abrir la pantalla
+const cargarXLSX = () => import("xlsx");
 import { useState } from "react";
 import { Button } from "@mui/material";
 import Swal from "sweetalert2";
@@ -57,7 +59,7 @@ const BotonExcel = ({
 }) => {
   const [loading, setLoading] = useState(false);
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
     const datos = typeof origen === "function" ? origen() : origen;
     if (!Array.isArray(datos) || datos.length === 0) {
       Swal.fire({
@@ -72,6 +74,7 @@ const BotonExcel = ({
     setLoading(true);
 
     try {
+      const XLSX = await cargarXLSX();
       const libro = XLSX.utils.book_new();
       const hoja = XLSX.utils.json_to_sheet(redondearDinero(datos));
       if (comoTabla) darFormatoDeTabla(hoja, datos);

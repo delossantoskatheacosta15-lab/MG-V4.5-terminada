@@ -3,7 +3,9 @@
 import React, { useState } from "react";
 import { Button, Tooltip } from "@mui/material";
 import Swal from "sweetalert2";
-import * as XLSX from "xlsx";
+// La librería de Excel pesa unos 460 KB: se descarga solo cuando se usa,
+// no al abrir la pantalla
+const cargarXLSX = () => import("xlsx");
 import UploadFileIcon from "@mui/icons-material/UploadFile";
 
 const ImportarExcel = ({
@@ -74,6 +76,7 @@ const ImportarExcel = ({
     reader.onload = async (event) => {
       try {
         setLoading(true);
+        const XLSX = await cargarXLSX();
         const binaryStr = event.target.result;
         const workbook = XLSX.read(binaryStr, { type: "binary" });
         const sheetName = workbook.SheetNames[0];
