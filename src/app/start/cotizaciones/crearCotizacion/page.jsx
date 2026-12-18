@@ -164,6 +164,13 @@ const CrearCotizacion = () => {
   const [openClientModal, setOpenClientModal] = useState(false);
   // Panel de productos al lado de la cotización
   const [panelProductos, setPanelProductos] = useState(false);
+  // Cada clic en "Ingresar productos" abre el panel y trae de la API la lista
+  // de productos actualizada (agregar productos ya no llama a la API)
+  const [pedirLista, setPedirLista] = useState(0);
+  const abrirPanelProductos = () => {
+    setPanelProductos(true);
+    setPedirLista((n) => n + 1);
+  };
   const [selectedArticles, setSelectedArticles] = useState([]);
   // Descuento financiero para todas las líneas: lo que se escribe en el campo
   // y el último que se aplicó con Enter (null = ninguno). También lo llevan los
@@ -1162,6 +1169,7 @@ const CrearCotizacion = () => {
             articulos={selectedArticles}
             onAgregar={addArticlesToOrder}
             onClose={() => setPanelProductos(false)}
+            pedirLista={pedirLista}
           />
         )}
         <Box
@@ -1412,18 +1420,22 @@ const CrearCotizacion = () => {
                 <Tab label="Detalle líneas" {...a11yProps(0)} />
                 <Tab label="Información del cliente" {...a11yProps(1)} />
               </Tabs>
-              {!panelProductos && (
-                <Button
-                  title="Buscar e ingresar productos"
-                  variant="contained"
-                  color="azulFuerte"
-                  startIcon={<AddIcon />}
-                  onClick={() => setPanelProductos(true)}
-                  sx={{ whiteSpace: "nowrap" }}
-                >
-                  Ingresar productos
-                </Button>
-              )}
+              {/* Siempre a la vista: con el panel abierto, trae de nuevo la
+                  lista de productos */}
+              <Button
+                title={
+                  panelProductos
+                    ? "Traer de nuevo la lista de productos (precios y disponible)"
+                    : "Buscar e ingresar productos"
+                }
+                variant="contained"
+                color="azulFuerte"
+                startIcon={<AddIcon />}
+                onClick={abrirPanelProductos}
+                sx={{ whiteSpace: "nowrap" }}
+              >
+                Ingresar productos
+              </Button>
               <Box
                 component="label"
                 title="Escribe el % y presiona Enter (o haz clic afuera): se pone en todos los productos"
@@ -1539,7 +1551,7 @@ const CrearCotizacion = () => {
                         whiteSpace: "normal",
                         wordBreak: "break-word",
                       }}
-                      onClick={() => setPanelProductos(true)}
+                      onClick={abrirPanelProductos}
                     >
                       Ingresar productos
                     </Button>

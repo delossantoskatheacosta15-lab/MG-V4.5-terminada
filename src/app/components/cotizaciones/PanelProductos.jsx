@@ -3,8 +3,10 @@
 // Panel para agregar productos sin tapar la cotización o el pedido: va al lado
 // (o encima, en pantallas pequeñas) y se queda abierto para seguir buscando.
 //
-// Busca en la lista de productos guardada en el navegador (sin llamar a la
-// API); solo al ingresar se consultan precio y disponible de ese momento.
+// Busca y agrega con la lista de productos guardada en el navegador, sin
+// llamar a la API. La lista se trae de nuevo de la API cada vez que se le da
+// al botón "Ingresar productos" de la pantalla (`pedirLista` cambia): mientras
+// llega se sigue usando la guardada.
 //
 // Con el teclado: escribir y Enter busca y pasa a la cantidad; Enter en la
 // cantidad agrega el producto y vuelve al buscador; ↑ ↓ cambian de fila y Tab
@@ -30,11 +32,7 @@ import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import CloseIcon from "@mui/icons-material/Close";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import SearchIcon from "@mui/icons-material/Search";
-import {
-  buscarEnCatalogo,
-  obtenerCatalogo,
-  traerActualizados,
-} from "@/app/utils/catalogoProductos";
+import { buscarEnCatalogo, obtenerCatalogo } from "@/app/utils/catalogoProductos";
 
 const FILAS = 20;
 const SIN_PRODUCTOS = [];
@@ -65,13 +63,15 @@ export default function PanelProductos({
   donde = "la cotización",
   editarPrecio = false,
   sinRepetir = false,
+  // Cambia cada vez que se le da al botón "Ingresar productos" de la pantalla
+  pedirLista = 0,
 }) {
   const [texto, setTexto] = useState("");
   const [consulta, setConsulta] = useState({ texto: "", pagina: 0 });
   const [catalogo, setCatalogo] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(false);
-  const [ingresando, setIngresando] = useState(false);
+  const [actualizando, setActualizando] = useState(false);
   // Lo escrito y aún no agregado:
   // { código: { cantidad, descuento, precio, producto } }.
   // Se conservan al buscar otra cosa o cambiar de página.
@@ -104,21 +104,38 @@ export default function PanelProductos({
     buscadorRef.current?.focus();
   }, []);
 
-  // La lista guardada (o la del servidor, si es la primera vez)
-  const cargarCatalogo = useCallback((forzar = false) => {
-    setCargando(true);
+  // Se muestra la lista guardada de una vez y se trae la de la API por detrás
+  // (si no había ninguna guardada, se espera a la de la API)
+  const traerLista = useCallback(async () => {
     setError(false);
-    obtenerCatalogo({ forzar, alActualizar: setCatalogo })
-      .then((lista) => setCatalogo(lista))
-      .catch((err) => {
-        console.warn("No se pudo cargar la lista de productos:", err);
-        setError(true);
-      })
-      .finally(() => setCargando(false));
+    const inicio = Date.now();
+    let guardada = null;
+    try {
+      guardada = await obtenerCatalogo();
+    } catch {
+      // nada guardado y la API no respondió: se intenta abajo otra vez
+    }
+    if (guardada) {
+      setCatalogo(guardada);
+      setCargando(false);
+      // No había guardada y se acaba de traer de la API: no se pide otra vez
+      if (guardada.hora >= inicio) return;
+    }
+    setActualizando(true);
+    try {
+      setCatalogo(await obtenerCatalogo({ forzar: true }));
+      setError(false);
+    } catch (err) {
+      console.warn("No se pudo actualizar la lista de productos:", err);
+      if (!guardada) setError(true);
+    } finally {
+      setActualizando(false);
+      setCargando(false);
+    }
   }, []);
   useEffect(() => {
-    cargarCatalogo();
-  }, [cargarCatalogo]);
+    traerLista();
+  }, [traerLista, pedirLista]);
 
   const encontrados = useMemo(
     () => buscarEnCatalogo(catalogo, consulta.texto),
@@ -238,22 +255,12 @@ export default function PanelProductos({
     )
     .sort((a, b) => a.turno - b.turno);
 
-  // Al ingresar sí se consulta la API: el precio y el disponible de este
-  // momento de los productos que se van a agregar
-  const agregar = async (lista) => {
-    if (lista.length === 0 || ingresando) return;
-    setIngresando(true);
-    const actualizados = await traerActualizados(
-      lista.map((p) => p.producto.ARTICULO),
-    );
-    // La tabla muestra lo traído
-    if (Object.keys(actualizados).length) setCatalogo((c) => (c ? { ...c } : c));
-    setIngresando(false);
+  // Se agrega con los datos de la lista (sin llamar a la API)
+  const agregar = (lista) => {
+    if (lista.length === 0) return;
     onAgregar(
       lista.map((p) => ({
-        ...(actualizados[p.producto.ARTICULO]
-          ? limpiarProducto(actualizados[p.producto.ARTICULO])
-          : p.producto),
+        ...p.producto,
         cantped: tieneCantidad(p) ? parseFloat(p.cantidad) : 0,
         ...(tieneDescuento(p) && {
           PORC_DCTO: parseFloat(p.descuento),
@@ -423,7 +430,7 @@ export default function PanelProductos({
         <IconButton
           size="small"
           color="primary"
-          disabled={bloqueado(row.ARTICULO) || ingresando}
+          disabled={bloqueado(row.ARTICULO)}
           title={`Ingresar ${row.ARTICULO}`}
           aria-label={`Ingresar ${row.ARTICULO}`}
           onClick={() => {
@@ -485,15 +492,11 @@ export default function PanelProductos({
         <Button
           variant="contained"
           startIcon={<AddIcon />}
-          disabled={listos.length === 0 || ingresando}
+          disabled={listos.length === 0}
           onClick={() => agregar(listos)}
           title="Ingresar lo que escribiste"
         >
-          {ingresando
-            ? "Ingresando…"
-            : listos.length > 1
-              ? `Ingresar (${listos.length})`
-              : "Ingresar"}
+          {listos.length > 1 ? `Ingresar (${listos.length})` : "Ingresar"}
         </Button>
         <Tooltip title="Cerrar productos">
           <Button
@@ -616,11 +619,13 @@ export default function PanelProductos({
               size="small"
               color="neutro"
               startIcon={<RefreshIcon />}
-              disabled={cargando}
-              onClick={() => cargarCatalogo(true)}
+              disabled={cargando || actualizando}
+              onClick={traerLista}
               sx={{ textTransform: "none" }}
             >
-              {catalogo?.hora
+              {actualizando
+                ? "Actualizando lista…"
+                : catalogo?.hora
                 ? `Actualizar · lista de las ${new Date(catalogo.hora).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}`
                 : "Actualizar lista"}
             </Button>

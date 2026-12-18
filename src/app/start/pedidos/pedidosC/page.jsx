@@ -4401,8 +4401,12 @@ export const PedidosC = () => {
   // Anchos del encabezado: con el panel al lado queda menos espacio
   const conPanel = (normal, alLado) =>
     panelProductos ? { ...normal, ...alLado } : normal;
+  // Cada clic en "Ingresar productos" abre el panel y trae de la API la lista
+  // de productos actualizada (agregar productos ya no llama a la API)
+  const [pedirLista, setPedirLista] = useState(0);
   const abrirPanelProductos = () => {
     setOpenM(true);
+    setPedirLista((n) => n + 1);
     if (value !== 0) setValue(0); // Detalle Líneas, para ver lo que se agrega
   };
   // Lo que ya tiene el pedido, para marcarlo en el panel
@@ -5375,6 +5379,7 @@ export const PedidosC = () => {
             donde="el pedido"
             editarPrecio
             sinRepetir
+            pedirLista={pedirLista}
           />
         )}
         <Box
@@ -6361,9 +6366,15 @@ export const PedidosC = () => {
                   }
                 />
               </Tabs>
-              {editandoEncabezado && !panelProductos && (
+              {/* Siempre a la vista al editar: con el panel abierto, trae de
+                  nuevo la lista de productos */}
+              {editandoEncabezado && (
                 <Button
-                  title="Ingresar productos al pedido"
+                  title={
+                    panelProductos
+                      ? "Traer de nuevo la lista de productos (precios y disponible)"
+                      : "Ingresar productos al pedido"
+                  }
                   variant="contained"
                   color="azulFuerte"
                   sx={{ whiteSpace: "nowrap" }}

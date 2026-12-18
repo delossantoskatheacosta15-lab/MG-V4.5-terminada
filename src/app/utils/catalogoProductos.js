@@ -2,13 +2,11 @@
 
 // Lista de productos guardada en el navegador (IndexedDB, no localStorage:
 // ocupa más de un millón de caracteres y localStorage, que solo aguanta unos
-// cinco, lo necesitan las cotizaciones), para que buscar
-// en el panel de productos de cotizaciones y pedidos no llame a la API.
-// La API solo se usa:
-//  - la primera vez (o la primera vez del día), para traer la lista completa;
-//  - con el botón "Actualizar" del panel;
-//  - al ingresar productos, para traer el precio y el disponible de ese
-//    momento de los que se van a agregar (ver `traerActualizados`).
+// cinco, lo necesitan las cotizaciones). El panel de productos de
+// cotizaciones y pedidos busca y agrega con ella, sin llamar a la API.
+// La API solo se usa para traer la lista completa: la primera vez, cada vez
+// que se le da al botón "Ingresar productos" de la pantalla y con el botón
+// "Actualizar" del panel (y una vez al día, si nadie la ha actualizado).
 
 import { Conexion } from "@/conexion";
 import { leer, guardar as guardarEnNavegador } from "@/app/utils/almacenNavegador";
@@ -149,47 +147,4 @@ export function buscarEnCatalogo(catalogo, texto) {
     else resto.push(p);
   });
   return [...exactos, ...empiezan, ...resto];
-}
-
-/**
- * Precio y disponible de este momento de los productos que se van a
- * ingresar (una consulta por producto, todas a la vez). Lo que no se pueda
- * traer queda como está en la lista guardada. Lo traído se guarda en la lista.
- * Devuelve { código: producto }.
- */
-export async function traerActualizados(codigos, { esperaMaxima = 6000 } = {}) {
-  const control = new AbortController();
-  const limite = setTimeout(() => control.abort(), esperaMaxima);
-  const resultados = await Promise.all(
-    codigos.map(async (codigo) => {
-      try {
-        const respuesta = await fetch(
-          `${Conexion.url}/productos/${encodeURIComponent(codigo)}/`,
-          { signal: control.signal },
-        );
-        if (!respuesta.ok) return null;
-        const datos = await respuesta.json();
-        const lista = Array.isArray(datos) ? datos : [datos];
-        return lista.find((p) => p?.ARTICULO === codigo) || null;
-      } catch {
-        return null;
-      }
-    }),
-  );
-  clearTimeout(limite);
-  const porCodigo = {};
-  resultados.forEach((p) => {
-    if (p) porCodigo[p.ARTICULO] = p;
-  });
-  // Lo traído queda en la lista guardada
-  if (enMemoria && Object.keys(porCodigo).length) {
-    enMemoria.productos.forEach((p, i) => {
-      const nuevo = porCodigo[p.ARTICULO];
-      if (!nuevo) return;
-      enMemoria.productos[i] = { ...p, ...nuevo };
-      enMemoria.textos[i] = normalizar(`${nuevo.ARTICULO} ${nuevo.DESCRIPCION}`);
-    });
-    guardar();
-  }
-  return porCodigo;
 }
