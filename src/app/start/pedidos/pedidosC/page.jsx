@@ -6528,12 +6528,10 @@ export const PedidosC = () => {
                       fontSize: "0.8rem",
                       py: 0,
                     },
-                    // Columna DIF: rojo clarito con letra roja, como en el
-                    // panel de productos
+                    // Columna DIF: fondo rojo suave con letra roja normal
                     "& .MuiDataGrid-cell.columna-dif": {
-                      backgroundColor: "#fdecea",
+                      backgroundColor: "#f9cfcf",
                       color: "#c62828",
-                      fontWeight: 700,
                     },
                     "& .MuiDataGrid-columnHeaderTitle": {
                       fontWeight: "bold",
