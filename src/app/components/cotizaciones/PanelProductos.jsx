@@ -347,7 +347,7 @@ export default function PanelProductos({
           {yaEsta(row.ARTICULO) && (
             <Box
               component="span"
-              sx={{ display: "block", color: "primary.main", fontWeight: 600 }}
+              sx={{ display: "block", color: "#c62828", fontWeight: 600 }}
             >
               ✓ {enCotizacion[row.ARTICULO].toLocaleString("es-CO")} en {donde}
             </Box>
@@ -355,7 +355,7 @@ export default function PanelProductos({
         </Box>
       ),
     },
-    // Primero lo que se escribe (cantidad y descuento), luego precio y disponible
+    // Orden: cantidad, precio, descuento y disponible
     {
       field: "CANTIDAD",
       headerName: "CANT",
@@ -368,22 +368,6 @@ export default function PanelProductos({
           "cantidad",
           "Cantidad",
           pendientes[row.ARTICULO]?.cantidad ?? "",
-        ),
-    },
-    {
-      field: "PORC_DCTO",
-      headerName: "%DESC",
-      width: 60,
-      align: "right",
-      headerAlign: "right",
-      renderCell: ({ row }) =>
-        casilla(
-          row,
-          "descuento",
-          "Descuento",
-          pendientes[row.ARTICULO]?.descuento ??
-            descuentoEnCotizacion[row.ARTICULO] ??
-            row.PORC_DCTO,
         ),
     },
     {
@@ -404,6 +388,22 @@ export default function PanelProductos({
           );
         },
       }),
+    },
+    {
+      field: "PORC_DCTO",
+      headerName: "%DESC",
+      width: 60,
+      align: "right",
+      headerAlign: "right",
+      renderCell: ({ row }) =>
+        casilla(
+          row,
+          "descuento",
+          "Descuento",
+          pendientes[row.ARTICULO]?.descuento ??
+            descuentoEnCotizacion[row.ARTICULO] ??
+            row.PORC_DCTO,
+        ),
     },
     {
       field: "TOTAL_DISP",
@@ -591,9 +591,10 @@ export default function PanelProductos({
             "& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within": {
               outline: "none",
             },
-            // Los que ya están en la cotización, en verde clarito
+            // Los que ya están en la cotización, en rojo clarito (con el
+            // "✓ ... en la cotización" en rojo oscuro)
             "& .en-cotizacion, & .en-cotizacion:hover": {
-              backgroundColor: "#e6f4f1",
+              backgroundColor: "#fdecea",
             },
           }}
         />
