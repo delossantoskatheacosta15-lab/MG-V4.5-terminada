@@ -355,33 +355,7 @@ export default function PanelProductos({
         </Box>
       ),
     },
-    {
-      field: "PRECIO",
-      headerName: "PRECIO",
-      width: editarPrecio ? 88 : 76,
-      align: "right",
-      headerAlign: "right",
-      valueFormatter: formatoMiles,
-      ...(editarPrecio && {
-        renderCell: ({ row }) => {
-          const escrito = pendientes[row.ARTICULO]?.precio;
-          return casilla(
-            row,
-            "precio",
-            "Precio",
-            escrito === "" ? "" : formatoMiles(escrito ?? row.PRECIO),
-          );
-        },
-      }),
-    },
-    {
-      field: "TOTAL_DISP",
-      headerName: "DISP",
-      width: 56,
-      align: "right",
-      headerAlign: "right",
-      valueFormatter: formatoMiles,
-    },
+    // Primero lo que se escribe (cantidad y descuento), luego precio y disponible
     {
       field: "CANTIDAD",
       headerName: "CANT",
@@ -411,6 +385,33 @@ export default function PanelProductos({
             descuentoEnCotizacion[row.ARTICULO] ??
             row.PORC_DCTO,
         ),
+    },
+    {
+      field: "PRECIO",
+      headerName: "PRECIO",
+      width: editarPrecio ? 88 : 76,
+      align: "right",
+      headerAlign: "right",
+      valueFormatter: formatoMiles,
+      ...(editarPrecio && {
+        renderCell: ({ row }) => {
+          const escrito = pendientes[row.ARTICULO]?.precio;
+          return casilla(
+            row,
+            "precio",
+            "Precio",
+            escrito === "" ? "" : formatoMiles(escrito ?? row.PRECIO),
+          );
+        },
+      }),
+    },
+    {
+      field: "TOTAL_DISP",
+      headerName: "DISP",
+      width: 56,
+      align: "right",
+      headerAlign: "right",
+      valueFormatter: formatoMiles,
     },
     {
       field: "agregar",
