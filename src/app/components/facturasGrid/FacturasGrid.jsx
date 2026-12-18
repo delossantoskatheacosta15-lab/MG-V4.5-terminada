@@ -8,12 +8,31 @@ import {
   Button,
   Link as MuiLink,
 } from "@mui/material";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useGridApiRef } from "@mui/x-data-grid";
 import DataGrid from "@/app/components/tablas/DataGridRecordado";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
 import RefreshIcon from "@mui/icons-material/Refresh";
+
+// FECHA y FACTURA quedan quietas a la izquierda al correr la tabla de lado.
+// La tabla gratuita no fija columnas, pero ya trae los estilos de la versión
+// paga para hacerlo (posición fija y fondo al pasar el mouse): se usan esas
+// clases y aquí solo se dice a qué distancia de la izquierda va cada una.
+const FIJA = "MuiDataGrid-columnHeader--pinnedLeft";
+const FIJA_CELDA = "MuiDataGrid-cell--pinnedLeft";
+const FIJAS = ["FECHA_DESPACHO", "FACTURA"];
+
+// Orden de las columnas que dejó el usuario (arrastrando los títulos), en
+// este computador. Las fijas siempre van primero.
+const leerOrden = (clave) => {
+  try {
+    const orden = JSON.parse(localStorage.getItem(clave) || "null");
+    return Array.isArray(orden) ? orden : null;
+  } catch {
+    return null;
+  }
+};
 
 const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, selectedRows, recordarComo = "facturas" }) => {
   const fDate = (dateString) => {
@@ -32,11 +51,25 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
   const redondear = (value) => Math.round(Number(value) || 0);
   const unDecimal = (value) => Math.round((Number(value) || 0) * 10) / 10;
 
-  const columnsF = [
+  const columnasBase = useMemo(() => [
+    {
+      field: "FECHA_DESPACHO",
+      headerName: "FECHA",
+      width: 108,
+      headerClassName: `${FIJA} col-fija-1`,
+      cellClassName: `${FIJA_CELDA} col-fija-1`,
+      // El filtro busca la fecha como se ve ("17 dic 2026"); el orden sí va
+      // por la fecha real
+      valueGetter: (value) => (value ? fDate(value) : ""),
+      sortComparator: (a, b, celdaA, celdaB) =>
+        fechaReal(celdaA) - fechaReal(celdaB),
+    },
     {
       field: "FACTURA",
       headerName: "FACTURA",
       width: 105,
+      headerClassName: `${FIJA} col-fija-2`,
+      cellClassName: `${FIJA_CELDA} col-fija-2`,
       renderCell: (params) => {
         const { value } = params;
         if (!value) return null;
@@ -55,16 +88,6 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
           </MuiLink>
         );
       },
-    },
-    {
-      field: "FECHA_DESPACHO",
-      headerName: "FECHA",
-      width: 108,
-      // El filtro busca la fecha como se ve ("17 dic 2026"); el orden sí va
-      // por la fecha real
-      valueGetter: (value) => (value ? fDate(value) : ""),
-      sortComparator: (a, b, celdaA, celdaB) =>
-        fechaReal(celdaA) - fechaReal(celdaB),
     },
     { field: "ANULADA", headerName: "AN", width: 48 },
     {
@@ -171,33 +194,133 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
     { field: "IDGUIA", headerName: "GUÍA", width: 62 },
     { field: "OBSERVACIONES", headerName: "NOTAS", width: 130 },
     { field: "RUBRO1", headerName: "DOCS 2", width: 82 },
-  ];
+  ], []);
+
+  // Columnas en el orden del usuario; las que no estén en lo guardado (nuevas)
+  // van al final. Los títulos de las que se mueven se pueden arrastrar.
+  const apiRef = useGridApiRef();
+  const claveOrden = `columnas:${recordarComo}`;
+  const [orden, setOrden] = useState(null);
+  useEffect(() => {
+    setOrden(leerOrden(claveOrden));
+  }, [claveOrden]);
+  const arrastradaRef = useRef(null);
+  const columnsF = useMemo(() => {
+    const porCampo = new Map(columnasBase.map((c) => [c.field, c]));
+    const movibles = columnasBase.filter((c) => !FIJAS.includes(c.field));
+    const ordenadas = orden
+      ? [
+          ...orden.map((f) => porCampo.get(f)).filter((c) => c && !FIJAS.includes(c.field)),
+          ...movibles.filter((c) => !orden.includes(c.field)),
+        ]
+      : movibles;
+    return [
+      ...FIJAS.map((f) => porCampo.get(f)),
+      ...ordenadas.map((c) => ({
+        ...c,
+        renderHeader: () => (
+          <span
+            draggable
+            title="Arrastre para mover la columna"
+            onDragStart={(e) => {
+              arrastradaRef.current = c.field;
+              e.dataTransfer.effectAllowed = "move";
+              e.dataTransfer.setData("text/plain", c.field);
+            }}
+            style={{ cursor: "grab", fontWeight: "bold", whiteSpace: "nowrap" }}
+          >
+            {c.headerName}
+          </span>
+        ),
+      })),
+    ];
+  }, [columnasBase, orden]);
+
+  // Al soltar sobre otro título, la columna queda en ese lugar
+  const tituloBajo = (e) => {
+    const titulo = e.target.closest?.(".MuiDataGrid-columnHeader[data-field]");
+    const campo = titulo?.getAttribute("data-field");
+    return campo && !FIJAS.includes(campo) ? { titulo, campo } : null;
+  };
+  const quitarMarca = () =>
+    document
+      .querySelectorAll(".col-destino")
+      .forEach((el) => el.classList.remove("col-destino"));
+  const alPasarArrastrando = (e) => {
+    if (!arrastradaRef.current) return;
+    const bajo = tituloBajo(e);
+    if (!bajo) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    if (!bajo.titulo.classList.contains("col-destino")) {
+      quitarMarca();
+      if (bajo.campo !== arrastradaRef.current) bajo.titulo.classList.add("col-destino");
+    }
+  };
+  const alSoltar = (e) => {
+    const arrastrada = arrastradaRef.current;
+    arrastradaRef.current = null;
+    quitarMarca();
+    const bajo = tituloBajo(e);
+    if (!arrastrada || !bajo || bajo.campo === arrastrada) return;
+    e.preventDefault();
+    const actual = columnsF.map((c) => c.field).filter((f) => !FIJAS.includes(f));
+    const desde = actual.indexOf(arrastrada);
+    const hasta = actual.indexOf(bajo.campo);
+    if (desde < 0 || hasta < 0) return;
+    actual.splice(desde, 1);
+    actual.splice(hasta, 0, arrastrada);
+    setOrden(actual);
+    try {
+      localStorage.setItem(claveOrden, JSON.stringify(actual));
+    } catch {
+      // sin localStorage: el orden dura mientras la pantalla esté abierta
+    }
+  };
+  const alTerminarArrastre = () => {
+    arrastradaRef.current = null;
+    quitarMarca();
+  };
+
+  // La segunda columna fija va justo después de la primera
+  const papelRef = useRef(null);
+  const ubicarFijas = useCallback(() => {
+    const ancho = apiRef.current?.getColumn?.(FIJAS[0])?.computedWidth;
+    if (ancho && papelRef.current) {
+      papelRef.current.style.setProperty("--ancho-fija-1", `${ancho}px`);
+    }
+  }, [apiRef]);
 
   // Cada columna del ancho de su contenido y de su título, en un solo
   // renglón: se ve todo. Si sobra espacio se reparte; si no cabe, la tabla se
   // corre de lado. Se vuelve a medir al cambiar las filas o la página.
-  const apiRef = useGridApiRef();
   const ajustarAnchos = useCallback(() => {
     const api = apiRef.current;
     if (!api?.autosizeColumns) return;
     // Un momento después, cuando ya se dibujaron las filas nuevas
     setTimeout(
       () =>
-        api.autosizeColumns({
-          includeHeaders: true,
-          includeOutliers: true,
-          expand: true,
-        }),
+        Promise.resolve(
+          api.autosizeColumns({
+            includeHeaders: true,
+            includeOutliers: true,
+            expand: true,
+          }),
+        ).then(ubicarFijas),
       50,
     );
-  }, [apiRef]);
+  }, [apiRef, ubicarFijas]);
   const filas = cargando || !facturas ? [] : facturas;
   useEffect(() => {
     if (filas.length) ajustarAnchos();
-  }, [filas, ajustarAnchos]);
+  }, [filas, ajustarAnchos, columnsF]);
 
   return (
     <Paper
+      ref={papelRef}
+      onDragOver={alPasarArrastrando}
+      onDrop={alSoltar}
+      onDragEnd={alTerminarArrastre}
       elevation={3}
       sx={{
         display: "flex",
@@ -216,6 +339,10 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
         rows={cargando || !facturas ? [] : ordenarPorFechaDesc(facturas, "FECHA_DESPACHO")}
         columns={columnsF}
         onPaginationModelChange={ajustarAnchos}
+        onColumnWidthChange={ubicarFijas}
+        // Se dibujan todas las columnas (son pocas filas por página): así las
+        // fijas siguen ahí aunque se corra la tabla hasta el final
+        disableVirtualization
         ajustarColumnas={false}
         loading={cargando}
         autoHeight // ✅ Añadir esta prop
@@ -231,6 +358,18 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
         getRowHeight={() => 44}
         sx={{
           minHeight: "400px", // ✅ Altura mínima también en el DataGrid
+          // Columnas fijas: la primera pegada al borde y la segunda a su lado,
+          // con una línea que las separa de las que corren
+          "& .col-fija-1": { left: 0 },
+          "& .col-fija-2": {
+            left: "var(--ancho-fija-1, 108px)",
+            borderRight: "1px solid rgba(0,0,0,0.15)",
+          },
+          // Donde va a quedar la columna que se está arrastrando
+          "& .MuiDataGrid-columnHeader.col-destino": {
+            boxShadow: "inset 3px 0 0 #00796b",
+            backgroundColor: "rgba(0,121,107,0.08)",
+          },
           // Títulos en un solo renglón
           "& .MuiDataGrid-columnHeaderTitle": {
             whiteSpace: "nowrap",
