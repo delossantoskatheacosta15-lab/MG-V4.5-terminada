@@ -1220,7 +1220,23 @@ export const PedidosC = () => {
     return null;
   };
 
-  const cargarDatosImpresion = async (numeroPedido) => {
+  // Al abrir un pedido, varias partes de la pantalla piden los datos de
+  // impresión a la vez: si ya hay una consulta en curso para ese pedido, se
+  // espera esa misma respuesta en vez de volver a pedirla
+  const impresionEnCursoRef = useRef(null);
+  const cargarDatosImpresion = (numeroPedido) => {
+    if (!numeroPedido) return Promise.resolve();
+    const enCurso = impresionEnCursoRef.current;
+    if (enCurso?.pedido === numeroPedido) return enCurso.promesa;
+    const promesa = consultarDatosImpresion(numeroPedido).finally(() => {
+      if (impresionEnCursoRef.current?.promesa === promesa)
+        impresionEnCursoRef.current = null;
+    });
+    impresionEnCursoRef.current = { pedido: numeroPedido, promesa };
+    return promesa;
+  };
+
+  const consultarDatosImpresion = async (numeroPedido) => {
     if (!numeroPedido) return;
 
     try {
