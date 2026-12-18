@@ -1,6 +1,6 @@
 // Versión y fecha que se muestran en el inicio de sesión.
 function Version() {
-  const versionDate = "2026-12-16";
+  const versionDate = "2026-12-18";
 
   const [year, month, day] = versionDate.split("-").map(Number);
 
@@ -10,7 +10,7 @@ function Version() {
     year: "numeric",
   });
 
-  return <>Versión 5.6 del {fecha}.</>;
+  return <>Versión 5.7 del {fecha}.</>;
 }
 
 export default Version;
