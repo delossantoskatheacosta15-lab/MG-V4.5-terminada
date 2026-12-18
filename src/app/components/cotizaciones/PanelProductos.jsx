@@ -255,12 +255,22 @@ export default function PanelProductos({
     )
     .sort((a, b) => a.turno - b.turno);
 
+  // Cada producto como está en la lista más reciente (si llegó una nueva
+  // después de escribir la cantidad, con su precio y disponible)
+  const porCodigo = useMemo(
+    () => new Map((catalogo?.productos || []).map((p) => [p.ARTICULO, p])),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [catalogo, catalogo?.hora],
+  );
+
   // Se agrega con los datos de la lista (sin llamar a la API)
   const agregar = (lista) => {
     if (lista.length === 0) return;
     onAgregar(
       lista.map((p) => ({
-        ...p.producto,
+        ...(porCodigo.has(p.producto.ARTICULO)
+          ? limpiarProducto(porCodigo.get(p.producto.ARTICULO))
+          : p.producto),
         cantped: tieneCantidad(p) ? parseFloat(p.cantidad) : 0,
         ...(tieneDescuento(p) && {
           PORC_DCTO: parseFloat(p.descuento),

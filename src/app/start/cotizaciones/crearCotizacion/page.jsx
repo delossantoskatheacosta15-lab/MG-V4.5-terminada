@@ -30,6 +30,7 @@ import { useAuth } from "@/context/authContext";
 import UseImportoExcel from "@/app/hooks/useImportoExcel";
 import ClientesModal from "@/app/components/modals/ClientesModal";
 import PanelProductos from "@/app/components/cotizaciones/PanelProductos";
+import { obtenerCatalogo } from "@/app/utils/catalogoProductos";
 import TipoPedidoModal from "@/app/components/cotizaciones/TipoPedidoModal";
 import ClienteInfo from "@/app/components/clienteInfo/ClienteInfo";
 import { crearPedidoConProductos } from "@/app/utils/crearPedidoConProductos";
@@ -97,9 +98,25 @@ const estaVacio = (valor) =>
 const completarConBaseDeDatos = async (articulos, filasExcel) => {
   const codigos = [...new Set(articulos.map((a) => a.ARTICULO))];
   const encontrados = {};
-  // De a 5 a la vez para no saturar el servidor
-  for (let i = 0; i < codigos.length; i += 5) {
-    const grupo = codigos.slice(i, i + 5);
+  // Primero en la lista de productos guardada en el navegador (la misma del
+  // panel de productos): sin una consulta a la API por cada línea del Excel
+  try {
+    const catalogo = await obtenerCatalogo();
+    const porCodigo = new Map(
+      catalogo.productos.map((p) => [String(p.ARTICULO || "").trim().toUpperCase(), p]),
+    );
+    codigos.forEach((c) => {
+      const producto = porCodigo.get(String(c || "").trim().toUpperCase());
+      if (producto) encontrados[c] = producto;
+    });
+  } catch {
+    // sin lista guardada y la API no respondió: se busca uno por uno abajo
+  }
+  // Los que no están en la lista (por ejemplo, recién creados) se buscan en la
+  // API, de a 5 a la vez para no saturar el servidor
+  const faltan = codigos.filter((c) => !encontrados[c]);
+  for (let i = 0; i < faltan.length; i += 5) {
+    const grupo = faltan.slice(i, i + 5);
     const resultados = await Promise.all(
       grupo.map((c) => buscarProductoPorCodigo(c).catch(() => null)),
     );
