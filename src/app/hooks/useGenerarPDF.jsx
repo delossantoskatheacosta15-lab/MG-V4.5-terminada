@@ -5,7 +5,6 @@ import autoTable from "jspdf-autotable";
 import { useState } from "react";
 import JsBarcode from "jsbarcode";
 import { format } from "date-fns";
-import "../../fonts/Sora-normal";
 import { useAuth } from "@/context/authContext";
 import { abrirPdf } from "@/app/utils/abrirPdf";
 
@@ -146,8 +145,8 @@ const useGenerarPDF = (
     const margin = { left: 10, right: 12 };
     const tableWidth = pageWidth - margin.left - margin.right;
 
-    const wCodigo = 55;
-    const wDescripcion = 320;
+    const wCodigo = 62;
+    const wDescripcion = 318;
     const wUb = 45;
     const wLin = 35;
     const wCant = 35;
@@ -192,62 +191,86 @@ const useGenerarPDF = (
       });
     });
 
+    // Título en negrita y el dato en letra normal, uno al lado del otro
+    const campo = (etiqueta, valor, x, y, tam = 10) => {
+      pdf.setFontSize(tam);
+      pdf.setFont("helvetica", "bold");
+      pdf.text(etiqueta, x, y);
+      const ancho = pdf.getTextWidth(etiqueta) + 4;
+      pdf.setFont("helvetica", "normal");
+      // Si el dato es muy largo, se achica la letra para que no se salga
+      const texto = String(valor ?? "");
+      const espacio = pageWidth - 14 - (x + ancho);
+      let tamDato = tam;
+      while (tamDato > 6 && pdf.getTextWidth(texto) > espacio) {
+        tamDato -= 0.5;
+        pdf.setFontSize(tamDato);
+      }
+      pdf.text(texto, x + ancho, y);
+      pdf.setFontSize(tam);
+      return x + ancho;
+    };
+
+    // Raya para llenar a mano (SEPARADO POR, HR INICIO, ...)
+    const raya = (etiqueta, x, y, hasta) => {
+      const desde = campo(etiqueta, "", x, y);
+      pdf.setLineWidth(0.6);
+      pdf.line(desde, y + 1, hasta, y + 1);
+    };
+
+    const lineaSeparadora = (y) => {
+      pdf.setLineWidth(1);
+      pdf.line(12, y, pageWidth - 14, y);
+    };
+
     function encabezado() {
-      pdf.setFontSize(20);
       if (codigoBarras) {
         pdf.addImage(codigoBarras, 200, 3, 160, 60);
       }
-      pdf.setFont("Sora");
-      pdf.setFontSize(13);
-      pdf.text("PREFACTURA", 12, 20);
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(15);
+      pdf.text("PREFACTURA", 12, 22);
 
       if (clienteP.IMPRESO === "S") {
-        pdf.text("DUPLICADO", 12, 45);
-        const text = "DUPLICADO";
-        const textWidth =
-          (pdf.getStringUnitWidth(text) * pdf.internal.getFontSize()) /
-          pdf.internal.scaleFactor;
-        pdf.setLineWidth(0.5);
-        pdf.line(12, 47, 12 + textWidth, 47);
+        pdf.text("DUPLICADO", 12, 46);
+        pdf.setLineWidth(0.8);
+        pdf.line(12, 48, 12 + pdf.getTextWidth("DUPLICADO"), 48);
       }
 
       pdf.setFontSize(13);
-      pdf.text("FACTURA N°__________", 438, 20);
-      pdf.setFontSize(9);
-      pdf.text(`${fechaPedidoFormateada}`, 494, 45);
-      pdf.setFontSize(13);
-      pdf.text("FECHA:", 438, 45);
-      pdf.text(
-        "______________________________________________________________________________",
-        12,
-        60
-      );
+      pdf.text("FACTURA N°", 420, 22);
+      pdf.setLineWidth(0.6);
+      pdf.line(420 + pdf.getTextWidth("FACTURA N° "), 23, pageWidth - 14, 23);
+      campo("FECHA", "", 420, 46, 13);
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(10);
+      pdf.text(`${fechaPedidoFormateada}`, pageWidth - 14, 46, { align: "right" });
+      lineaSeparadora(58);
 
-      pdf.setFontSize(9);
-      pdf.text(`CLIENTE:  ${clienteP.NOMBRE_RAZON || ""}`, 12, 75);
-      pdf.text(`NIT/CEDULA:  ${clienteP.CLIENTE || ""}`, 12, 89);
-
-      pdf.setFontSize(8);
-      pdf.text(`DOC2:  ${RUBRO1}`, 290, 89);
-      pdf.text(`P.ORI:  ${RUBRO3}`, 450, 89);
-      pdf.text(
-        `CIUDAD PPAL:  ${clienteP.CIUDAD || ""}--${clienteP.DEPTO || ""}`,
+      campo("CLIENTE:", clienteP.NOMBRE_RAZON || "", 12, 74, 11);
+      campo("NIT/CEDULA:", clienteP.CLIENTE || "", 12, 89);
+      campo("DOC2:", RUBRO1, 290, 89);
+      campo("P.ORI:", RUBRO3, 450, 89);
+      campo(
+        "CIUDAD PPAL:",
+        `${clienteP.CIUDAD || ""}--${clienteP.DEPTO || ""}`,
         12,
         103
       );
-      pdf.text(`TEL:  ${telefono}`, 290, 103);
-      pdf.text(`D'UNA:  ${RUBRO2}`, 450, 103);
-      pdf.setFontSize(9);
-      pdf.text(`DIRECCION Y CIUDAD DE DESPACHO:  ${direcembarque}`, 12, 117);
-      const observaciones = clienteP.OBSERVACIONES?.trim();
-      const yObservaciones = 130;
+      campo("TEL:", telefono, 290, 103);
+      campo("D'UNA:", RUBRO2, 450, 103);
+      campo("DIRECCION Y CIUDAD DE DESPACHO:", direcembarque, 12, 117);
 
-      if (observaciones && observaciones !== "") {
-        pdf.text(`OBSERVACIONES:  ${observaciones}`, 12, yObservaciones);
+      const observaciones = clienteP.OBSERVACIONES?.trim();
+      if (observaciones) {
+        campo("OBSERVACIONES:", observaciones, 12, 131);
       }
 
-      pdf.setFontSize(10);
-      pdf.text(`${pendiente}`, 500, 120);
+      if (pendiente) {
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(11);
+        pdf.text(`${pendiente}`, 500, 131);
+      }
     }
 
     encabezado();
@@ -255,21 +278,23 @@ const useGenerarPDF = (
     const result = autoTable(pdf, {
       head: [columnsParaPDF.map((c) => c.headerName)],
       body: dataToPrint,
-      startY: 135,
+      startY: clienteP.OBSERVACIONES?.trim() ? 138 : 126,
       theme: "plain",
       margin,
       tableWidth,
       styles: {
-        font: "Sora",
+        font: "helvetica",
         fontStyle: "normal",
-        fontSize: 7,
+        fontSize: 9,
         cellPadding: { top: 3, right: 4, bottom: 3, left: 4 },
         lineColor: [200, 200, 200],
         lineWight: 0.1,
         overflow: "linebreak",
       },
       headStyles: {
-        fontSize: 10,
+        font: "helvetica",
+        fontStyle: "bold",
+        fontSize: 11,
       },
       columnStyles: {
         0: { cellWidth: wCodigo },
@@ -308,53 +333,49 @@ const useGenerarPDF = (
 
     function agregarContenido() {
       const y = result?.finalY ?? pdf.lastAutoTable?.finalY ?? 150;
-      pdf.setFontSize(9);
-      const yPos = y + 20;
-      const calc = (t) =>
-        (pdf.getStringUnitWidth(t) * 12) / pdf.internal.scaleFactor;
+      const y1 = y + 22;
+      const y2 = y + 42;
+      const y3 = y + 60;
+      const y4 = y + 74;
+
+      raya("SEPARADO POR:", 12, y1, 170);
+      raya("HR INICIO:", 180, y1, 330);
       const num1 = datosPedido.length.toString();
-      pdf.text(`TOTAL ITEMS: ${num1}`, 349, yPos);
-      pdf.line(
-        325 + calc("TOTAL ITEMS: "),
-        yPos + 2,
-        330 + calc(`TOTAL ITEMS: ${num1}`),
-        yPos + 2
-      );
+      const xItems = campo("TOTAL ITEMS:", "", 345, y1);
+      pdf.setFont("helvetica", "normal");
+      pdf.text(num1, xItems + 4, y1);
+      pdf.setLineWidth(0.6);
+      pdf.line(xItems, y1 + 1, xItems + 8 + pdf.getTextWidth(num1), y1 + 1);
+
       const num2 =
         clienteP?.TOTAL_A_FACTURAR != null
           ? Math.round(clienteP.TOTAL_A_FACTURAR).toLocaleString("es-CO")
           : "";
-      pdf.text(`VALOR: ${num2}`, 454, yPos);
-      pdf.line(
-        442 + calc("VALOR: "),
-        yPos + 2,
-        430 + calc(`VALOR: ${num2}`),
-        yPos + 2
-      );
+      const xValor = campo("VALOR:", "", 455, y1);
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(11);
+      pdf.text(num2, pageWidth - 14, y1, { align: "right" });
+      pdf.line(xValor, y1 + 2, pageWidth - 14, y1 + 2);
 
-      pdf.setFontSize(9);
-      pdf.text("SEPARADO POR:_________________", 12, y + 20);
-      pdf.text("HR INICIO:_________________", 180, y + 20);
-      pdf.text("REVISADO POR:__________________", 12, y + 39);
-      pdf.text("HR FIN:____________________", 180, y + 39);
-      pdf.text("DESPACHADO POR:______________________________", 349, y + 39);
-      pdf.text(`VENDEDOR:  ${clienteP.VENDEDOR} - ${nomvende}`, 12, y + 55);
-      pdf.text(`MODIFICADO POR:  ${clienteP.U_EDITADOPOR || ""}`, 315, y + 55);
-      pdf.text(`AUTORIZADO EN CARTERA POR: ${usuario_credito}`, 12, y + 67);
-      pdf.text(
-        `FECHA AUTORIZADO:  ${fecha_hora_credito_formatiada} `,
-        315,
-        y + 67
-      );
-      pdf.setFontSize(13);
-      pdf.text(
-        "______________________________________________________________________________",
+      raya("REVISADO POR:", 12, y2, 170);
+      raya("HR FIN:", 180, y2, 330);
+      raya("DESPACHADO POR:", 345, y2, pageWidth - 14);
+
+      campo(
+        "VENDEDOR:",
+        `${clienteP.VENDEDOR ?? ""} - ${nomvende}`,
         12,
-        y + 71
+        y3
       );
-      pdf.setFontSize(9);
-      pdf.text(`${fecha}`, 12, y + 84);
-      pdf.text(`IMPRESO POR:  ${obtenerUsuario()}`, 315, y + 84);
+      campo("MODIFICADO POR:", clienteP.U_EDITADOPOR || "", 315, y3);
+      campo("AUTORIZADO EN CARTERA POR:", usuario_credito, 12, y4);
+      campo("FECHA AUTORIZADO:", fecha_hora_credito_formatiada, 315, y4);
+      lineaSeparadora(y4 + 8);
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(10);
+      pdf.text(`${fecha}`, 12, y4 + 22);
+      campo("IMPRESO POR:", obtenerUsuario().toUpperCase(), 315, y4 + 22);
     }
 
     const totalPages = pdf.internal.getNumberOfPages();
@@ -365,8 +386,8 @@ const useGenerarPDF = (
         ? pageSize.height
         : pageSize.getHeight();
       const pageWidth = pageSize.width ? pageSize.width : pageSize.getWidth();
-      pdf.setFontSize(8);
-      pdf.setFont("Sora");
+      pdf.setFontSize(9);
+      pdf.setFont("helvetica", "bold");
       pdf.text(`Página ${i} de ${totalPages}`, pageWidth - 80, pageHeight - 10);
     }
 
