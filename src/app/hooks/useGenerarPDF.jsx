@@ -1,14 +1,18 @@
 "use client";
 
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
-import JsBarcode from "jsbarcode";
+import { useEffect } from "react";
 import { format } from "date-fns";
 import { useAuth } from "@/context/authContext";
 import { abrirPdf } from "@/app/utils/abrirPdf";
+import { cargarPDF, precargarPDF } from "@/app/utils/cargarPDF";
 
-const generarCodigoBarras = (texto) => {
-  if (typeof window !== "undefined") {
+// Código de barras del número de pedido. La librería se descarga al
+// imprimir y el código se genera solo entonces (antes se generaba cada vez
+// que la pantalla se redibujaba).
+const generarCodigoBarras = async (texto) => {
+  if (typeof window === "undefined" || !texto) return null;
+  try {
+    const { default: JsBarcode } = await import("jsbarcode");
     const canvas = document.createElement("canvas");
     JsBarcode(canvas, texto, {
       format: "CODE128",
@@ -16,8 +20,10 @@ const generarCodigoBarras = (texto) => {
       fontSize: 30,
     });
     return canvas.toDataURL("image/png");
+  } catch (error) {
+    console.warn("No se pudo generar el código de barras:", error);
+    return null;
   }
-  return null;
 };
 
 const useGenerarPDF = (
@@ -27,7 +33,8 @@ const useGenerarPDF = (
   datosImpresion = []
 ) => {
   const { auth } = useAuth();
-  const codigoBarras = generarCodigoBarras(clienteP?.PEDIDO);
+  // La librería del PDF se descarga por detrás al rato de abrir el pedido
+  useEffect(() => precargarPDF(), []);
   // Fechas como en la impresión anterior: 18/12/2026 11:03:29 AM
   const FORMATO_FECHA = "dd/MM/yyyy hh:mm:ss a";
 
@@ -72,7 +79,7 @@ const useGenerarPDF = (
     });
   };
 
-  const generarPDF = (datosImpresionOverride = datosImpresion) => {
+  const generarPDF = async (datosImpresionOverride = datosImpresion) => {
     const datosPedido = Array.isArray(datosImpresionOverride)
       ? datosImpresionOverride
       : [];
@@ -130,6 +137,10 @@ const useGenerarPDF = (
       }
     }
 
+    const [{ jsPDF, autoTable }, codigoBarras] = await Promise.all([
+      cargarPDF(),
+      generarCodigoBarras(clienteP?.PEDIDO),
+    ]);
     const pdf = new jsPDF("portrait", "pt", "letter");
 
     const columnsParaPDF = [

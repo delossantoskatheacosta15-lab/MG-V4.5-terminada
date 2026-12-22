@@ -43,11 +43,9 @@ import {
 } from "@/app/utils/descuentoFinanciero";
 import ProductosGrid from "@/app/components/productosGrid/ProductosGrid";
 import DetallesAdicionalesCliente from "@/app/components/clienteInfo/DetallesAdicionalesCliente";
-import jsPDF from "jspdf";
 // Letra de los PDF: sin esto salen en otra si se entra directo aquí
-import "@/fonts/Sora-normal";
-import autoTable from "jspdf-autotable";
 import { abrirPdf } from "@/app/utils/abrirPdf";
+import { cargarPDF, precargarPDF } from "@/app/utils/cargarPDF";
 import { esc } from "@/app/utils/escaparHtml";
 
 function TabPanel(props) {
@@ -863,7 +861,11 @@ const CrearCotizacion = () => {
     generarPDFCotizacion(cotizacionParaImprimir);
   };
 
-  const generarPDFCotizacion = (cotizacion) => {
+  // La librería del PDF se descarga por detrás al rato de abrir la pantalla
+  useEffect(() => precargarPDF(), []);
+
+  const generarPDFCotizacion = async (cotizacion) => {
+    const { jsPDF, autoTable } = await cargarPDF();
     const pdf = new jsPDF("portrait", "pt", "letter");
     const {
       cliente,

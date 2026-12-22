@@ -1793,7 +1793,7 @@ export const PedidosC = () => {
         return;
       }
 
-      generarPDF(datosParaImprimir);
+      await generarPDF(datosParaImprimir);
     } catch (error) {
       console.error("Error al preparar PDF:", error);
       Swal.fire({

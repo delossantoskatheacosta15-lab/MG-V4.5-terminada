@@ -1,9 +1,6 @@
 "use client";
 
 import { Conexion } from "@/conexion";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
-import "../../../fonts/Sora-normal";
 import Grid from "@mui/material/Grid";
 import { useRouter } from "next/navigation";
 import Banner from "@/app/components/banner/Banner";
@@ -37,6 +34,7 @@ import SendIcon from "@mui/icons-material/Send";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
 import { abrirPdf } from "@/app/utils/abrirPdf";
+import { cargarPDF, precargarPDF } from "@/app/utils/cargarPDF";
 import { useAuth } from "@/context/authContext";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import AddIcon from "@mui/icons-material/Add";
@@ -327,7 +325,11 @@ const Cotizaciones = () => {
     [tablaCotizacion],
   );
 
-  const generarPDFCotizacion = (cotizacion) => {
+  // La librería del PDF se descarga por detrás al rato de abrir la pantalla
+  useEffect(() => precargarPDF(), []);
+
+  const generarPDFCotizacion = async (cotizacion) => {
+    const { jsPDF, autoTable } = await cargarPDF();
     const pdf = new jsPDF("portrait", "pt", "letter");
     const {
       cliente,
