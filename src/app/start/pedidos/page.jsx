@@ -252,6 +252,11 @@ const Pedidos = () => {
   // Condiciones extra del cuadro de filtros (se cumplen todas): [{ campo, valor }]
   const [condiciones, setCondiciones] = useEstadoRecordado("condiciones", []);
   const [allOrders, setAllOrders] = useState([]);
+  // Pedidos buscados por número que no vienen en la lista (p. ej. ya
+  // facturados): se traen uno por uno para poder encontrarlos igual
+  const [pedidosExtra, setPedidosExtra] = useState([]);
+  const [buscandoPedido, setBuscandoPedido] = useState(false);
+  const pedidosNoExisten = useRef(new Set());
   const [filteredOrders, setFilteredOrders] = useState([]);
   const [totalRecords, setTotalRecords] = useState(0);
   const [cargando, setCargando] = useState(true);
@@ -406,12 +411,66 @@ const Pedidos = () => {
     return mapa;
   }, [allOrders]);
 
+  // Lista + pedidos traídos aparte por número (sin repetir)
+  const todosLosPedidos = useMemo(() => {
+    if (pedidosExtra.length === 0) return allOrders;
+    const yaEstan = new Set(allOrders.map((p) => normalizar(p.PEDIDO)));
+    const extra = pedidosExtra.filter((p) => !yaEstan.has(normalizar(p.PEDIDO)));
+    return extra.length ? [...extra, ...allOrders] : allOrders;
+  }, [allOrders, pedidosExtra]);
+
+  // Si lo que se busca parece un número de pedido (PLW830, PL391610…) y no
+  // está en la lista, se consulta ese pedido en el servidor. Así aparecen
+  // también los facturados o cancelados, que la lista no trae.
+  useEffect(() => {
+    const codigo = busqueda.trim().toUpperCase();
+    const pareceCodigo = /^[A-Z]{1,5}\d{2,}$/.test(codigo);
+    // Mientras se escribe (PLW8, PLW83…) ya hay pedidos que coinciden:
+    // solo se consulta cuando ninguno de la lista se parece
+    if (
+      !pareceCodigo ||
+      !["todo", "pedido"].includes(filtroCampo) ||
+      pedidosNoExisten.current.has(codigo) ||
+      todosLosPedidos.some((p) => normalizar(p.PEDIDO).includes(normalizar(codigo)))
+    ) {
+      setBuscandoPedido(false);
+      return;
+    }
+    let cancelado = false;
+    setBuscandoPedido(true);
+    const espera = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/pedidos?pedidoId=${encodeURIComponent(codigo)}`);
+        if (!res.ok) return;
+        const datos = await res.json();
+        const fila = Array.isArray(datos)
+          ? datos.find((p) => normalizar(p.PEDIDO) === normalizar(codigo))
+          : null;
+        if (!fila) pedidosNoExisten.current.add(codigo);
+        if (fila && !cancelado) {
+          setPedidosExtra((prev) => [
+            fila,
+            ...prev.filter((p) => normalizar(p.PEDIDO) !== normalizar(codigo)),
+          ].slice(0, 20));
+        }
+      } catch (error) {
+        console.warn("No se pudo buscar el pedido:", error);
+      } finally {
+        if (!cancelado) setBuscandoPedido(false);
+      }
+    }, 400);
+    return () => {
+      cancelado = true;
+      clearTimeout(espera);
+    };
+  }, [busqueda, filtroCampo, todosLosPedidos]);
+
   // La caja de búsqueda + todas las condiciones del cuadro de filtros
   const condicionesActivas = condiciones.filter((c) => String(c.valor ?? "").trim());
   const datosFiltrados = useMemo(() => {
     const activas = condiciones.filter((c) => String(c.valor ?? "").trim());
     if (!busqueda.trim() && activas.length === 0) return allOrders;
-    return allOrders.filter(
+    return todosLosPedidos.filter(
       (pedido) =>
         cumpleCampo(pedido, filtroCampo, busqueda) &&
         activas.every((c) =>
@@ -424,7 +483,7 @@ const Pedidos = () => {
           ),
         ),
     );
-  }, [busqueda, filtroCampo, condiciones, allOrders, opcionesCampo]);
+  }, [busqueda, filtroCampo, condiciones, allOrders, todosLosPedidos, opcionesCampo]);
 
   useEffect(() => {
     setFilteredOrders(datosFiltrados);
@@ -523,7 +582,7 @@ const Pedidos = () => {
 
       setSelectedRows(selectionModel);
       if (selectionModel.length > 0) {
-        const pedidoSeleccionado = allOrders.find(
+        const pedidoSeleccionado = todosLosPedidos.find(
           (elemento) => elemento.PEDIDO?.toString() === selectionModel[0],
         );
 
@@ -598,7 +657,7 @@ const Pedidos = () => {
         }
       }
     },
-    [router, setPedido, allOrders, filtroCampo, busqueda], // <-- agregar dependencias
+    [router, setPedido, todosLosPedidos, filtroCampo, busqueda],
   );
 
   // Solo el número de pedido abre el pedido (clic en el resto de la fila no hace nada)
@@ -1032,6 +1091,22 @@ const Pedidos = () => {
                             }}
                           >
                             Error de conexión. No se cargaron los datos
+                          </Box>
+                        );
+                      }
+                      if (buscandoPedido) {
+                        return (
+                          <Box
+                            sx={{
+                              height: "400px",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              fontSize: "1rem",
+                              color: "#546e7a",
+                            }}
+                          >
+                            Buscando el pedido {busqueda.trim().toUpperCase()}…
                           </Box>
                         );
                       }
