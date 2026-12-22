@@ -2,7 +2,6 @@
 
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import { useState } from "react";
 import JsBarcode from "jsbarcode";
 import { format } from "date-fns";
 import { useAuth } from "@/context/authContext";
@@ -29,7 +28,8 @@ const useGenerarPDF = (
 ) => {
   const { auth } = useAuth();
   const codigoBarras = generarCodigoBarras(clienteP?.PEDIDO);
-  const [fecha] = useState(format(new Date(), "dd/MM/yyyy hh:mm:ss")); // <-- CAMBIO: HH → hh
+  // Fechas como en la impresión anterior: 18/12/2026 11:03:29 AM
+  const FORMATO_FECHA = "dd/MM/yyyy hh:mm:ss a";
 
   const obtenerUsuario = () => {
     if (!auth) return "Usuario";
@@ -38,7 +38,7 @@ const useGenerarPDF = (
   };
 
   const fechaPedidoFormateada = clienteP.FECHA_PEDIDO
-    ? format(new Date(clienteP.FECHA_PEDIDO), "dd/MM/yyyy hh:mm:ss") // <-- CAMBIO: HH → hh
+    ? format(new Date(clienteP.FECHA_PEDIDO), FORMATO_FECHA)
     : "";
   const prepararDatosParaTabla = (datosPedido) => {
     if (!datosPedido || datosPedido.length === 0) {
@@ -77,6 +77,8 @@ const useGenerarPDF = (
       ? datosImpresionOverride
       : [];
     if (typeof window === "undefined") return;
+    // Hora en que se imprime (no la de cuando se abrió la pantalla)
+    const fecha = format(new Date(), FORMATO_FECHA);
     if (datosPedido.length === 0) {
       console.error("No hay datos de impresión para generar el PDF");
       alert(
@@ -119,7 +121,7 @@ const useGenerarPDF = (
           } else {
             fecha_hora_credito_formatiada = format(
               fechaParseada,
-              "dd/MM/yyyy hh:mm:ss"
+              FORMATO_FECHA
             );
           }
         } catch (error) {
