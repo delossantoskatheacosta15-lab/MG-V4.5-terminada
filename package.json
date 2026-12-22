@@ -1,6 +1,6 @@
 {
   "name": "v4-diego_y_andres",
-  "version": "5.9.0",
+  "version": "6.0.0",
   "private": true,
   "scripts": {
     "dev": "cross-env NEXT_PUBLIC_VERSION_DATE=$(git log -1 --format=%cd --date=short) next dev",

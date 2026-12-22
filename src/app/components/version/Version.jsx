@@ -10,7 +10,7 @@ function Version() {
     year: "numeric",
   });
 
-  return <>Versión 5.9 del {fecha}.</>;
+  return <>Versión 6.0 del {fecha}.</>;
 }
 
 export default Version;
