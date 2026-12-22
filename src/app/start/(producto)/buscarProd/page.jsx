@@ -294,18 +294,18 @@ const columnsP = [
 ];
 
 const columnsF = [
-  { field: "FACTURA", headerName: "FACTURA", width: 140, renderCell: renderLinkFactura },
+  { field: "FACTURA", headerName: "FACTURA", width: 125, renderCell: renderLinkFactura },
   {
     field: "FECHA_DESPACHO",
     headerName: "FECHA",
-    width: 180,
+    width: 150,
     renderCell: (params) => fDate(params.value),
   },
-  { field: "ANULADA", headerName: "ANULADA", width: 150 },
+  { field: "ANULADA", headerName: "ANULADA", width: 125 },
   {
     field: "PRECIO_TOTAL",
     headerName: "VALOR FACT",
-    width: 170,
+    width: 150,
     valueFormatter: (value) => {
       const precio = Number(value).toFixed(0);
       return `${parseFloat(precio).toLocaleString("es-CO", { useGrouping: "always" })}`;
@@ -315,15 +315,20 @@ const columnsF = [
   {
     field: "PEDIDO",
     headerName: "PEDIDO",
-    width: 130,
+    width: 125,
     renderCell: renderLinkPedido,
   },
-  { field: "ARTICULO", headerName: "ARTÍCULO", width: 150 },
-  { field: "DESCRIPCION", headerName: "DESCRIPCIÓN", width: 500 },
+  { field: "ARTICULO", headerName: "ARTÍCULO", width: 125 },
+  {
+    field: "DESCRIPCION",
+    headerName: "DESCRIPCIÓN",
+    width: 330,
+    cellClassName: "texto-largo",
+  },
   {
     field: "CANTIDAD",
     headerName: "CANT",
-    width: 120,
+    width: 90,
     valueFormatter: (value) => {
       const cantidad = Number(value).toFixed(0);
       return `${parseFloat(cantidad).toLocaleString("es-CO", { useGrouping: "always" })}`;
@@ -333,7 +338,7 @@ const columnsF = [
   {
     field: "PRECIO_UNITARIO",
     headerName: "PRECIO UNI.",
-    width: 160,
+    width: 150,
     valueFormatter: (value) => {
       const precio = Number(value).toFixed(0);
       return `${parseFloat(precio).toLocaleString("es-CO", { useGrouping: "always" })}`;
@@ -343,7 +348,7 @@ const columnsF = [
   {
     field: "PORCIVA",
     headerName: "IVA",
-    width: 100,
+    width: 80,
     valueFormatter: (value) => {
       const iva = Number(value).toFixed(1);
       return `${parseFloat(iva).toLocaleString("es-CO", { useGrouping: "always" })}`;
@@ -353,7 +358,7 @@ const columnsF = [
   {
     field: "PORDESC",
     headerName: "DESC",
-    width: 120,
+    width: 90,
     type: "number",
     valueFormatter: (value) => {
       const numero = Number(value) || 0;
@@ -371,7 +376,7 @@ const columnsF = [
   {
     field: "TOTAL_MERCADERIA",
     headerName: "VALOR TOTAL",
-    width: 170,
+    width: 160,
     valueFormatter: (value) => {
       const precio = Number(value).toFixed(0);
       return `${parseFloat(precio).toLocaleString("es-CO", { useGrouping: "always" })}`;
@@ -379,10 +384,15 @@ const columnsF = [
     type: "number",
     cellClassName: "autor-cell",
   },
-  { field: "IDRUTERO", headerName: "ID RUTERO", width: 150 },
-  { field: "IDGUIA", headerName: "ID GUÍA", width: 130 },
-  { field: "OBSERVACIONES", headerName: "OBSERVACIONES", width: 800 },
-  { field: "RUBRO1", headerName: "DOCS 2", width: 400 },
+  { field: "IDRUTERO", headerName: "ID RUTERO", width: 125 },
+  { field: "IDGUIA", headerName: "ID GUÍA", width: 110 },
+  {
+    field: "OBSERVACIONES",
+    headerName: "OBSERVACIONES",
+    width: 420,
+    cellClassName: "texto-largo",
+  },
+  { field: "RUBRO1", headerName: "DOCS 2", width: 220, cellClassName: "texto-largo" },
 ];
 
 const BuscarProductos = () => {
@@ -1211,6 +1221,11 @@ const BuscarProductos = () => {
                       recordarComo="facturas"
                       rows={conIdFila(ordenarPorFechaDesc(facturas, "FECHA_DESPACHO"), "FACTURA")}
                       columns={columnsF}
+                      // Cada columna con su ancho (si no cabe, barra hacia la
+                      // derecha): números, códigos y fechas en un solo renglón.
+                      // Solo descripción y observaciones pasan a otro renglón.
+                      ajustarColumnas={false}
+                      getRowHeight={() => "auto"}
                       initialState={{
                         pagination: {
                           paginationModel: { page: 0, pageSize: 12 },
@@ -1221,6 +1236,16 @@ const BuscarProductos = () => {
                       sx={{
                         "& .MuiDataGrid-columnHeaderTitle": {
                           fontWeight: "bold",
+                        },
+                        "& .MuiDataGrid-cell": {
+                          whiteSpace: "nowrap",
+                          py: "6px",
+                          display: "flex",
+                          alignItems: "center",
+                        },
+                        "& .MuiDataGrid-cell.texto-largo": {
+                          whiteSpace: "normal",
+                          lineHeight: 1.3,
                         },
                       }}
                       slots={{
