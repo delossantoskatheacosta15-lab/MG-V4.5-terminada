@@ -9,6 +9,7 @@ import {
   Link as MuiLink,
 } from "@mui/material";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import NextLink from "next/link";
 import { useGridApiRef } from "@mui/x-data-grid";
 import DataGrid from "@/app/components/tablas/DataGridRecordado";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
@@ -107,6 +108,26 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
       headerName: "PEDIDO",
       width: 98,
       cellClassName: "pedido-cell",
+      // Abre el pedido (Ctrl + clic: en otra pestaña). Las facturas antiguas
+      // sin pedido real traen solo ceros: sin link
+      renderCell: (params) => {
+        const { value } = params;
+        if (!value) return null;
+        const numero = String(value).trim();
+        if (/^0+$/.test(numero)) return numero;
+        return (
+          <MuiLink
+            component={NextLink}
+            href={`/start/pedidos/pedidosC?pedidoId=${encodeURIComponent(numero)}`}
+            underline="hover"
+            title="Abrir pedido"
+            onClick={(e) => e.stopPropagation()}
+            sx={{ fontWeight: 500, whiteSpace: "nowrap" }}
+          >
+            {numero}
+          </MuiLink>
+        );
+      },
     },
     { field: "ARTICULO", headerName: "CÓDIGO", width: 90 },
     { field: "DESCRIPCION", headerName: "DESCRIPCIÓN", width: 142 },
