@@ -189,6 +189,9 @@ const CrearCotizacion = () => {
     setPedirLista((n) => n + 1);
   };
   const [selectedArticles, setSelectedArticles] = useState([]);
+  // Lo que hay en la cotización ahora (para revisar repetidos al importar)
+  const articulosActualesRef = useRef([]);
+  articulosActualesRef.current = selectedArticles;
   // Descuento financiero para todas las líneas: lo que se escribe en el campo
   // y el último que se aplicó con Enter (null = ninguno). También lo llevan los
   // productos que se ingresen después; cada línea se puede cambiar en la tabla
@@ -351,11 +354,9 @@ const CrearCotizacion = () => {
   }, [selectedClient?.CLIENTE]);
 
   const handleImportData = useCallback(async (data) => {
-    if (!data || data.length === 0) {
-      setSelectedArticles([]);
-      calculateTotals([]);
-      return;
-    }
+    // Archivo vacío o con error: la cotización queda como estaba (antes se
+    // borraban todos los productos)
+    if (!data || data.length === 0) return;
 
     const importedArticles = data
       .map((row, index) => {
@@ -400,11 +401,43 @@ const CrearCotizacion = () => {
     // (REFERENCIA) y los demás datos del producto con la base de datos.
     const completados = await completarConBaseDeDatos(importedArticles, data);
 
-    setSelectedArticles((prevArticles) => [
-      ...prevArticles,
-      ...completados,
-    ]);
-    calculateTotals([...completados]);
+    // Productos del Excel que ya están en la cotización: se pregunta una vez
+    // qué hacer, en vez de repetirlos
+    const codigo = (a) => String(a?.ARTICULO ?? "").trim().toUpperCase();
+    const actuales = new Set(articulosActualesRef.current.map(codigo));
+    const repetidos = completados.filter((a) => actuales.has(codigo(a)));
+    let accion = "agregar";
+    if (repetidos.length > 0) {
+      const respuesta = await Swal.fire({
+        icon: "question",
+        title: "Productos que ya están en la cotización",
+        html: `<p><strong>${repetidos.length}</strong> de los ${completados.length} productos del Excel ya están en la cotización.</p><p>¿Qué hago con esos?</p>`,
+        showDenyButton: true,
+        showCancelButton: true,
+        confirmButtonText: "Usar los datos del Excel",
+        denyButtonText: "Dejarlos como están",
+        cancelButtonText: "Cancelar",
+        confirmButtonColor: "#00796b",
+        denyButtonColor: "#37474f",
+        reverseButtons: true,
+      });
+      if (respuesta.isDismissed) return;
+      accion = respuesta.isConfirmed ? "reemplazar" : "omitir";
+    }
+
+    const delExcel = new Map(completados.map((a) => [codigo(a), a]));
+    const lista = articulosActualesRef.current.map((actual) => {
+      const nuevo = delExcel.get(codigo(actual));
+      // Se cambian cantidad, precio y descuentos; la fila sigue siendo la misma
+      if (!nuevo || accion !== "reemplazar") return actual;
+      return { ...actual, ...nuevo, id: actual.id };
+    });
+    const nuevos = completados.filter((a) => !actuales.has(codigo(a)));
+    const resultado = [...lista, ...nuevos];
+
+    setSelectedArticles(resultado);
+    // Totales de toda la cotización (antes solo se sumaba lo importado)
+    calculateTotals(resultado);
   }, []);
 
   const handleTabChange = (event, newValue) => {

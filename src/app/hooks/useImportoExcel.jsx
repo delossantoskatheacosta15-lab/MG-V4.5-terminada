@@ -11,6 +11,7 @@ import Swal from "sweetalert2";
 // no al abrir la pantalla
 const cargarXLSX = () => import("xlsx");
 import UploadFileIcon from "@mui/icons-material/UploadFile";
+import { agruparPorCodigo } from "@/app/utils/agruparExcel";
 
 // Otras formas de escribir los títulos del Excel (en mayúscula, solo letras
 // y números) y el título que usa la app
@@ -111,7 +112,9 @@ const UseImportoExcel = ({
         PRECIO_UNITARIO: parseFloat(row.PRECIO) || 1000,
         PORC_DESCUENTO: parseFloat(row.DESC) || 0,
       }));
-      onImportData(productosFormateados, true, true);
+      // Códigos repetidos en el archivo: una sola fila con la cantidad sumada
+      const { filas: productosSinRepetir } = agruparPorCodigo(productosFormateados);
+      onImportData(productosSinRepetir, true, true);
     } catch (error) {
       // El error ya se le muestra al usuario; console.error abre el aviso rojo de Next
       console.warn("Error procesando Excel:", error.message);

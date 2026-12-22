@@ -7,6 +7,7 @@ import Swal from "sweetalert2";
 // no al abrir la pantalla
 const cargarXLSX = () => import("xlsx");
 import UploadFileIcon from "@mui/icons-material/UploadFile";
+import { agruparPorCodigo } from "@/app/utils/agruparExcel";
 
 const ImportarExcel = ({
   onImportData,
@@ -213,7 +214,7 @@ const ImportarExcel = ({
 
         const productosBD = await buscarProductosEnBaseDeDatos(codigosExcel);
 
-        const productosCombinados = datosFiltrados.map((row) => {
+        const productosLeidos = datosFiltrados.map((row) => {
           const codigoKey = headers.find((h) => h.toUpperCase() === "CODIGO");
           const referenciaKey = headers.find(
             (h) => h.toUpperCase() === "REFERENCIA",
@@ -247,6 +248,9 @@ const ImportarExcel = ({
                 : productoBD.DESCRIPCION || "",
           };
         });
+
+        // Códigos repetidos en el archivo: una sola fila con la cantidad sumada
+        const { filas: productosCombinados } = agruparPorCodigo(productosLeidos);
 
         const tieneProductosActuales = selectedArticles.length > 0;
 

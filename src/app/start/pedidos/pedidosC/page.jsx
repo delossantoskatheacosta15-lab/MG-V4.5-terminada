@@ -1058,8 +1058,13 @@ export const PedidosC = () => {
       ...nuevosRowsEditados,
     }));
 
+    // Los agregados a mano que también vienen en el Excel se quitan: queda
+    // la fila del Excel (sin repetir el producto)
     const productosTemporalesNoExcel = productosP.filter(
-      (p) => p.TEMPORAL && !p.id_temp?.startsWith("excel_"),
+      (p) =>
+        p.TEMPORAL &&
+        !p.id_temp?.startsWith("excel_") &&
+        !codigosNuevos.includes(p.ARTICULO),
     );
 
     const nuevaTabla = [...productosTemporalesNoExcel, ...productosNuevos];
@@ -1068,11 +1073,16 @@ export const PedidosC = () => {
   };
 
   const agregarNuevosSolo = (productosNuevos) => {
-    const productosExistentes = productosP.filter((p) => !p.TEMPORAL);
-    const codigosExistentes = productosExistentes.map((p) => p.ARTICULO);
-    const productosParaAgregar = productosNuevos.filter(
-      (nuevo) => !codigosExistentes.includes(nuevo.ARTICULO),
+    // Se compara también con los agregados que aún no se han guardado: si
+    // se importa el mismo Excel dos veces, no se repiten los productos
+    const codigosExistentes = new Set(
+      productosP.map((p) => String(p.ARTICULO ?? "").trim().toUpperCase()),
     );
+    const productosParaAgregar = productosNuevos.filter(
+      (nuevo) =>
+        !codigosExistentes.has(String(nuevo.ARTICULO ?? "").trim().toUpperCase()),
+    );
+    const yaEstaban = productosNuevos.length - productosParaAgregar.length;
 
     if (productosParaAgregar.length === 0) {
       Swal.fire({
@@ -1117,6 +1127,7 @@ export const PedidosC = () => {
       html: `
     <div style="text-align: center">
       <p>Se agregaron <strong>${productosParaAgregar.length}</strong> productos nuevos</p>
+      ${yaEstaban > 0 ? `<p><strong>${yaEstaban}</strong> ya estaban en el pedido y no se repitieron</p>` : ""}
       <p>Los cambios se aplicarán al guardar.</p>
     </div>
   `,
