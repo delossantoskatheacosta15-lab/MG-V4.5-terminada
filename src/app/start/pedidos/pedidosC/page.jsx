@@ -4752,6 +4752,8 @@ export const PedidosC = () => {
       flex: 1,
       minWidth: 220,
       editable: false,
+      // Si no cabe, pasa a otro renglón (no se corta con "…")
+      cellClassName: "celda-larga",
     },
     { field: "Em", headerName: "EMP", width: 65, description: "Empaque", disableColumnMenu: true, editable: false },
     {
@@ -6428,6 +6430,8 @@ export const PedidosC = () => {
                   onCellKeyDown={moverEdicionConFlechas}
                   density="compact"
                   rowHeight={44}
+                  // La fila crece si la referencia ocupa dos renglones
+                  getRowHeight={() => "auto"}
                   rows={productosP || []}
                   columns={panelProductos ? columnasConPanel : columnsP}
                   getRowId={(row) => {
@@ -6542,6 +6546,14 @@ export const PedidosC = () => {
                     "& .MuiDataGrid-cell": {
                       fontSize: "0.8rem",
                       py: 0,
+                      minHeight: "44px !important",
+                      display: "flex",
+                      alignItems: "center",
+                    },
+                    "& .MuiDataGrid-cell.celda-larga": {
+                      whiteSpace: "normal",
+                      lineHeight: 1.3,
+                      py: "4px",
                     },
                     // Columna DIF: fondo rojo suave con letra roja normal
                     "& .MuiDataGrid-cell.columna-dif": {

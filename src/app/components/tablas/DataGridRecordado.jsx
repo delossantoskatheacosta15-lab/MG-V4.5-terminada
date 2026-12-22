@@ -7,7 +7,7 @@
 // Se usa igual que DataGrid. La memoria es por pantalla (ruta); si una
 // pantalla tiene varias tablas, cada una lleva su `recordarComo`.
 
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { DataGrid, useGridApiRef } from "@mui/x-data-grid";
 
@@ -28,13 +28,15 @@ const guardar = (clave, parte, valor) => {
   }
 };
 
-// Columnas que se acomodan al ancho de la pantalla, para que en computadores
-// pequeños se vea toda la tabla sin barra para desplazarse a los lados.
-// Cada columna recibe espacio en proporción a su ancho original y nunca baja
-// de su mínimo (las angostas se encogen poco; las anchas, como cliente o
-// referencia, hasta el 40%). Si un dato no cabe, pasa a un segundo renglón.
+// Columnas que se ven completas (nada "mocho"). Cada columna toma el ancho de
+// su dato o título más largo (lo mide la tabla, ver `ajustarAnchos`); si no
+// caben todas, sale la barra para desplazarse a la derecha, y si sobra
+// espacio se estiran hasta llenar la pantalla.
+// Números, códigos y fechas van siempre en un renglón. Los textos largos
+// (nombres, descripciones, observaciones: columnas anchas o flexibles) tienen
+// un ancho máximo y pasan a otro renglón.
 // Algunas pantallas dan medidas por tamaño de pantalla ({ xs, md, lg }):
-// se toma la mayor (ancho) o la menor (mínimo).
+// se toma la mayor.
 const medida = (valor, elegir) => {
   if (typeof valor === "number") return valor;
   if (valor && typeof valor === "object") {
@@ -44,52 +46,102 @@ const medida = (valor, elegir) => {
   return null;
 };
 
+const CLASE_LARGA = "celda-larga";
+
+const conClase = (cellClassName, extra) => {
+  if (!extra) return cellClassName;
+  if (typeof cellClassName === "function") {
+    return (params) => [cellClassName(params), extra].filter(Boolean).join(" ");
+  }
+  return [cellClassName, extra].filter(Boolean).join(" ");
+};
+
 export const columnasAjustables = (columnas = []) =>
   columnas.map((col) => {
     const anchoOriginal = medida(col.width, Math.max);
-    // Las columnas que ya eran flexibles se reparten como si midieran 150
-    // (o su ancho), multiplicado por su flex
-    const ancho =
-      col.flex != null ? (anchoOriginal ?? 150) * (Number(col.flex) || 1) : (anchoOriginal ?? 100);
-    // Las angostas (códigos, fechas, números) casi no se encogen; las anchas
-    // (nombres, observaciones) sí, porque se parten bien entre palabras
-    const minimo =
-      ancho <= 80
-        ? Math.max(45, Math.round(ancho * 0.85))
-        : ancho <= 140
-          ? Math.max(70, Math.round(ancho * 0.72))
-          : Math.max(75, Math.round(ancho * 0.33));
-    // Si la pantalla ya traía un mínimo, se usa el menor de los dos
-    const minimoPantalla = medida(col.minWidth, Math.min);
-    const minWidth = minimoPantalla != null ? Math.min(minimoPantalla, minimo) : minimo;
-    return { ...col, width: undefined, flex: ancho, minWidth };
+    const esLarga = col.flex != null || (anchoOriginal ?? 0) >= 200;
+    const ancho = anchoOriginal ?? (esLarga ? 220 : 100);
+    const { flex, ...resto } = col;
+    return {
+      ...resto,
+      width: ancho,
+      // Mínimo según el largo del título, para que nunca se corte
+      minWidth: esLarga ? 140 : Math.max(40, 32 + String(col.headerName ?? "").length * 9),
+      cellClassName: conClase(col.cellClassName, esLarga ? CLASE_LARGA : ""),
+    };
   });
 
-// Títulos en dos renglones si no caben, y letra un poco más pequeña en
-// pantallas de menos de 1400px, para que quepan más columnas.
+// Ancho máximo al medir los textos largos (después pueden estirarse si
+// sobra espacio en la pantalla)
+const topesTextosLargos = (columnas = []) => {
+  const topes = new Map();
+  for (const col of columnas) {
+    const ancho = medida(col.width, Math.max);
+    if (col.flex != null || (ancho ?? 0) >= 200) {
+      topes.set(col.field, medida(col.maxWidth, Math.max) ?? Math.max(ancho ?? 220, 380));
+    }
+  }
+  return topes;
+};
+
+// Mide cada columna (datos y título), deja los textos largos en su tope y,
+// si sobra espacio, lo reparte para que la tabla llene la pantalla
+async function acomodarColumnas(api, topes) {
+  await api.autosizeColumns(OPCIONES_ANCHO);
+  const visibles = api.getVisibleColumns();
+  for (const col of visibles) {
+    const tope = topes.get(col.field);
+    if (tope && col.computedWidth > tope) api.setColumnWidth(col.field, tope);
+  }
+  const disponible = api.rootElementRef?.current?.querySelector(".MuiDataGrid-virtualScroller")?.clientWidth;
+  if (!disponible) return;
+  const anchos = () => api.getVisibleColumns();
+  // El espacio que sobra va primero a los textos largos; si no hay (o ya no
+  // pueden crecer por su ancho máximo), a las demás columnas
+  let reciben = anchos().filter((c) => topes.has(c.field));
+  if (!reciben.length) reciben = anchos().filter((c) => !c.field.startsWith("__"));
+  for (let vuelta = 0; vuelta < 3 && reciben.length; vuelta++) {
+    const columnas = anchos();
+    const total = columnas.reduce((suma, c) => suma + (c.computedWidth || 0), 0);
+    // margen: la tabla reserva unos píxeles (si se llenan, sale una barra)
+    const sobra = disponible - total - 20;
+    if (sobra <= 2) return;
+    const actual = new Map(columnas.map((c) => [c.field, c.computedWidth || 0]));
+    const base = reciben.reduce((suma, c) => suma + (actual.get(c.field) || 0), 0) || 1;
+    const pedido = new Map();
+    for (const c of reciben) {
+      const nuevo = Math.floor(actual.get(c.field) + (sobra * actual.get(c.field)) / base);
+      pedido.set(c.field, nuevo);
+      api.setColumnWidth(c.field, nuevo);
+    }
+    // Las que no crecieron todo lo pedido (ancho máximo) salen de la lista
+    const despues = new Map(anchos().map((c) => [c.field, c.computedWidth || 0]));
+    const siguen = reciben.filter((c) => despues.get(c.field) >= pedido.get(c.field) - 1);
+    reciben = siguen.length
+      ? siguen
+      : anchos().filter(
+          (c) => !c.field.startsWith("__") && !reciben.some((r) => r.field === c.field),
+        );
+  }
+}
+
 const estiloAjustable = {
-  // Si un dato no cabe, pasa a otro renglón (la fila crece) en vez de cortarse
   "& .MuiDataGrid-cell": {
-    // Se corta entre palabras; una palabra solo se parte si sola no cabe
-    // en la columna (mejor partida que tapada)
-    whiteSpace: "normal",
-    overflowWrap: "anywhere",
-    wordBreak: "normal",
+    whiteSpace: "nowrap",
     lineHeight: 1.3,
     py: "6px",
     display: "flex",
     alignItems: "center",
-    // lo que dibuja cada pantalla dentro de la celda (enlaces, textos de
-    // color...) tampoco se sale: se acomoda igual
+  },
+  // Textos largos: pasan a otro renglón (la fila crece) en vez de cortarse
+  [`& .MuiDataGrid-cell.${CLASE_LARGA}`]: {
+    whiteSpace: "normal",
+    overflowWrap: "anywhere",
     "& > *": { minWidth: 0, maxWidth: "100%", whiteSpace: "normal", overflowWrap: "anywhere" },
   },
   "& .MuiDataGrid-columnHeaderTitle": {
     fontWeight: "bold",
-    whiteSpace: "normal",
-    lineHeight: 1.15,
-    wordBreak: "keep-all",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
   },
   "@media (max-width: 1400px)": {
     fontSize: "0.8rem",
@@ -98,6 +150,8 @@ const estiloAjustable = {
     "& .MuiDataGrid-cell, & .MuiDataGrid-columnHeader": { px: "5px !important" },
   },
 };
+
+const OPCIONES_ANCHO = { includeHeaders: true, includeOutliers: true, expand: false };
 
 export default function DataGridRecordado({
   recordarComo = "",
@@ -170,6 +224,45 @@ export default function DataGridRecordado({
     () => (ajustarColumnas ? columnasAjustables(props.columns) : props.columns),
     [ajustarColumnas, props.columns],
   );
+  const topes = useMemo(() => topesTextosLargos(props.columns), [props.columns]);
+
+  // Medir y ajustar el ancho de las columnas a su contenido. Se repite
+  // cuando llegan filas, cambia la página o cambia el ancho de la tabla
+  // (ventana, pestaña que se muestra...).
+  const ajusteRef = useRef(null);
+  const ajustarAnchos = useCallback(() => {
+    if (!ajustarColumnas) return;
+    clearTimeout(ajusteRef.current);
+    ajusteRef.current = setTimeout(() => {
+      const api = apiRef.current;
+      if (!api?.autosizeColumns) return;
+      // Tabla oculta (pestaña no visible): se ajusta cuando se muestre
+      const raiz = api.rootElementRef?.current;
+      if (raiz && raiz.offsetWidth === 0) return;
+      acomodarColumnas(api, topes).catch(() => {});
+    }, 60);
+  }, [ajustarColumnas, apiRef, topes]);
+
+  useEffect(() => {
+    ajustarAnchos();
+  }, [ajustarAnchos, props.rows, columnas, props.loading]);
+
+  useEffect(() => {
+    const api = apiRef.current;
+    if (!ajustarColumnas || !api?.subscribeEvent) return;
+    let anchoAnterior = 0;
+    const quitar = api.subscribeEvent("resize", (tamano) => {
+      const ancho = Math.round(tamano?.width || 0);
+      if (ancho && ancho !== anchoAnterior) {
+        anchoAnterior = ancho;
+        ajustarAnchos();
+      }
+    });
+    return () => {
+      quitar?.();
+      clearTimeout(ajusteRef.current);
+    };
+  }, [ajustarColumnas, ajustarAnchos, apiRef]);
 
   return (
     <DataGrid
@@ -199,6 +292,7 @@ export default function DataGridRecordado({
           guardar(clave, "pagina", modelo);
         }
         onPaginationModelChange?.(modelo, detalles);
+        ajustarAnchos();
       }}
     />
   );
