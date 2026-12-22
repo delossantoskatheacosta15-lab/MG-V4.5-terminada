@@ -146,14 +146,35 @@ function totalAFacturarDeLineas(lineas) {
   }, 0);
 }
 
+// Líneas del pedido desde el servidor. Al abrir un pedido varias partes de
+// la pantalla las piden casi al mismo tiempo: si ya hay una consulta en
+// camino para ese pedido, las demás usan esa misma respuesta en vez de
+// pedirla otra vez (antes salían 4 consultas iguales). Solo se comparte
+// mientras la consulta está en camino, así que nunca se usan datos viejos.
+const lineasEnCamino = new Map();
+function traerLineasPedido(pedidoId) {
+  const clave = String(pedidoId ?? "").trim().toUpperCase();
+  let promesa = lineasEnCamino.get(clave);
+  if (!promesa) {
+    promesa = fetch(
+      `/internal-api/pedidos/detalle_lineas/${encodeURIComponent(String(pedidoId).trim())}?t=${Date.now()}`,
+      { cache: "no-store" },
+    );
+    lineasEnCamino.set(clave, promesa);
+    const soltar = () => {
+      if (lineasEnCamino.get(clave) === promesa) lineasEnCamino.delete(clave);
+    };
+    promesa.then(soltar, soltar);
+  }
+  // Cada uno lee su propia copia de la respuesta
+  return promesa.then((respuesta) => respuesta.clone());
+}
+
 // Consulta las líneas guardadas del pedido y devuelve su total a facturar
 // (0 si no tiene líneas; null si no se pudo consultar)
 async function consultarTotalAFacturar(pedidoId) {
   try {
-    const r = await fetch(
-      `/internal-api/pedidos/detalle_lineas/${encodeURIComponent(pedidoId)}/?t=${Date.now()}`,
-      { cache: "no-store" },
-    );
+    const r = await traerLineasPedido(pedidoId);
     // El backend responde 500 cuando el pedido no tiene líneas
     if (r.status === 404 || r.status === 500) return 0;
     if (!r.ok) return null;
@@ -526,6 +547,7 @@ export const PedidosC = () => {
       setPedido([pedidoActualizado]);
     }
     if (clienteP?.PEDIDO) {
+      lineasEnCamino.clear();
       conseguirProductosP();
     }
   };
@@ -1463,20 +1485,7 @@ export const PedidosC = () => {
       setErrorCarga(false);
       if (!tieneCache) setLoadingProd(true);
 
-      const timestamp = Date.now();
-      const random = Math.random();
-      const response = await fetch(
-        `/internal-api/pedidos/detalle_lineas/${encodeURIComponent(pedidoIdEsperado)}?t=${timestamp}&r=${random}`,
-        {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            "Cache-Control": "no-cache, no-store, must-revalidate",
-            Pragma: "no-cache",
-          },
-          cache: "no-store",
-        },
-      );
+      const response = await traerLineasPedido(pedidoIdEsperado);
 
       if (!response.ok) {
         if (response.status === 404) {
@@ -1538,6 +1547,8 @@ export const PedidosC = () => {
   };
   const recargarProductosDespuesDeGuardar = async (pedidoId) => {
     if (!pedidoId) return false;
+    // Recién guardado: no usar una consulta que salió antes de guardar
+    lineasEnCamino.clear();
 
     try {
       setProductosP((prev) => prev.filter((p) => !p.TEMPORAL && !p.id_temp));
@@ -3327,6 +3338,7 @@ export const PedidosC = () => {
     editabaAntesDeDispRef.current = false;
     const pedidoActual = clienteP?.PEDIDO;
     setVersionDisp((v) => v + 1);
+    lineasEnCamino.clear();
     const [, datos] = await Promise.all([
       conseguirProductosP(),
       obtenerEncabezadoPedido(pedidoActual),
@@ -4509,15 +4521,7 @@ export const PedidosC = () => {
       setErrorCarga(false);
       setCargandoContenidoPestaña((prev) => ({ ...prev, 0: true }));
 
-      const timestamp = new Date().getTime();
-      const response = await fetch(
-        `/internal-api/pedidos/detalle_lineas/${encodeURIComponent(clienteP.PEDIDO)}?t=${timestamp}`,
-        {
-          method: "GET",
-          headers: { "Content-Type": "application/json" },
-          cache: "no-store",
-        },
-      );
+      const response = await traerLineasPedido(clienteP.PEDIDO);
 
       if (!response.ok) {
         throw new Error(`Error HTTP: ${response.status}`);
@@ -6577,6 +6581,7 @@ export const PedidosC = () => {
                   pedidoId={clienteP?.PEDIDO}
                   clienteId={clienteP?.CLIENTE}
                   onActualizacionExitosa={() => {
+                    lineasEnCamino.clear();
                     conseguirProductosP();
                   }}
                   onError={(error) => {
