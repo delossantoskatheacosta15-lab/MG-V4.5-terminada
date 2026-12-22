@@ -85,7 +85,38 @@ const columns = [
     renderCell: (params) => fDate(params.value),
   },
   { field: "PEDIDO", headerName: "PEDIDO", width: 130 },
-  { field: "ESTADO", headerName: "ESTADO", width: 95 },
+  {
+    field: "ESTADO",
+    headerName: "ESTADO",
+    // Un poco más ancha para que "FACTURADO" quepa en un renglón
+    width: 125,
+    // Los facturados y cancelados (solo salen al buscarlos por número) se
+    // marcan en rojo con el nombre completo, para que no se confundan con
+    // los pendientes
+    renderCell: (params) => {
+      const codigo = String(params.value ?? "").trim().toUpperCase();
+      const nombre = { F: "FACTURADO", C: "CANCELADO" }[codigo];
+      if (!nombre) return params.value;
+      return (
+        <Box
+          component="span"
+          sx={{
+            px: 0.5,
+            py: 0.25,
+            borderRadius: 1,
+            bgcolor: "#fdecea",
+            color: "#c62828",
+            fontWeight: "bold",
+            fontSize: "0.68rem",
+            whiteSpace: "nowrap",
+            display: "inline-block",
+          }}
+        >
+          {nombre}
+        </Box>
+      );
+    },
+  },
   { field: "CLIENTE", headerName: "NIT", width: 135 },
   { field: "NOMBRE_RAZON", headerName: "CLIENTE", width: 300 },
   { field: "VENDEDOR", headerName: "VEND", width: 75 },
