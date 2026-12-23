@@ -75,7 +75,40 @@ const PedidosGrid = ({
         </Button>
       ),
     },
-    { field: "ESTADO", headerName: "ESTADO", width: 140 },
+    {
+      field: "ESTADO",
+      headerName: "ESTADO",
+      width: 140,
+      // Nombre completo; los facturados y cancelados en rojo para que no se
+      // confundan con los pendientes
+      renderCell: (params) => {
+        const codigo = String(params.value ?? "").trim().toUpperCase();
+        const nombre =
+          params.row.ESTADONOMBRE ||
+          { N: "NORMAL", B: "BACKORDER", F: "FACTURADO", C: "CANCELADO" }[codigo] ||
+          params.value;
+        if (codigo !== "F" && codigo !== "C") return nombre;
+        return (
+          <Box
+            component="span"
+            sx={{
+              px: 0.5,
+              py: 0.25,
+              borderRadius: 1,
+              bgcolor: "#fdecea",
+              color: "#c62828",
+              fontWeight: "bold",
+              fontSize: "0.72rem",
+              whiteSpace: "nowrap",
+              display: "inline-block",
+            }}
+          >
+            {nombre}
+          </Box>
+        );
+      },
+    },
+    { field: "FACTURAS", headerName: "FACTURAS", width: 150, renderCell: textoCompletoAlPasar },
     {
       field: "AUTORIZADONOM",
       headerName: "AUTORIZADO",
@@ -88,6 +121,8 @@ const PedidosGrid = ({
       width: 200,
       type: "number",
       valueFormatter: (value) => {
+        // Facturados viejos sin encabezado: no se sabe el total
+        if (value === null || value === undefined || value === "") return "";
         const numero = Number(value) || 0;
         const redondeado = Math.round(numero);
         return redondeado.toLocaleString("es-CO", { useGrouping: "always" });

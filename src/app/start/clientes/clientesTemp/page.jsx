@@ -253,8 +253,9 @@ const ClientesTemp = () => {
     try {
       setErrorCarga(false);
       setErrorPedidos("");
+      // Pendientes + facturados (ruta propia: src/app/api/clientes/pedidos_todos)
       let response = await fetch(
-        `/api/clientes/pedidos/${encodeURIComponent(clienteT.CLIENTE)}/`,
+        `/api/clientes/pedidos_todos/?cliente=${encodeURIComponent(clienteT.CLIENTE)}`,
         { method: "GET", headers: { "Content-Type": "application/json" } },
       );
       if (response.status >= 500) {
