@@ -33,6 +33,7 @@ import UseImportoExcel from "@/app/hooks/useImportoExcel";
 import BotonExcel from "@/app/hooks/useExportoExcel";
 import SepararPedido from "@/app/components/pedidos/separarPedido";
 import Pendientes from "@/app/components/pedidos/pendiente";
+import AdicionalesPedido from "@/app/components/pedidos/AdicionalesPedido";
 import Disp from "@/app/components/pedidos/Disp";
 import Especial from "@/app/components/pedidos/Especial";
 import TablaPed from "@/app/components/pedidos/tablaPed";
@@ -446,6 +447,7 @@ export const PedidosC = () => {
     0: false,
     1: false,
     2: false,
+    3: false,
   });
 
   const [esEspecial, setEsEspecial] = useState(false);
@@ -1808,7 +1810,7 @@ export const PedidosC = () => {
   useEffect(() => {
     if (tabFromUrl) {
       const tabIndex = parseInt(tabFromUrl, 10);
-      if ([0, 1, 2].includes(tabIndex)) {
+      if ([0, 1, 2, 3].includes(tabIndex)) {
         setValue(tabIndex);
       }
     }
@@ -6384,6 +6386,19 @@ export const PedidosC = () => {
                     esRedireccionDesdeCrear
                   }
                 />
+                <Tab
+                  label={
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                      Adicionales
+                    </Box>
+                  }
+                  {...a11yProps(3)}
+                  disabled={
+                    cambiandoPestaña ||
+                    cargandoContenidoPestaña[value] ||
+                    esRedireccionDesdeCrear
+                  }
+                />
               </Tabs>
               {/* Siempre a la vista al editar: con el panel abierto, trae de
                   nuevo la lista de productos */}
@@ -6761,6 +6776,11 @@ export const PedidosC = () => {
                   }}
                 />
               </Paper>
+            </CustomTabPanel>
+
+            {/* Facturas, ruteros, guías y autorización de cartera del pedido */}
+            <CustomTabPanel value={value} index={3}>
+              <AdicionalesPedido pedidoId={clienteP?.PEDIDO} active={value === 3} />
             </CustomTabPanel>
           </Box>
 

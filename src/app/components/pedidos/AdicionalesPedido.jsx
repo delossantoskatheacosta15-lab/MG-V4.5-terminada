@@ -1,0 +1,278 @@
+"use client";
+
+// Pestaña "Adicionales" del pedido (como en el sistema viejo): facturas,
+// ruteros, guías y autorización de cartera. Los datos los arma
+// src/app/api/pedidos/adicionales/route.js.
+import React, { useCallback, useEffect, useState } from "react";
+import PropTypes from "prop-types";
+import { Box, Button, CircularProgress, Grid, Paper, Typography } from "@mui/material";
+import RefreshIcon from "@mui/icons-material/Refresh";
+import DataGrid from "@/app/components/tablas/DataGridRecordado";
+import { formatoDinero } from "@/app/utils/formatoDinero";
+
+const AUTORIZACION = { S: "APROBADO", F: "RETENIDO", N: "NO TIENE" };
+const SI_NO = { S: "SI", N: "NO" };
+
+// "2026-12-18T14:24:35" -> "18/12/2026 02:24 p. m."
+const fechaHora = (valor, conHora = true) => {
+  if (!valor) return "";
+  const fecha = new Date(valor);
+  if (Number.isNaN(fecha.getTime())) return String(valor);
+  return fecha.toLocaleString("es-CO", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    ...(conHora ? { hour: "2-digit", minute: "2-digit", hour12: true } : {}),
+  });
+};
+
+// "15:18:07" -> "03:18 p. m."
+const hora = (valor) => {
+  if (!valor) return "";
+  const fecha = new Date(`2000-01-01T${valor}`);
+  return Number.isNaN(fecha.getTime())
+    ? valor
+    : fecha.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", hour12: true });
+};
+
+const dinero = { type: "number", valueFormatter: (v) => formatoDinero(v) };
+
+const columnasFacturas = [
+  { field: "FACTURA", headerName: "FACTURA", width: 120 },
+  { field: "FECHA", headerName: "FECHA", width: 190, valueFormatter: (v) => fechaHora(v) },
+  { field: "LINEAS", headerName: "LÍNEAS", width: 90, type: "number" },
+  { field: "UNIDADES", headerName: "UNIDADES", width: 110, type: "number" },
+  { field: "SUBTOTAL", headerName: "SUBTOTAL", width: 130, ...dinero },
+  { field: "IVA", headerName: "IVA", width: 120, ...dinero },
+  { field: "TOTAL", headerName: "TOTAL", width: 130, ...dinero },
+  { field: "FACTURADO_POR", headerName: "FACTURADO POR", width: 170 },
+  {
+    field: "ANULADA",
+    headerName: "ANULADA",
+    width: 100,
+    renderCell: (p) =>
+      p.value ? (
+        <Box component="span" sx={{ color: "#c62828", fontWeight: "bold" }}>SI</Box>
+      ) : (
+        "NO"
+      ),
+  },
+];
+
+const columnasRuteros = [
+  { field: "RUTERO", headerName: "RUTERO", width: 110 },
+  { field: "FACTURA", headerName: "FACTURA", width: 120 },
+  { field: "FECHA", headerName: "FECHA", width: 130, valueFormatter: (v) => fechaHora(v, false) },
+  { field: "HORA", headerName: "HORA", width: 110 },
+  { field: "GUIA", headerName: "GUÍA", width: 120 },
+  { field: "TRANSPORTADOR", headerName: "TRANSPORTADOR", width: 240 },
+];
+
+const columnasGuias = [
+  { field: "GUIA", headerName: "GUÍA", width: 100 },
+  { field: "FECHA", headerName: "FECHA", width: 120, valueFormatter: (v) => fechaHora(v, false) },
+  { field: "HORA", headerName: "HORA", width: 110, valueFormatter: (v) => hora(v) },
+  { field: "TRANSPORTADOR", headerName: "TRANSPORTADOR", width: 240 },
+  { field: "FACTURAS", headerName: "FACTURAS", width: 130, valueGetter: (v) => (v || []).join(", ") },
+  {
+    field: "EMPAQUES",
+    headerName: "EMPAQUES",
+    width: 320,
+    valueGetter: (v) =>
+      (v || [])
+        .map((e) => `${e.CANTIDAD} ${e.DESCRIPCION}${e.KILOS ? ` (${e.KILOS} kg)` : ""}`)
+        .join(" · "),
+  },
+  { field: "DIGITADA_POR", headerName: "DIGITADA POR", width: 160 },
+  { field: "DIRECCION", headerName: "DIRECCIÓN", width: 240 },
+  { field: "NOTAS", headerName: "NOTAS", width: 240 },
+];
+
+function Tabla({ titulo, recordarComo, filas, columnas, idFila, vacio }) {
+  return (
+    <Paper elevation={3} sx={{ p: 2, boxShadow: 4 }}>
+      <Typography variant="subtitle1" sx={{ fontWeight: "bold", mb: 1 }}>
+        {titulo}
+      </Typography>
+      {filas.length ? (
+        <DataGrid
+          recordarComo={recordarComo}
+          density="compact"
+          rows={filas}
+          columns={columnas}
+          getRowId={idFila}
+          autoHeight
+          hideFooter={filas.length <= 10}
+          pageSizeOptions={[10, 25]}
+          initialState={{ pagination: { paginationModel: { pageSize: 10 } } }}
+          disableRowSelectionOnClick
+          sx={{ "& .MuiDataGrid-columnHeaderTitle": { fontWeight: "bold" } }}
+        />
+      ) : (
+        <Typography variant="body2" sx={{ color: "text.secondary" }}>
+          {vacio}
+        </Typography>
+      )}
+    </Paper>
+  );
+}
+
+function Dato({ etiqueta, valor, color }) {
+  return (
+    <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+      <Typography variant="caption" sx={{ color: "text.secondary", display: "block" }}>
+        {etiqueta}
+      </Typography>
+      <Typography variant="body2" sx={{ fontWeight: 600, color, wordBreak: "break-word" }}>
+        {valor || "—"}
+      </Typography>
+    </Grid>
+  );
+}
+
+const AdicionalesPedido = ({ pedidoId, active = false }) => {
+  const [datos, setDatos] = useState(null);
+  const [cargando, setCargando] = useState(false);
+  const [error, setError] = useState("");
+  const [cargadoPara, setCargadoPara] = useState("");
+
+  const cargar = useCallback(async () => {
+    if (!pedidoId) return;
+    setCargando(true);
+    setError("");
+    try {
+      const res = await fetch(
+        `/api/pedidos/adicionales/?pedido=${encodeURIComponent(pedidoId)}`,
+        { cache: "no-store" },
+      );
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || `Error HTTP ${res.status}`);
+      setDatos(json);
+      setCargadoPara(pedidoId);
+    } catch (e) {
+      setError(e.message || "No se pudieron cargar los adicionales");
+    } finally {
+      setCargando(false);
+    }
+  }, [pedidoId]);
+
+  // Se carga al abrir la pestaña (y de nuevo si cambia el pedido)
+  useEffect(() => {
+    if (active && pedidoId && cargadoPara !== pedidoId) cargar();
+  }, [active, pedidoId, cargadoPara, cargar]);
+
+  if (!pedidoId) {
+    return <Typography sx={{ p: 2 }}>Abra un pedido para ver sus adicionales.</Typography>;
+  }
+
+  if (cargando && !datos) {
+    return (
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 2, minHeight: 200 }}>
+        <CircularProgress size={32} />
+        <Typography sx={{ color: "#1976d2" }}>Cargando facturas, guías y cartera…</Typography>
+      </Box>
+    );
+  }
+
+  if (error && !datos) {
+    return (
+      <Box sx={{ p: 2, display: "flex", alignItems: "center", gap: 2 }}>
+        <Typography sx={{ color: "#d32f2f" }}>{error}</Typography>
+        <Button size="small" variant="outlined" onClick={cargar} startIcon={<RefreshIcon />}>
+          Reintentar
+        </Button>
+      </Box>
+    );
+  }
+
+  if (!datos) return null;
+
+  const { facturas = [], ruteros = [], guias = [], cartera = {}, faltaron = [] } = datos;
+  const autorizacion = AUTORIZACION[cartera.AUTORIZADO] || cartera.AUTORIZADO;
+  const colorAutorizacion =
+    cartera.AUTORIZADO === "S" ? "#2e7d32" : cartera.AUTORIZADO === "F" ? "#c62828" : undefined;
+
+  return (
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+      <Box sx={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 1 }}>
+        {faltaron.length > 0 && (
+          <Typography variant="body2" sx={{ color: "#d32f2f", mr: "auto" }}>
+            No respondió la consulta de {faltaron.join(", ")}; intente actualizar.
+          </Typography>
+        )}
+        <Button
+          size="small"
+          variant="outlined"
+          onClick={cargar}
+          disabled={cargando}
+          startIcon={cargando ? <CircularProgress size={14} /> : <RefreshIcon />}
+        >
+          Actualizar
+        </Button>
+      </Box>
+
+      <Tabla
+        titulo="Facturas del pedido"
+        recordarComo="adicionalesFacturas"
+        filas={facturas}
+        columnas={columnasFacturas}
+        idFila={(f) => f.FACTURA}
+        vacio="El pedido aún no tiene facturas."
+      />
+
+      <Tabla
+        titulo="Ruteros"
+        recordarComo="adicionalesRuteros"
+        filas={ruteros}
+        columnas={columnasRuteros}
+        idFila={(r) => `${r.FACTURA}-${r.RUTERO}`}
+        vacio="Sin ruteros registrados para las facturas del pedido."
+      />
+
+      <Tabla
+        titulo="Guías"
+        recordarComo="adicionalesGuias"
+        filas={guias}
+        columnas={columnasGuias}
+        idFila={(g) => g.GUIA}
+        vacio={
+          facturas.length
+            ? "Las facturas del pedido no están en ninguna guía."
+            : "Sin guías: el pedido aún no se ha facturado."
+        }
+      />
+
+      <Paper elevation={3} sx={{ p: 2, boxShadow: 4 }}>
+        <Typography variant="subtitle1" sx={{ fontWeight: "bold", mb: 1 }}>
+          Autorización de cartera
+        </Typography>
+        <Grid container spacing={2}>
+          <Dato etiqueta="Estado" valor={autorizacion} color={colorAutorizacion} />
+          <Dato etiqueta="Comentario de cartera" valor={cartera.COMENTARIO_CXC || cartera.COMENTARIO} />
+          <Dato etiqueta="Enviado a cartera por" valor={cartera.ENVIADO_POR} />
+          <Dato etiqueta="Autorizado por" valor={cartera.AUTORIZADO_POR} />
+          <Dato etiqueta="Fecha de autorización" valor={fechaHora(cartera.FECHA_AUTORIZACION)} />
+          {cartera.enSeguimiento && (
+            <>
+              <Dato etiqueta="Documentos vencidos" valor={SI_NO[cartera.DOC_VENCIDO] || cartera.DOC_VENCIDO} />
+              <Dato etiqueta="Límite de crédito" valor={SI_NO[cartera.LIM_CREDITO] || cartera.LIM_CREDITO} />
+              <Dato etiqueta="Moroso" valor={SI_NO[cartera.MOROSO] || cartera.MOROSO} />
+            </>
+          )}
+        </Grid>
+        {!cartera.enSeguimiento && (
+          <Typography variant="caption" sx={{ color: "text.secondary", display: "block", mt: 1 }}>
+            Quién autorizó y cuándo solo se conoce mientras el pedido está pendiente.
+          </Typography>
+        )}
+      </Paper>
+    </Box>
+  );
+};
+
+AdicionalesPedido.propTypes = {
+  pedidoId: PropTypes.string,
+  active: PropTypes.bool,
+};
+
+export default AdicionalesPedido;
