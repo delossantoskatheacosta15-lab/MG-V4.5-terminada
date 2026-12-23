@@ -25,7 +25,7 @@ const PANTALLAS = [
   "/start/productosMG/", "/start/ProductosBodega/", "/start/usuarios/",
   "/start/usuarios/registrar/", "/start/usuarios/actualizar/",
   "/start/Guias/Nueva_guia/", "/start/Guias/Consultar_guia/",
-  "/start/Guias/admin_emp/", "/start/Guias/admin_trans/",
+  "/start/Guias/admin_emp/", "/start/Guias/admin_trans/", "/start/Guias/Seguimiento_cedi/",
   "/start/InformesInexistente/ByArticulos/", "/start/InformesInexistente/ByEncabezado/",
   "/start/procesos/asignacionPedidos/", "/start/procesos/consultarGestion/",
   "/start/procesos/DetallePendientesFacturar/", "/start/procesos/recepcion/",

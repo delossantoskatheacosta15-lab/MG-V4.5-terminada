@@ -34,6 +34,7 @@ const TITULOS = [
   ["/start/Guias/Consultar_guia", "Consultar guía"],
   ["/start/Guias/admin_emp", "Empresas de guías"],
   ["/start/Guias/admin_trans", "Transportadoras"],
+  ["/start/Guias/Seguimiento_cedi", "Seguimiento CEDI"],
   ["/start/InformesInexistente/ByArticulos", "Inexistentes por artículo"],
   ["/start/InformesInexistente/ByEncabezado", "Inexistentes por pedido"],
   ["/start/procesos/recepcion", "Recepción"],

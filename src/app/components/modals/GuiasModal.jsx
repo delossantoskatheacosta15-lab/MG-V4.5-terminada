@@ -118,7 +118,8 @@ const GuiasModal = ({ open, onClose }) => {
         },
         {
           texto: "Digitar facturas para seguimiento CEDI",
-          completado: false,
+          completado: true,
+          accion: () => handleNavigation("/start/Guias/Seguimiento_cedi"),
         },
       ],
     },

@@ -42,6 +42,21 @@ export async function GET(request) {
 
     const data = await conCache(CLAVE, obtenerGestiones, { refrescar, frescoMs: FRESCO_MS });
 
+    // ?tipos=2,3,6&desde=2026-12-01 -> solo esos tipos de gestión desde esa
+    // fecha (lo usa Digitar facturas para seguimiento CEDI)
+    const tipos = searchParams.get("tipos");
+    if (!pedidoId && tipos) {
+      const buscados = new Set(tipos.split(",").map((t) => Number(t)).filter(Number.isFinite));
+      const desde = searchParams.get("desde") || "";
+      return respuestaJson(request,
+        data.filter(
+          (item) =>
+            buscados.has(Number(item.ID_TIPO_GESTION)) &&
+            (!desde || String(item.FECHA_GESTION ?? "") >= desde),
+        ),
+      );
+    }
+
     if (!pedidoId) return respuestaJson(request, data);
 
     const buscado = pedidoId.trim().toUpperCase();
