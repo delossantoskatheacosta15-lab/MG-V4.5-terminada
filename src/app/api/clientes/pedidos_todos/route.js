@@ -13,6 +13,7 @@
 import { Conexion } from "@/conexion";
 import { respuestaJson } from "@/lib/respuestaJson";
 import { conCache } from "@/lib/cacheBackend";
+import { facturasDelCliente } from "@/lib/facturasCliente";
 
 export const dynamic = "force-dynamic";
 
@@ -69,7 +70,7 @@ function conNombres(fila) {
 async function armarPedidos(cliente) {
   const [pendientes, facturas] = await Promise.all([
     pedirJson(`/clientes/pedidos/${encodeURIComponent(cliente)}`),
-    pedirJson(`/clientes/facturas/${encodeURIComponent(cliente)}`),
+    facturasDelCliente(cliente),
   ]);
   const listaPendientes = Array.isArray(pendientes.datos) ? pendientes.datos : [];
   const lineas = Array.isArray(facturas.datos) ? facturas.datos : [];

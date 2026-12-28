@@ -721,6 +721,24 @@ export default function GuiaDespachoModerna() {
     [buscarGuiaPorNumero, setBuscadorAbierto]
   );
 
+  // ?guia=123 (enlace desde la pestaña Adicionales del pedido): abre esa
+  // guía. Se espera a la lista de clientes (la guía muestra los datos del
+  // cliente), pero no más de 6 s.
+  const guiaDelEnlaceRef = useRef(false);
+  const [esperaClientesVencida, setEsperaClientesVencida] = useState(false);
+  useEffect(() => {
+    const espera = setTimeout(() => setEsperaClientesVencida(true), 6000);
+    return () => clearTimeout(espera);
+  }, []);
+  useEffect(() => {
+    if (guiaDelEnlaceRef.current) return;
+    const guia = new URLSearchParams(window.location.search).get("guia")?.trim();
+    if (!guia || !/^\d+$/.test(guia)) return;
+    if (!todosLosClientes?.length && !esperaClientesVencida) return;
+    guiaDelEnlaceRef.current = true;
+    handleSeleccionarGuia(guia);
+  }, [todosLosClientes, esperaClientesVencida, handleSeleccionarGuia]);
+
   // Función para abrir el buscador de clientes
   const handleAbrirBuscadorClientes = useCallback(() => {
     setBuscadorAbierto(true);

@@ -3,6 +3,11 @@
 // Pestaña "Adicionales" del pedido (como en el sistema viejo): facturas,
 // ruteros, guías y autorización de cartera. Los datos los arma
 // src/app/api/pedidos/adicionales/route.js.
+//
+// Pedido -> factura -> guía: el número de factura abre su remisión y el de
+// guía abre la guía en Consultar Guía. La guía de cada factura se busca solo
+// al hacer clic en "Ver guía" (api/pedidos/guia_factura), porque el backend
+// tiene que revisar las guías del cliente una por una.
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { Box, Button, CircularProgress, Grid, Link as MuiLink, Paper, Typography } from "@mui/material";
@@ -63,6 +68,27 @@ EnlaceFactura.propTypes = {
   cliente: PropTypes.string,
 };
 
+// Número de guía que abre la guía en Consultar Guía (otra pestaña).
+function EnlaceGuia({ guia }) {
+  if (!guia) return null;
+  return (
+    <MuiLink
+      href={`/start/Guias/Consultar_guia/?guia=${encodeURIComponent(guia)}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      underline="hover"
+      title="Abrir la guía"
+      sx={{ fontWeight: 500, whiteSpace: "nowrap" }}
+    >
+      {guia}
+    </MuiLink>
+  );
+}
+
+EnlaceGuia.propTypes = {
+  guia: PropTypes.string,
+};
+
 const columnaFactura = (cliente) => ({
   field: "FACTURA",
   headerName: "FACTURA",
@@ -70,8 +96,17 @@ const columnaFactura = (cliente) => ({
   renderCell: (p) => <EnlaceFactura factura={p.value} cliente={cliente} />,
 });
 
-const columnasFacturas = (cliente) => [
+// celdaGuia(fila): botón "Ver guía", "Buscando…" o la(s) guía(s) encontrada(s)
+const columnasFacturas = (cliente, celdaGuia) => [
   columnaFactura(cliente),
+  {
+    field: "GUIA",
+    headerName: "GUÍA",
+    width: 130,
+    sortable: false,
+    disableColumnMenu: true,
+    renderCell: (p) => celdaGuia(p.row),
+  },
   { field: "FECHA", headerName: "FECHA", width: 190, valueFormatter: (v) => fechaHora(v) },
   { field: "LINEAS", headerName: "LÍNEAS", width: 90, type: "number" },
   { field: "UNIDADES", headerName: "UNIDADES", width: 110, type: "number" },
@@ -97,12 +132,12 @@ const columnasRuteros = (cliente) => [
   columnaFactura(cliente),
   { field: "FECHA", headerName: "FECHA", width: 130, valueFormatter: (v) => fechaHora(v, false) },
   { field: "HORA", headerName: "HORA", width: 110 },
-  { field: "GUIA", headerName: "GUÍA", width: 120 },
+  { field: "GUIA", headerName: "GUÍA", width: 120, renderCell: (p) => <EnlaceGuia guia={p.value} /> },
   { field: "TRANSPORTADOR", headerName: "TRANSPORTADOR", width: 240 },
 ];
 
 const columnasGuias = (cliente) => [
-  { field: "GUIA", headerName: "GUÍA", width: 100 },
+  { field: "GUIA", headerName: "GUÍA", width: 100, renderCell: (p) => <EnlaceGuia guia={p.value} /> },
   { field: "FECHA", headerName: "FECHA", width: 120, valueFormatter: (v) => fechaHora(v, false) },
   { field: "HORA", headerName: "HORA", width: 110, valueFormatter: (v) => hora(v) },
   { field: "TRANSPORTADOR", headerName: "TRANSPORTADOR", width: 240 },
@@ -133,12 +168,15 @@ const columnasGuias = (cliente) => [
   { field: "NOTAS", headerName: "NOTAS", width: 240 },
 ];
 
-function Tabla({ titulo, recordarComo, filas, columnas, idFila, vacio }) {
+function Tabla({ titulo, recordarComo, filas, columnas, idFila, vacio, accion = null }) {
   return (
     <Paper elevation={3} sx={{ p: 2, boxShadow: 4 }}>
-      <Typography variant="subtitle1" sx={{ fontWeight: "bold", mb: 1 }}>
-        {titulo}
-      </Typography>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 1 }}>
+        <Typography variant="subtitle1" sx={{ fontWeight: "bold" }}>
+          {titulo}
+        </Typography>
+        {accion}
+      </Box>
       {filas.length ? (
         <DataGrid
           recordarComo={recordarComo}
@@ -180,14 +218,19 @@ const AdicionalesPedido = ({ pedidoId, active = false }) => {
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
   const [cargadoPara, setCargadoPara] = useState("");
+  // Guías buscadas con "Ver guía": "PEDIDO|FACTURA" -> { estado, guias, completas, error }
+  const [guiasDe, setGuiasDe] = useState({});
 
-  const cargar = useCallback(async () => {
+  // conActualizar: el botón Actualizar (vuelve a pedir todo al backend)
+  const cargar = useCallback(async (conActualizar = false) => {
     if (!pedidoId) return;
     setCargando(true);
     setError("");
+    if (conActualizar === true) setGuiasDe({});
     try {
       const res = await fetch(
-        `/api/pedidos/adicionales/?pedido=${encodeURIComponent(pedidoId)}`,
+        `/api/pedidos/adicionales/?pedido=${encodeURIComponent(pedidoId)}` +
+          (conActualizar === true ? "&refrescar=1" : ""),
         { cache: "no-store" },
       );
       const json = await res.json().catch(() => ({}));
@@ -207,13 +250,84 @@ const AdicionalesPedido = ({ pedidoId, active = false }) => {
   }, [active, pedidoId, cargadoPara, cargar]);
 
   const cliente = datos?.CLIENTE ? String(datos.CLIENTE) : "";
+  const pedidoNormal = String(pedidoId ?? "").trim().toUpperCase();
+  const claveGuia = useCallback((factura) => `${pedidoNormal}|${factura}`, [pedidoNormal]);
+
+  const verGuia = useCallback(
+    async (factura) => {
+      if (!cliente || !factura?.FACTURA) return;
+      const clave = claveGuia(factura.FACTURA);
+      setGuiasDe((prev) => ({ ...prev, [clave]: { estado: "cargando" } }));
+      try {
+        const params = new URLSearchParams({ cliente, factura: factura.FACTURA });
+        const dia = String(factura.FECHA ?? "").slice(0, 10);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dia)) params.set("desde", dia);
+        const res = await fetch(`/api/pedidos/guia_factura/?${params}`, { cache: "no-store" });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(json.error || `Error HTTP ${res.status}`);
+        setGuiasDe((prev) => ({
+          ...prev,
+          [clave]: { estado: "listo", guias: json.guias || [], completas: json.completas !== false },
+        }));
+      } catch (e) {
+        setGuiasDe((prev) => ({
+          ...prev,
+          [clave]: { estado: "error", error: e.message || "No se pudo buscar la guía" },
+        }));
+      }
+    },
+    [cliente, claveGuia],
+  );
+
+  const celdaGuia = useCallback(
+    (factura) => {
+      const g = guiasDe[claveGuia(factura.FACTURA)];
+      if (!g || g.estado === "error") {
+        return (
+          <Button
+            size="small"
+            variant="outlined"
+            color={g ? "error" : "primary"}
+            title={g?.error}
+            onClick={() => verGuia(factura)}
+            sx={{ py: 0, minWidth: 0, whiteSpace: "nowrap" }}
+          >
+            {g ? "Reintentar" : "Ver guía"}
+          </Button>
+        );
+      }
+      if (g.estado === "cargando") {
+        return (
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <CircularProgress size={14} />
+            <Typography variant="body2">Buscando…</Typography>
+          </Box>
+        );
+      }
+      if (!g.guias.length) {
+        return (
+          <Typography variant="body2" sx={{ color: "text.secondary" }}>
+            Sin guía
+          </Typography>
+        );
+      }
+      return g.guias.map((guia, i) => (
+        <React.Fragment key={guia.GUIA}>
+          {i > 0 && ", "}
+          <EnlaceGuia guia={guia.GUIA} />
+        </React.Fragment>
+      ));
+    },
+    [guiasDe, claveGuia, verGuia],
+  );
+
   const columnas = useMemo(
     () => ({
-      facturas: columnasFacturas(cliente),
+      facturas: columnasFacturas(cliente, celdaGuia),
       ruteros: columnasRuteros(cliente),
       guias: columnasGuias(cliente),
     }),
-    [cliente],
+    [cliente, celdaGuia],
   );
 
   if (!pedidoId) {
@@ -230,7 +344,7 @@ const AdicionalesPedido = ({ pedidoId, active = false }) => {
     return (
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 2, minHeight: 200 }}>
         <CircularProgress size={32} />
-        <Typography sx={{ color: "#1976d2" }}>Cargando facturas, guías y cartera…</Typography>
+        <Typography sx={{ color: "#1976d2" }}>Cargando facturas y cartera…</Typography>
       </Box>
     );
   }
@@ -239,7 +353,7 @@ const AdicionalesPedido = ({ pedidoId, active = false }) => {
     return (
       <Box sx={{ p: 2, display: "flex", alignItems: "center", gap: 2 }}>
         <Typography sx={{ color: "#d32f2f" }}>{error}</Typography>
-        <Button size="small" variant="outlined" onClick={cargar} startIcon={<RefreshIcon />}>
+        <Button size="small" variant="outlined" onClick={() => cargar()} startIcon={<RefreshIcon />}>
           Reintentar
         </Button>
       </Box>
@@ -248,7 +362,27 @@ const AdicionalesPedido = ({ pedidoId, active = false }) => {
 
   if (!datosDelPedido) return null;
 
-  const { facturas = [], ruteros = [], guias = [], cartera = {}, faltaron = [] } = datosDelPedido;
+  const { facturas = [], ruteros = [], cartera = {}, faltaron = [] } = datosDelPedido;
+
+  // Guías ya buscadas de las facturas de este pedido (sin repetir)
+  const buscadas = facturas.map((f) => ({ f, g: guiasDe[claveGuia(f.FACTURA)] }));
+  const guias = [];
+  for (const { g } of buscadas) {
+    for (const guia of g?.guias || []) if (!guias.some((x) => x.GUIA === guia.GUIA)) guias.push(guia);
+  }
+  const sinBuscar = buscadas.filter(({ g }) => !g || g.estado === "error").map(({ f }) => f);
+  const buscando = buscadas.some(({ g }) => g?.estado === "cargando");
+  const sinGuia = buscadas.filter(({ g }) => g?.estado === "listo" && !g.guias.length);
+  const mensajeGuias = !facturas.length
+    ? "Sin guías: el pedido aún no se ha facturado."
+    : buscando
+      ? "Buscando la guía…"
+      : sinGuia.length && !sinBuscar.length
+        ? `No se encontró guía para ${sinGuia.map(({ f }) => f.FACTURA).join(", ")}` +
+          (sinGuia.some(({ g }) => !g.completas)
+            ? " (puede estar en una guía más vieja que las últimas 100 del cliente)."
+            : ".")
+        : "Haga clic en «Ver guía» de una factura para buscar su guía.";
   const autorizacion = AUTORIZACION[cartera.AUTORIZADO] || cartera.AUTORIZADO;
   const colorAutorizacion =
     cartera.AUTORIZADO === "S" ? "#2e7d32" : cartera.AUTORIZADO === "F" ? "#c62828" : undefined;
@@ -264,7 +398,7 @@ const AdicionalesPedido = ({ pedidoId, active = false }) => {
         <Button
           size="small"
           variant="outlined"
-          onClick={cargar}
+          onClick={() => cargar(true)}
           disabled={cargando}
           startIcon={cargando ? <CircularProgress size={14} /> : <RefreshIcon />}
         >
@@ -296,10 +430,13 @@ const AdicionalesPedido = ({ pedidoId, active = false }) => {
         filas={guias}
         columnas={columnas.guias}
         idFila={(g) => g.GUIA}
-        vacio={
-          facturas.length
-            ? "Las facturas del pedido no aparecen en las últimas 100 guías del cliente."
-            : "Sin guías: el pedido aún no se ha facturado."
+        vacio={mensajeGuias}
+        accion={
+          sinBuscar.length > 1 && !buscando ? (
+            <Button size="small" variant="outlined" onClick={() => sinBuscar.forEach((f) => verGuia(f))}>
+              Ver guías de todas las facturas
+            </Button>
+          ) : null
         }
       />
 
