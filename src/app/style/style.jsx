@@ -69,6 +69,26 @@ const baseTheme = createTheme({
     },
   },
   components: {
+    // Tablas: al ordenar por una columna aparece la flechita junto al título.
+    // Se hace más angosta (y la columna ordenada usa menos margen) para que
+    // el título no se corte en las columnas angostas.
+    MuiDataGrid: {
+      styleOverrides: {
+        root: {
+          "& .MuiDataGrid-columnHeader--sorted": { paddingLeft: 4, paddingRight: 4 },
+          "& .MuiDataGrid-columnHeader--sorted .MuiDataGrid-iconButtonContainer": {
+            marginLeft: 0,
+          },
+          "& .MuiDataGrid-columnHeader--sorted .MuiDataGrid-sortButton": {
+            padding: 0,
+            width: 16,
+            height: 16,
+            marginLeft: 1,
+          },
+          "& .MuiDataGrid-columnHeader--sorted .MuiDataGrid-sortIcon": { fontSize: 16 },
+        },
+      },
+    },
     // Botones rellenos: planos, redondeados y sin mayúsculas. Lo principal va
     // en verde fuerte; PDF, cerrar y anular en rojo clarito; el resto en gris oscuro
     MuiButton: {

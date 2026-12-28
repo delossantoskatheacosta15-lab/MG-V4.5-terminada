@@ -48,6 +48,17 @@ const medida = (valor, elegir) => {
 
 const CLASE_LARGA = "celda-larga";
 
+// Ancho mínimo para que el título se vea completo (letras en negrilla de
+// ~9,5 px), con los márgenes, el botón ⋮ del menú (28 px) y la flechita que
+// sale al ordenar (16 px, ver MuiDataGrid en src/app/style/style.jsx).
+const anchoTitulo = (col) =>
+  Math.ceil(
+    String(col.headerName ?? "").length * 9.5 +
+      12 +
+      (col.disableColumnMenu ? 0 : 28) +
+      (col.sortable === false ? 0 : 18),
+  );
+
 const conClase = (cellClassName, extra) => {
   if (!extra) return cellClassName;
   if (typeof cellClassName === "function") {
@@ -65,8 +76,7 @@ export const columnasAjustables = (columnas = []) =>
     return {
       ...resto,
       width: ancho,
-      // Mínimo según el largo del título, para que nunca se corte
-      minWidth: esLarga ? 140 : Math.max(40, 32 + String(col.headerName ?? "").length * 9),
+      minWidth: Math.max(esLarga ? 140 : 50, anchoTitulo(col)),
       cellClassName: conClase(col.cellClassName, esLarga ? CLASE_LARGA : ""),
     };
   });

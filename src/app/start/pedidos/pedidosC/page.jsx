@@ -4777,7 +4777,7 @@ export const PedidosC = () => {
     {
       field: "AFACT",
       headerName: "A FACT",
-      width: 75,
+      width: 79,
       description: "Cantidad a facturar",
       disableColumnMenu: true,
       type: "number",
@@ -4793,7 +4793,7 @@ export const PedidosC = () => {
     {
       field: "CDesp",
       headerName: "C. DESP",
-      width: 80,
+      width: 84,
       description: "Cantidad despachada",
       disableColumnMenu: true,
       type: "number",
@@ -4866,7 +4866,7 @@ export const PedidosC = () => {
     {
       field: "PORC_DCTO",
       headerName: "DESC",
-      width: 65,
+      width: 69,
       description: "Porcentaje de descuento",
       disableColumnMenu: true,
       valueFormatter: (value) => {
