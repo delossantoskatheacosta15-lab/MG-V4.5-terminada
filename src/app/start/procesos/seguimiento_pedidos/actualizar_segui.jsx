@@ -12,7 +12,6 @@ import {
   Tooltip,
 } from "@mui/material";
 import Swal from "sweetalert2";
-import { Conexion } from "@/conexion";
 import { useAuth } from "@/context/authContext";
 import CloseIcon from "@mui/icons-material/Close";
 import SaveIcon from "@mui/icons-material/Save";
@@ -117,9 +116,9 @@ export default function ActualizarSeguimiento({
     setGuardando(true);
 
     try {
-      const url = `${Conexion.url}/pedidos_gestion/editar/${
-        pedido.id ?? pedido.ID
-      }`;
+      // Por la app: así la lista que guarda en memoria queda al día sin
+      // volver a bajarla completa (ver src/app/api/asignaciones/route.js)
+      const url = `/api/asignaciones/?id=${encodeURIComponent(pedido.id ?? pedido.ID)}`;
       const bodyData = {
         PEDIDO: pedido.PEDIDO || pedido.pedido || "",
         FECHA_GESTION: new Date().toISOString(),

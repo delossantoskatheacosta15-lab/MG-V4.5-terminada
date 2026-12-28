@@ -100,7 +100,8 @@ export default function SeguimientoPedidos() {
   }, []);
 
   // 🔍 Buscar pedido
-  // refrescar === true: ignora el caché (después de editar)
+  // refrescar === true: ignora el caché del servidor (ya no hace falta después
+  // de editar: el servidor le aplica el cambio a su copia)
   const buscarPedido = async (refrescar = false) => {
     if (!autorizado) {
       Swal.fire(
@@ -562,7 +563,7 @@ export default function SeguimientoPedidos() {
           empleados={empleados}
           onUpdated={() => {
             setAbrirModal(false);
-            buscarPedido(true);
+            buscarPedido(); // la copia del servidor ya tiene el cambio
           }}
           onClose={() => setAbrirModal(false)}
           autoOpen

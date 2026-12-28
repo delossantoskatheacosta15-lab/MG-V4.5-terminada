@@ -23,6 +23,7 @@ import ActualizarAsignacion from "./actualizar_consulta";
 import CloseIcon from "@mui/icons-material/Close";
 import GuiasModal from "@/app/components/modals/GuiasModal";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
+import { filtrarPorPalabras } from "@/lib/busquedaFilas";
 
 function ConsultarGestion() {
   const [cargando, setCargando] = useState(true);
@@ -96,27 +97,10 @@ function ConsultarGestion() {
 
   // El conjunto puede contener muchas gestiones; el filtrado se calcula solo
   // cuando cambia la búsqueda aplicada o se recargan los datos.
-  const pedidosFiltrados = useMemo(() => {
-    const quitarTildes = (texto) =>
-      texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    const palabras = quitarTildes(busquedaAplicada.toLowerCase())
-      .split(/\s+/)
-      .filter(Boolean);
-
-    if (palabras.length === 0) return pedidosAsignados;
-
-    return pedidosAsignados.filter((pedido) => {
-      const texto = quitarTildes(
-        Object.values(pedido)
-          .filter(
-            (v) => v != null && (typeof v === "string" || typeof v === "number")
-          )
-          .map((v) => v.toString().toLowerCase())
-          .join(" ")
-      );
-      return palabras.every((palabra) => texto.includes(palabra));
-    });
-  }, [busquedaAplicada, pedidosAsignados]);
+  const pedidosFiltrados = useMemo(
+    () => filtrarPorPalabras(pedidosAsignados, busquedaAplicada),
+    [busquedaAplicada, pedidosAsignados]
+  );
 
   // 📅 Formateo fecha
   const fDate = (value) => {
@@ -214,7 +198,8 @@ function ConsultarGestion() {
 
   // 🟢 Al actualizar, recargar tabla y enfocar búsqueda
   const handleUpdated = async (pedidoActualizado) => {
-    await fetchAsignaciones(true); // recarga toda la data (sin caché)
+    // La copia del servidor ya tiene el cambio: no hay que bajarla de nuevo
+    await fetchAsignaciones();
     setBusqueda(pedidoActualizado.PEDIDO || pedidoActualizado.pedido || "");
     setAutoOpen(false);
     setTimeout(() => {

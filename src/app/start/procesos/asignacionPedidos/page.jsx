@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/authContext";
 import Grid2 from "@mui/material/Grid";
@@ -25,6 +25,7 @@ import Swal from "sweetalert2";
 import Banner from "@/app/components/banner/Banner";
 import ActualizarAsignacion from "./actualizar_asignacion";
 import GuiasModal from "@/app/components/modals/GuiasModal";
+import { filtrarPorPalabras } from "@/lib/busquedaFilas";
 
 function AsignacionesNoRowsOverlay({ cargando, errorCarga }) {
   if (cargando) {
@@ -141,17 +142,27 @@ function AsignacionPedidos() {
     return () => controller.abort();
   }, []);
 
-  const gestionMap = (Array.isArray(tiposGestion) ? tiposGestion : []).reduce((acc, g) => {
-    acc[g.ID] = g.GESTION;
-    return acc;
-  }, {});
+  const gestionMap = useMemo(
+    () =>
+      (Array.isArray(tiposGestion) ? tiposGestion : []).reduce((acc, g) => {
+        acc[g.ID] = g.GESTION;
+        return acc;
+      }, {}),
+    [tiposGestion]
+  );
+
+  const empleadoPorCedula = useMemo(
+    () => new Map((Array.isArray(empleados) ? empleados : []).map((e) => [e.CEDULA, e])),
+    [empleados]
+  );
 
   // 🔹 Recarga de asignaciones
   const fetchAsignaciones = async (signal, refrescar = false) => {
     try {
       setCargando(true);
       const res = await fetch(
-        refrescar === true ? "/api/asignaciones?refrescar=1" : "/api/asignaciones",
+        // Solo las de Asignación (tipo 1)
+        refrescar === true ? "/api/asignaciones?tipos=1&refrescar=1" : "/api/asignaciones?tipos=1",
         { signal }
       );
       if (!res.ok) throw new Error("Error en respuesta del servidor");
@@ -194,33 +205,9 @@ function AsignacionPedidos() {
     if (!cargando && busquedaRef.current) busquedaRef.current.focus();
   }, [cargando]);
 
-  const quitarTildes = (texto) =>
-    texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
-  // 🔹 Filtrado por búsqueda
+  // 🔹 Filtrado por búsqueda (el texto de cada fila se arma una sola vez)
   useEffect(() => {
-    const palabras = quitarTildes(busqueda.toLowerCase())
-      .split(" ")
-      .filter(Boolean);
-
-    if (palabras.length === 0) {
-      setPedidosFiltrados(pedidosAsignados);
-      return;
-    }
-
-    const resultados = pedidosAsignados.filter((pedido) => {
-      const texto = quitarTildes(
-        Object.values(pedido)
-          .filter(
-            (v) => v != null && (typeof v === "string" || typeof v === "number")
-          )
-          .map((v) => v.toString().toLowerCase())
-          .join(" ")
-      );
-      return palabras.every((palabra) => texto.includes(palabra));
-    });
-
-    setPedidosFiltrados(resultados);
+    setPedidosFiltrados(filtrarPorPalabras(pedidosAsignados, busqueda));
   }, [busqueda, pedidosAsignados]);
 
   // 🔹 Validaciones antes de asignar pedido
@@ -429,17 +416,22 @@ function AsignacionPedidos() {
     },
   ];
 
-  const rows = pedidosFiltrados.map((item, index) => {
-    const empleadoObj = empleados.find((e) => e.CEDULA === item.ID_EMPLEADO);
-    return {
-      id: item.ID ?? `temp-${index}`,
-      fechaGestion: item.FECHA_GESTION ?? "-",
-      pedido: item.PEDIDO ?? "-",
-      gestion: gestionMap[item.ID_TIPO_GESTION] ?? "-",
-      responsable: empleadoObj?.NOMBRE ?? "-",
-      ...item,
-    };
-  });
+  // Las filas solo se rearman cuando cambian los datos (no en cada tecla o clic).
+  const rows = useMemo(
+    () =>
+      pedidosFiltrados.map((item, index) => {
+        const empleadoObj = empleadoPorCedula.get(item.ID_EMPLEADO);
+        return {
+          id: item.ID ?? `temp-${index}`,
+          fechaGestion: item.FECHA_GESTION ?? "-",
+          pedido: item.PEDIDO ?? "-",
+          gestion: gestionMap[item.ID_TIPO_GESTION] ?? "-",
+          responsable: empleadoObj?.NOMBRE ?? "-",
+          ...item,
+        };
+      }),
+    [pedidosFiltrados, empleadoPorCedula, gestionMap]
+  );
 
   return (
     <>
@@ -650,7 +642,8 @@ function AsignacionPedidos() {
           empleados={empleados}
           onUpdated={async (pedidoActualizado) => {
             setAbrirModal(false);
-            await fetchAsignaciones(undefined, true);
+            // La copia del servidor ya tiene el cambio: no hay que bajarla de nuevo
+            await fetchAsignaciones();
 
             // 🧠 Aplica búsqueda automática del pedido actualizado
             if (pedidoActualizado?.PEDIDO) {

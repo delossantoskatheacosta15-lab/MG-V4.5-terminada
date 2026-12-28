@@ -26,6 +26,7 @@ import ActualizarEntrega from "@/app/start/procesos/recepcion/actualizarEntrega"
 import GuiasModal from "@/app/components/modals/GuiasModal";
 import CloseIcon from "@mui/icons-material/Close";
 import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
+import { filtrarPorPalabras } from "@/lib/busquedaFilas";
 
 // Aviso visible mientras se cargan los pedidos recibidos
 function RecepcionCargando() {
@@ -110,7 +111,8 @@ function RecepcionPedidos() {
         fetch("/api/pedidos", { signal }),
         fetch("/api/tipos_gestion", { signal }),
         fetch(
-          refrescar === true ? "/api/asignaciones?refrescar=1" : "/api/asignaciones",
+          // Solo las de Recepción (tipo 5): menos de la mitad de las gestiones
+          refrescar === true ? "/api/asignaciones?tipos=5&refrescar=1" : "/api/asignaciones?tipos=5",
           { signal }
         ),
       ]);
@@ -145,23 +147,11 @@ function RecepcionPedidos() {
   }, []);
 
   // 3. Lógica de Filtrado (MEMORIZADA - Reemplaza el useEffect de búsqueda)
-  const quitarTildes = (texto) =>
-    texto ? texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : "";
-
-  const pedidosFiltrados = useMemo(() => {
-    const palabras = quitarTildes(busqueda.toLowerCase()).split(" ").filter(Boolean);
-    if (palabras.length === 0) return pedidosAsignados;
-
-    return pedidosAsignados.filter((p) => {
-      const contenido = quitarTildes(
-        Object.values(p)
-          .filter((v) => v != null && (typeof v === "string" || typeof v === "number"))
-          .map((v) => v.toString().toLowerCase())
-          .join(" ")
-      );
-      return palabras.every((palabra) => contenido.includes(palabra));
-    });
-  }, [busqueda, pedidosAsignados]);
+  // El texto de búsqueda de cada fila se arma una sola vez (busquedaFilas).
+  const pedidosFiltrados = useMemo(
+    () => filtrarPorPalabras(pedidosAsignados, busqueda),
+    [busqueda, pedidosAsignados]
+  );
 
   // 4. Mapeo de Gestiones (MEMORIZADO)
   const gestionMap = useMemo(() => {
@@ -172,9 +162,14 @@ function RecepcionPedidos() {
   }, [tiposGestion]);
 
   // 5. Preparación de Filas (MEMORIZADO)
+  const empleadoPorCedula = useMemo(
+    () => new Map(empleados.map((e) => [e.CEDULA, e])),
+    [empleados]
+  );
+
   const rows = useMemo(() => {
     return pedidosFiltrados.map((item, index) => {
-      const emp = empleados.find((e) => e.CEDULA === item.ID_EMPLEADO);
+      const emp = empleadoPorCedula.get(item.ID_EMPLEADO);
       return {
         id: item.ID ?? `temp-${index}`,
         fechaGestion: item.FECHA_GESTION ?? "-",
@@ -183,7 +178,7 @@ function RecepcionPedidos() {
         entregado: emp?.NOMBRE ?? "-",
       };
     });
-  }, [pedidosFiltrados, empleados, gestionMap]);
+  }, [pedidosFiltrados, empleadoPorCedula, gestionMap]);
 
   // --- Funciones de Formato y Validación ---
   const fDate = (value) => {
@@ -391,7 +386,7 @@ function RecepcionPedidos() {
         <ActualizarEntrega
           pedido={pedidoSeleccionado}
           empleados={empleados}
-          onUpdated={() => { setAbrirModal(false); fetchData(undefined, true); }}
+          onUpdated={() => { setAbrirModal(false); fetchData(); }}
           autoOpen={true}
         />
       )}

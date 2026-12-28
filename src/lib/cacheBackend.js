@@ -101,6 +101,23 @@ export function invalidarCache(clave) {
 }
 
 /**
+ * Cambia los datos guardados sin volver a pedirlos al backend (p. ej. agregar
+ * la gestión que se acaba de crear, en vez de bajar otra vez la lista
+ * completa). `cambiar` recibe los datos y debe devolver un objeto NUEVO (las
+ * respuestas se guardan ya convertidas a texto por objeto, ver respuestaJson).
+ * Si había una consulta en curso, su resultado se descarta: pudo salir del
+ * backend antes del cambio. Devuelve false si no había datos guardados.
+ */
+export function actualizarCache(clave, cambiar) {
+  const entrada = leer(clave);
+  if (entrada.datos === undefined) return false;
+  entrada.version += 1;
+  entrada.enCurso = undefined;
+  entrada.datos = cambiar(entrada.datos);
+  return true;
+}
+
+/**
  * Vuelve a pedir los datos cada cierto tiempo para que nadie encuentre la copia
  * vencida. La copia anterior se sigue entregando mientras llega la nueva (y se
  * conserva si la consulta falla).
