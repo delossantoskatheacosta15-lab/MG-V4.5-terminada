@@ -668,26 +668,26 @@ const Factura = () => {
 
       pdf.text(`TOTAL ITEMS: ${productos.length}`, totalLabelX, y + 15);
 
-      pdf.text(
-        `SubTotal:    ${Math.round(
-          totales.totalMercaderia || 0
-        ).toLocaleString("es-CO", { useGrouping: "always" })}`,
-        rightSectionX + 10,
-        y + 15
-      );
-
+      // Etiquetas a la izquierda y valores alineados a la derecha del cuadro,
+      // uno debajo del otro (con espacios no cuadraban: la letra Sora no
+      // tiene todas las letras del mismo ancho).
       // El descuento no va aquí: el SubTotal ya lo tiene restado (el de cada
       // producto sale en %DTO), así SubTotal + IVA = TOTAL
-      pdf.text(
-        `IVA:                ${totales.impuesto || "0"}`,
-        rightSectionX + 10,
-        y + 30
+      const etiquetaX = rightSectionX + 10;
+      const valorX = rightSectionX + 125 - 8;
+      const filaTotal = (etiqueta, valor, filaY) => {
+        pdf.text(etiqueta, etiquetaX, filaY);
+        pdf.text(String(valor), valorX, filaY, { align: "right" });
+      };
+      filaTotal(
+        "SubTotal:",
+        Math.round(totales.totalMercaderia || 0).toLocaleString("es-CO", { useGrouping: "always" }),
+        y + 15
       );
-      pdf.text(
-        `TOTAL:         ${totales.totalConImpuesto || "0"}`,
-        rightSectionX + 10,
-        y + 45
-      );
+      filaTotal("IVA:", totales.impuesto || "0", y + 30);
+      pdf.setFontSize(10);
+      filaTotal("TOTAL:", totales.totalConImpuesto || "0", y + 46);
+      pdf.setFontSize(8);
 
       pdf.setFontSize(9);
       pdf.text(
