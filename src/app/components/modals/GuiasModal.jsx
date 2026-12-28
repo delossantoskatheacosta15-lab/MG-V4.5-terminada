@@ -48,7 +48,9 @@ const GuiasModal = ({ open, onClose }) => {
         {
           texto:
             "RESUMEN pedidos DIGITADOS por vendedor PENDIENTES POR FACTURAR",
-          completado: false,
+          completado: true,
+          accion: () =>
+            handleNavigation("/start/procesos/ResumenPendientesFacturar"),
         },
         {
           texto:

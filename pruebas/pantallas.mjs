@@ -28,7 +28,7 @@ const PANTALLAS = [
   "/start/Guias/admin_emp/", "/start/Guias/admin_trans/", "/start/Guias/Seguimiento_cedi/",
   "/start/InformesInexistente/ByArticulos/", "/start/InformesInexistente/ByEncabezado/",
   "/start/procesos/asignacionPedidos/", "/start/procesos/consultarGestion/",
-  "/start/procesos/DetallePendientesFacturar/", "/start/procesos/recepcion/",
+  "/start/procesos/DetallePendientesFacturar/", "/start/procesos/ResumenPendientesFacturar/", "/start/procesos/recepcion/",
   "/start/procesos/seguimiento_pedidos/", "/accesoInvitados/menuInvitados/",
   "/accesoInvitados/ingresos/", "/accesoInvitados/productos/",
   "/accesoInvitados/asignaciones/",

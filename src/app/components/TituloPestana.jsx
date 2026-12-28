@@ -42,6 +42,7 @@ const TITULOS = [
   ["/start/procesos/consultarGestion", "Consultar gestión"],
   ["/start/procesos/seguimiento_pedidos", "Seguimiento de pedidos"],
   ["/start/procesos/DetallePendientesFacturar", "Pendientes por facturar"],
+  ["/start/procesos/ResumenPendientesFacturar", "Resumen por vendedor"],
   ["/start", "Inicio"],
   ["/accesoInvitados/menuInvitados", "Invitados"],
   ["/accesoInvitados/ingresos", "Ingresos"],
