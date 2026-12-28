@@ -50,19 +50,25 @@ export function Copyright(props) {
   );
 }
 
+const CLAVE_MALA = "No se pudo iniciar sesión. Verifica tus credenciales.";
+const SIN_CONEXION = "No hay conexión con el servidor. Intenta de nuevo en un momento.";
+
 const Iniciar = async (usuario, clave) => {
   //const response = await fetch(Conexion.url + `/usuarios/listar/${usuario}/${clave}`, {
-  const response = await fetch(`/api/usuarios/listar/${usuario}/${clave}`, {
+  // Codificados: una clave con / ? # % o espacios rompería la dirección
+  const ruta = `${encodeURIComponent(usuario)}/${encodeURIComponent(clave)}`;
+  const response = await fetch(`/api/usuarios/listar/${ruta}`, {
     method: "GET",
     headers: { "Content-Type": "application/json" },
   });
 
   if (!response.ok) {
-    if (response.status === 404) {
-      return { error: { detail: "Credenciales incorrectas" } };
-    } else {
-      return { error: { detail: "Error desconocido" } };
+    // Con usuario o clave equivocados el servidor responde 404 o 500; 502-504
+    // es que la app no pudo hablar con el servidor
+    if (response.status >= 502 && response.status <= 504) {
+      return { error: { detail: SIN_CONEXION } };
     }
+    return { error: { detail: CLAVE_MALA } };
   }
   return response.json();
 };
@@ -74,6 +80,7 @@ function Login() {
   const [clave, setClave] = useState("");
   const [open, setOpen] = useState(false);
   const [openE, setOpenE] = useState(false);
+  const [mensajeError, setMensajeError] = useState(CLAVE_MALA);
   const [error, setError] = useState(false);
   const [usuario, setUsuario] = useState("");
 
@@ -81,6 +88,7 @@ function Login() {
     e.preventDefault();
 
     if (!usuario || !clave) {
+      setMensajeError(CLAVE_MALA);
       setError(true);
       setOpenE(true);
       return;
@@ -89,6 +97,7 @@ function Login() {
     try {
       const resultado = await Iniciar(usuario, clave);
       if (resultado.error) {
+        setMensajeError(resultado.error.detail || CLAVE_MALA);
         setError(true);
         setOpenE(true);
       } else {
@@ -98,6 +107,7 @@ function Login() {
         setOpen(true);
       }
     } catch (error) {
+      setMensajeError(SIN_CONEXION);
       setError(true);
       setOpenE(true);
       // El fallo de red ya se muestra en el formulario; console.error provoca
@@ -279,7 +289,7 @@ function Login() {
             severity="error"
             sx={{ width: "100%" }}
           >
-            {"No se pudo iniciar sesión. Verifica tus credenciales."}
+            {mensajeError}
           </Alert>
         </Snackbar>
       ) : (

@@ -16,6 +16,19 @@ const AuthContext = createContext({
   logout: () => {},
 });
 
+// La sesión se guarda en una cookie y en el navegador: nunca con la clave del
+// usuario (el servidor la devuelve al iniciar sesión, y la app no la necesita).
+const CAMPOS_SECRETOS = ["PER_Clave", "CLAVE", "clave", "password", "PASSWORD"];
+const sinClave = (datos) => {
+  if (Array.isArray(datos)) return datos.map(sinClave);
+  if (!datos || typeof datos !== "object") return datos;
+  const limpio = { ...datos };
+  for (const campo of CAMPOS_SECRETOS) delete limpio[campo];
+  if (limpio.user && typeof limpio.user === "object") limpio.user = sinClave(limpio.user);
+  return limpio;
+};
+const tieneClave = (datos) => JSON.stringify(sinClave(datos)) !== JSON.stringify(datos);
+
 export const AuthProvider = ({ children }) => {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
@@ -26,9 +39,10 @@ export const AuthProvider = ({ children }) => {
   const [caja, setCaja] = useState({});
 
   const login = useCallback(function (authTokens) {
-    Cookies.set("authTokens", JSON.stringify(authTokens));
-    localStorage.setItem("auth", JSON.stringify(authTokens));
-    setAuth(authTokens);
+    const sesion = sinClave(authTokens);
+    Cookies.set("authTokens", JSON.stringify(sesion));
+    localStorage.setItem("auth", JSON.stringify(sesion));
+    setAuth(sesion);
   }, []);
 
   const logout = useCallback(
@@ -62,6 +76,12 @@ export const AuthProvider = ({ children }) => {
     }
 
     if (authRestaurada) {
+      // Sesiones guardadas antes de este cambio: se les quita la clave
+      if (tieneClave(authRestaurada)) {
+        authRestaurada = sinClave(authRestaurada);
+        localStorage.setItem("auth", JSON.stringify(authRestaurada));
+        Cookies.set("authTokens", JSON.stringify(authRestaurada));
+      }
       setAuth(authRestaurada);
     } else if (storedAuth || cookieAuth) {
       localStorage.removeItem("auth");
