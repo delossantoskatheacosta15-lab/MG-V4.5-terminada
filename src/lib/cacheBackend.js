@@ -106,13 +106,17 @@ export function invalidarCache(clave) {
  * completa). `cambiar` recibe los datos y debe devolver un objeto NUEVO (las
  * respuestas se guardan ya convertidas a texto por objeto, ver respuestaJson).
  * Si había una consulta en curso, su resultado se descarta: pudo salir del
- * backend antes del cambio. Devuelve false si no había datos guardados.
+ * backend antes del cambio. Con conservarConsulta: true se conserva (quien
+ * llama se encarga de aplicarle el cambio al resultado, ver gestionesCedi).
+ * Devuelve false si no había datos guardados.
  */
-export function actualizarCache(clave, cambiar) {
+export function actualizarCache(clave, cambiar, { conservarConsulta = false } = {}) {
   const entrada = leer(clave);
   if (entrada.datos === undefined) return false;
-  entrada.version += 1;
-  entrada.enCurso = undefined;
+  if (!conservarConsulta) {
+    entrada.version += 1;
+    entrada.enCurso = undefined;
+  }
   entrada.datos = cambiar(entrada.datos);
   return true;
 }
@@ -123,14 +127,19 @@ export function actualizarCache(clave, cambiar) {
  * conserva si la consulta falla).
  *
  * usadoHaceMenosDe: si nadie ha pedido estos datos en ese tiempo, no se molesta
- * al backend. La ruta debe llamar a esta función en cada lectura.
+ * al backend (salvo que tambienSi() diga que sí, p. ej. en horario de trabajo).
+ * La ruta debe llamar a esta función en cada lectura.
  */
-export function mantenerCaliente(clave, obtener, { cadaMs, usadoHaceMenosDe = Infinity }) {
+export function mantenerCaliente(
+  clave,
+  obtener,
+  { cadaMs, usadoHaceMenosDe = Infinity, tambienSi = () => false },
+) {
   const entrada = leer(clave);
   entrada.ultimoUso = Date.now();
   if (entrada.temporizador) return;
   entrada.temporizador = setInterval(() => {
-    if (Date.now() - entrada.ultimoUso > usadoHaceMenosDe) return;
+    if (Date.now() - entrada.ultimoUso > usadoHaceMenosDe && !tambienSi()) return;
     consultar(clave, obtener).catch(() => {});
   }, cadaMs);
   entrada.temporizador.unref?.();

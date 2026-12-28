@@ -1,30 +1,15 @@
 // app/api/asignaciones/route.js
 import { Conexion } from "@/conexion";
 import { respuestaJson } from "@/lib/respuestaJson";
-import { actualizarCache, conCache, invalidarCache, mantenerCaliente } from "@/lib/cacheBackend";
+import { invalidarCache } from "@/lib/cacheBackend";
+import { CLAVE_GESTIONES, leerGestiones, registrarGestion } from "@/lib/gestionesCedi";
 import { leerLista, RUTAS } from "@/lib/listasPequenas";
 
 export const dynamic = "force-dynamic";
 
-const CLAVE = "pedidos_gestion/listar";
-
-// El backend devuelve TODAS las gestiones (~23 MB, ~8 s), por eso se guarda
-// en caché del servidor. Ver src/lib/cacheBackend.js.
-// Mientras el backend arma esta lista, las demás consultas de gestión esperan
-// en fila: por eso se vuelve a pedir como mucho una vez por minuto. Lo que se
-// guarda o edita desde la app se le aplica a la copia (ver aplicarEnCopia),
-// así que los cambios se ven enseguida sin volver a bajar todo.
-const FRESCO_MS = 60 * 1000;
-
-const obtenerGestiones = async () => {
-  const res = await fetch(`${Conexion.url}/pedidos_gestion/listar/`, {
-    cache: "no-store",
-  });
-  if (!res.ok) throw new Error("Error al obtener los datos del servidor");
-  const data = await res.json();
-  if (!Array.isArray(data)) throw new Error("Respuesta inválida del servidor");
-  return data;
-};
+// La lista completa de gestiones (~25 MB, ~10 s en el backend) se guarda en
+// el servidor; lo que se guarda o edita desde aquí se le aplica a esa copia.
+// Ver src/lib/gestionesCedi.js.
 
 // Recepción y Asignación solo usan un tipo de gestión: se les manda solo ese
 // (la mitad de los datos o menos). El resultado se recuerda mientras no
@@ -85,14 +70,14 @@ async function completarGestion(gestion) {
 // Después de guardar no se borra la copia (bajarla otra vez tarda ~10 s y
 // mientras tanto el backend no atiende a nadie más): se le aplica el cambio.
 // Si algo no cuadra (sin ID, sin nombres), se descarta como antes.
-async function aplicarEnCopia(gestionBackend, cambiar) {
+async function aplicarEnCopia(gestionBackend) {
   try {
     if (gestionBackend?.ID == null) throw new Error("sin ID");
     const registro = await completarGestion(gestionBackend);
     if (!registro.NOMBRE || !registro.GESTION) throw new Error("sin nombres");
-    actualizarCache(CLAVE, (lista) => cambiar(lista, registro));
+    registrarGestion(registro);
   } catch {
-    invalidarCache(CLAVE);
+    invalidarCache(CLAVE_GESTIONES);
   }
 }
 
@@ -105,14 +90,7 @@ export async function GET(request) {
     const pedidoId = searchParams.get("pedidoId");
     const refrescar = searchParams.get("refrescar") === "1";
 
-    // La copia vence a los 10 minutos. Si se usó en la última hora se renueva
-    // antes, para que nadie espere los ~9 s de la lista completa.
-    mantenerCaliente(CLAVE, obtenerGestiones, {
-      cadaMs: 9 * 60 * 1000,
-      usadoHaceMenosDe: 60 * 60 * 1000,
-    });
-
-    const data = await conCache(CLAVE, obtenerGestiones, { refrescar, frescoMs: FRESCO_MS });
+    const data = await leerGestiones({ refrescar });
 
     // ?tipos=2,3,6&desde=2026-12-01 -> solo esos tipos de gestión desde esa
     // fecha (lo usa Digitar facturas para seguimiento CEDI)
@@ -146,8 +124,8 @@ export async function POST(req) {
     if (!res.ok) throw new Error("Error al guardar la asignación");
 
     const data = await res.json();
-    // La nueva va de primera, como en la lista (de la más nueva a la más vieja)
-    await aplicarEnCopia(data, (lista, registro) => [registro, ...lista]);
+    // Queda de primera en la copia, como en la lista (la más nueva primero)
+    await aplicarEnCopia(data);
 
     return new Response(JSON.stringify(data), {
       status: 200,
@@ -190,9 +168,7 @@ export async function PUT(req) {
       data = null;
     }
     // Sin la gestión editada en la respuesta, aplicarEnCopia descarta la copia.
-    await aplicarEnCopia(data, (lista, registro) =>
-      lista.map((g) => (Number(g.ID) === Number(id) ? registro : g)),
-    );
+    await aplicarEnCopia(data);
     return new Response(texto || "{}", {
       status: res.status,
       headers: { "Content-Type": "application/json" },
