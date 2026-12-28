@@ -33,6 +33,30 @@ import RefreshIcon from "@mui/icons-material/Refresh";
 import PersonIcon from "@mui/icons-material/Person";
 import PaymentsIcon from "@mui/icons-material/Payments";
 
+
+const quitarTildes = (texto) =>
+  texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+// Productos cuyo código o descripción tienen todas las palabras buscadas
+const filtrarProductos = (lista, terminoBusqueda) => {
+  const palabras = quitarTildes(String(terminoBusqueda ?? "").toLowerCase())
+    .split(" ")
+    .filter(Boolean);
+
+  return lista.filter((elemento) => {
+    const ARTICULO = quitarTildes(
+      elemento.ARTICULO?.toString().toLowerCase() || ""
+    );
+    const DESCRIPCION = quitarTildes(
+      elemento.DESCRIPCION?.toString().toLowerCase() || ""
+    );
+
+    const texto = `${ARTICULO} ${DESCRIPCION}`;
+
+    return palabras.every((palabra) => texto.includes(palabra));
+  });
+};
+
 function CustomTabPanel(props) {
   const { children, value, index, ...other } = props;
   return (
@@ -135,18 +159,48 @@ const PedidosCaja = () => {
   const handleOpenClientModal = () => setOpenClientModal(true);
   const handleCloseClientModal = () => setOpenClientModal(false);
 
+  // Abre con la última lista que guardó el servidor (al instante) y, si
+  // tiene más de 15 s, trae por detrás la lista al día con precios y
+  // disponible, y la cambia sin borrar lo que se esté buscando.
+  const busquedaRef = useRef("");
+  useEffect(() => {
+    busquedaRef.current = busqueda;
+  }, [busqueda]);
+
+  const pedirProductos = async (guardado) => {
+    const response = await fetch(
+      `/api/productos/listar_solo_para_mg${guardado ? "?guardado=1" : ""}`,
+      { method: "GET", headers: { "Content-Type": "application/json" } },
+    );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const datos = await response.json();
+    if (!Array.isArray(datos)) throw new Error("Respuesta inválida");
+    const edad = Number(response.headers.get("X-Datos-Edad"));
+    return { datos, edad: Number.isFinite(edad) ? edad : Infinity };
+  };
+
+  const ponerListaAlDia = async () => {
+    try {
+      const { datos } = await pedirProductos(false);
+      setTablaProducto(datos);
+      const visibles = filtrarProductos(datos, busquedaRef.current);
+      setProductos(visibles);
+      setHayResultados(visibles.length > 0);
+    } catch (error) {
+      // Se queda la lista guardada que ya se está mostrando
+      console.warn("No se pudo traer la lista de productos al día:", error);
+    }
+  };
+
   const conseguirProductos = async () => {
     try {
       setCargando(true);
       setErrorCarga(false);
       setHayResultados(true);
 
-      const response = await fetch("/api/productos/listar_solo_para_mg", {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
-      });
+      const { datos, edad } = await pedirProductos(true);
+      if (edad > 15 * 1000) void ponerListaAlDia();
 
-      const datos = await response.json();
       setErrorCarga(false);
       setHayResultados(datos && datos.length > 0);
       return datos;
@@ -242,29 +296,10 @@ const PedidosCaja = () => {
   }, [selectedRows]);
 
   const filtrar = (terminoBusqueda) => {
-    const palabras = quitarTildes(terminoBusqueda.toLowerCase())
-      .split(" ")
-      .filter(Boolean);
-
-    const resultadosBusqueda = tablaProducto.filter((elemento) => {
-      const ARTICULO = quitarTildes(
-        elemento.ARTICULO?.toString().toLowerCase() || ""
-      );
-      const DESCRIPCION = quitarTildes(
-        elemento.DESCRIPCION?.toString().toLowerCase() || ""
-      );
-
-      const texto = `${ARTICULO} ${DESCRIPCION}`;
-
-      return palabras.every((palabra) => texto.includes(palabra));
-    });
-
+    const resultadosBusqueda = filtrarProductos(tablaProducto, terminoBusqueda);
     setProductos(resultadosBusqueda);
     setHayResultados(resultadosBusqueda.length > 0);
   };
-
-  const quitarTildes = (texto) =>
-    texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
   // EDITAR O BORRAR SI NO SIRVE (POR AHORA FUNCIONA BIEN)
   const handleSelectionChange = (newSelection) => {
