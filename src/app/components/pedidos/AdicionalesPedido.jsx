@@ -165,7 +165,13 @@ const AdicionalesPedido = ({ pedidoId, active = false }) => {
     return <Typography sx={{ p: 2 }}>Abra un pedido para ver sus adicionales.</Typography>;
   }
 
-  if (cargando && !datos) {
+  // Al pasar a otro pedido no se muestran los datos del anterior mientras carga
+  const datosDelPedido =
+    datos && String(datos.PEDIDO ?? "").trim().toUpperCase() === String(pedidoId).trim().toUpperCase()
+      ? datos
+      : null;
+
+  if (!datosDelPedido && (cargando || cargadoPara !== pedidoId) && !error) {
     return (
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 2, minHeight: 200 }}>
         <CircularProgress size={32} />
@@ -174,7 +180,7 @@ const AdicionalesPedido = ({ pedidoId, active = false }) => {
     );
   }
 
-  if (error && !datos) {
+  if (error && !datosDelPedido) {
     return (
       <Box sx={{ p: 2, display: "flex", alignItems: "center", gap: 2 }}>
         <Typography sx={{ color: "#d32f2f" }}>{error}</Typography>
@@ -185,9 +191,9 @@ const AdicionalesPedido = ({ pedidoId, active = false }) => {
     );
   }
 
-  if (!datos) return null;
+  if (!datosDelPedido) return null;
 
-  const { facturas = [], ruteros = [], guias = [], cartera = {}, faltaron = [] } = datos;
+  const { facturas = [], ruteros = [], guias = [], cartera = {}, faltaron = [] } = datosDelPedido;
   const autorizacion = AUTORIZACION[cartera.AUTORIZADO] || cartera.AUTORIZADO;
   const colorAutorizacion =
     cartera.AUTORIZADO === "S" ? "#2e7d32" : cartera.AUTORIZADO === "F" ? "#c62828" : undefined;
@@ -237,7 +243,7 @@ const AdicionalesPedido = ({ pedidoId, active = false }) => {
         idFila={(g) => g.GUIA}
         vacio={
           facturas.length
-            ? "Las facturas del pedido no están en ninguna guía."
+            ? "Las facturas del pedido no aparecen en las últimas 100 guías del cliente."
             : "Sin guías: el pedido aún no se ha facturado."
         }
       />

@@ -123,34 +123,39 @@ function filaTotal(filas, pedidos) {
 
 const dinero = { type: "number", valueFormatter: (v) => formatoDinero(v) };
 
-// La fila TOTAL siempre queda de última, aunque se ordene por otra columna
-const conTotalAlFinal = (comparar) => (a, b, pa, pb) => {
-  if (pa.id === TOTAL_ID) return 1;
-  if (pb.id === TOTAL_ID) return -1;
-  return comparar(a, b);
+// La fila TOTAL siempre queda de última, aunque se ordene por otra columna y
+// en cualquier sentido (con sortComparator la tabla solo invierte el
+// resultado al ordenar de mayor a menor, y el TOTAL quedaría de primero)
+const conTotalAlFinal = (comparar) => (direccion) => {
+  const signo = direccion === "desc" ? -1 : 1;
+  return (a, b, pa, pb) => {
+    if (pa.id === TOTAL_ID) return pb.id === TOTAL_ID ? 0 : 1;
+    if (pb.id === TOTAL_ID) return -1;
+    return signo * comparar(a, b);
+  };
 };
 const porNumero = conTotalAlFinal((a, b) => (Number(a) || 0) - (Number(b) || 0));
 const porTexto = conTotalAlFinal((a, b) => String(a ?? "").localeCompare(String(b ?? "")));
 
 const columnasResumen = [
-  { field: "VENDEDOR", headerName: "VEND", width: 80, sortComparator: porTexto },
-  { field: "NOMBRE", headerName: "VENDEDOR", width: 240, sortComparator: porTexto },
-  { field: "PEDIDOS", headerName: "PEDIDOS", width: 100, type: "number", sortComparator: porNumero },
-  { field: "CLIENTES", headerName: "CLIENTES", width: 100, type: "number", sortComparator: porNumero },
+  { field: "VENDEDOR", headerName: "VEND", width: 80, getSortComparator: porTexto },
+  { field: "NOMBRE", headerName: "VENDEDOR", width: 240, getSortComparator: porTexto },
+  { field: "PEDIDOS", headerName: "PEDIDOS", width: 100, type: "number", getSortComparator: porNumero },
+  { field: "CLIENTES", headerName: "CLIENTES", width: 100, type: "number", getSortComparator: porNumero },
   {
     field: "RECIBIDOS_MG",
     headerName: "RECIBIDOS MG",
     width: 130,
     type: "number",
-    sortComparator: porNumero,
+    getSortComparator: porNumero,
   },
-  { field: "TOTAL_PEDIDO", headerName: "TOTAL DIGITADO", width: 150, ...dinero, sortComparator: porNumero },
+  { field: "TOTAL_PEDIDO", headerName: "TOTAL DIGITADO", width: 150, ...dinero, getSortComparator: porNumero },
   {
     field: "TOTAL_DISPONIBLE",
     headerName: "TOTAL DISPONIBLE",
     width: 160,
     ...dinero,
-    sortComparator: porNumero,
+    getSortComparator: porNumero,
   },
   {
     field: "PORC_DISPONIBLE",
@@ -158,21 +163,21 @@ const columnasResumen = [
     width: 90,
     type: "number",
     valueFormatter: (v) => `${String(v ?? 0).replace(".", ",")} %`,
-    sortComparator: porNumero,
+    getSortComparator: porNumero,
   },
   {
     field: "MAS_ANTIGUO",
     headerName: "PEDIDO MÁS VIEJO",
     width: 160,
     valueFormatter: (v) => fecha(v),
-    sortComparator: porTexto,
+    getSortComparator: porTexto,
   },
   {
     field: "DIAS",
     headerName: "DÍAS",
     width: 80,
     type: "number",
-    sortComparator: porNumero,
+    getSortComparator: porNumero,
   },
 ];
 

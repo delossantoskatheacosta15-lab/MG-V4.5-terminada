@@ -76,35 +76,44 @@ const fechaHora = (valor) => {
       });
 };
 
-// Agrupa las gestiones por factura: una fila con los 3 responsables
+// Agrupa las gestiones por factura: una fila con los 3 responsables.
+// Si una factura se digitó más de una vez (corrección), vale la más reciente:
+// la de ID más alto (las recién guardadas aún no tienen ID: son las últimas).
+// No se puede confiar en el orden: el servidor las manda de la más nueva a la
+// más vieja.
+const orden = (g) => (g.ID == null ? Infinity : Number(g.ID) || 0);
+
 function agruparPorFactura(gestiones, nombreDe) {
   const porFactura = new Map();
   for (const g of gestiones) {
     const notas = leerNotas(g.NOTAS);
     const rol = ROL_DE_TIPO[Number(g.ID_TIPO_GESTION)];
     if (!notas || !rol) continue;
-    let fila = porFactura.get(notas.factura);
-    if (!fila) {
-      fila = {
-        FACTURA: notas.factura,
-        PEDIDO: String(g.PEDIDO ?? "").trim(),
-        ITEMS: notas.items,
-        SEPARADOR: "",
-        CHEQUEADOR: "",
-        EMPACADOR: "",
-        FECHA_PREPARACION: g.FECHA_GESTION,
-        DIGITO: notas.digito,
-      };
-      porFactura.set(notas.factura, fila);
+    let grupo = porFactura.get(notas.factura);
+    if (!grupo) {
+      grupo = { ultima: null, notas: null, porRol: {} };
+      porFactura.set(notas.factura, grupo);
     }
-    fila[rol] = nombreDe(g.ID_EMPLEADO) || String(g.NOMBRE ?? "").trim() || String(g.ID_EMPLEADO ?? "");
-    if (String(g.FECHA_GESTION ?? "") > String(fila.FECHA_PREPARACION ?? "")) {
-      fila.FECHA_PREPARACION = g.FECHA_GESTION;
+    if (!grupo.ultima || orden(g) > orden(grupo.ultima)) {
+      grupo.ultima = g;
+      grupo.notas = notas;
     }
+    if (!grupo.porRol[rol] || orden(g) > orden(grupo.porRol[rol])) grupo.porRol[rol] = g;
   }
-  return [...porFactura.values()].sort((a, b) =>
-    String(b.FECHA_PREPARACION).localeCompare(String(a.FECHA_PREPARACION)),
-  );
+  const nombre = (g) =>
+    g ? nombreDe(g.ID_EMPLEADO) || String(g.NOMBRE ?? "").trim() || String(g.ID_EMPLEADO ?? "") : "";
+  return [...porFactura.entries()]
+    .map(([factura, { ultima, notas, porRol }]) => ({
+      FACTURA: factura,
+      PEDIDO: String(ultima.PEDIDO ?? "").trim(),
+      ITEMS: notas.items,
+      SEPARADOR: nombre(porRol.SEPARADOR),
+      CHEQUEADOR: nombre(porRol.CHEQUEADOR),
+      EMPACADOR: nombre(porRol.EMPACADOR),
+      FECHA_PREPARACION: ultima.FECHA_GESTION,
+      DIGITO: notas.digito,
+    }))
+    .sort((x, y) => String(y.FECHA_PREPARACION).localeCompare(String(x.FECHA_PREPARACION)));
 }
 
 const columnas = [
@@ -164,7 +173,9 @@ export default function SeguimientoCedi() {
     setCargandoLista(true);
     setErrorLista("");
     try {
-      const params = new URLSearchParams({ tipos: "2,3,6", desde });
+      // Las gestiones se guardan en UTC: el día desde las 00:00 de aquí
+      const desdeUtc = new Date(`${desde}T00:00:00`).toISOString().slice(0, 19);
+      const params = new URLSearchParams({ tipos: "2,3,6", desde: desdeUtc });
       const res = await fetch(`/api/asignaciones/?${params}`, { cache: "no-store" });
       if (!res.ok) throw new Error(`Error HTTP ${res.status}`);
       const datos = await res.json();
@@ -237,6 +248,17 @@ export default function SeguimientoCedi() {
         text: "Esta factura no tiene pedido; no se puede registrar el seguimiento.",
       });
       return;
+    }
+    if (datosFactura.ANULADA) {
+      const { isConfirmed } = await Swal.fire({
+        icon: "warning",
+        title: "Factura anulada",
+        text: `La factura ${datosFactura.FACTURA} está anulada. ¿Registrar el seguimiento de todas formas?`,
+        showCancelButton: true,
+        confirmButtonText: "Sí, registrar",
+        cancelButtonText: "No",
+      });
+      if (!isConfirmed) return;
     }
     const faltan = ROLES.filter(([clave]) => !responsables[clave]).map(([, nombre]) => nombre);
     if (faltan.length) {

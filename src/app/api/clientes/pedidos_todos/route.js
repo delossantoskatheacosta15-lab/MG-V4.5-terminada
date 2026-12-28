@@ -73,11 +73,10 @@ async function armarPedidos(cliente) {
   ]);
   const listaPendientes = Array.isArray(pendientes.datos) ? pendientes.datos : [];
   const lineas = Array.isArray(facturas.datos) ? facturas.datos : [];
-  if (!pendientes.ok && !facturas.ok && !listaPendientes.length) {
-    // Ninguna de las dos consultas respondió: que la pantalla muestre el error
-    const otra = await pedirJson(`/clientes/listar/${encodeURIComponent(cliente)}`);
-    if (!otra.ok) return null;
-  }
+  // Sin las facturas no se puede saber cuáles se facturaron: mejor que la
+  // pantalla avise (y use su plan B) a mostrar la lista incompleta como si
+  // estuviera completa. Los pendientes solos sí sirven si hay alguno.
+  if (!facturas.ok && !listaPendientes.length) return null;
 
   // Pedidos que aparecen en las facturas (sin los que siguen pendientes)
   const yaEstan = new Set(listaPendientes.map((p) => normalizar(p.PEDIDO)));
