@@ -3,9 +3,9 @@
 // Pestaña "Adicionales" del pedido (como en el sistema viejo): facturas,
 // ruteros, guías y autorización de cartera. Los datos los arma
 // src/app/api/pedidos/adicionales/route.js.
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
-import { Box, Button, CircularProgress, Grid, Paper, Typography } from "@mui/material";
+import { Box, Button, CircularProgress, Grid, Link as MuiLink, Paper, Typography } from "@mui/material";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import DataGrid from "@/app/components/tablas/DataGridRecordado";
 import { formatoDinero } from "@/app/utils/formatoDinero";
@@ -37,8 +37,41 @@ const hora = (valor) => {
 
 const dinero = { type: "number", valueFormatter: (v) => formatoDinero(v) };
 
-const columnasFacturas = [
-  { field: "FACTURA", headerName: "FACTURA", width: 120 },
+// Número de factura que abre su remisión (PDF) en otra pestaña, igual que en
+// la tabla de facturas del cliente (FacturasGrid).
+function EnlaceFactura({ factura, cliente }) {
+  if (!factura) return null;
+  const href =
+    `/start/facturas/?factura=${encodeURIComponent(factura)}&tipo=normal&auto=1` +
+    (cliente ? `&cliente=${encodeURIComponent(cliente)}` : "");
+  return (
+    <MuiLink
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      underline="hover"
+      title="Abrir la factura (remisión en PDF)"
+      sx={{ fontWeight: 500, whiteSpace: "nowrap" }}
+    >
+      {factura}
+    </MuiLink>
+  );
+}
+
+EnlaceFactura.propTypes = {
+  factura: PropTypes.string,
+  cliente: PropTypes.string,
+};
+
+const columnaFactura = (cliente) => ({
+  field: "FACTURA",
+  headerName: "FACTURA",
+  width: 120,
+  renderCell: (p) => <EnlaceFactura factura={p.value} cliente={cliente} />,
+});
+
+const columnasFacturas = (cliente) => [
+  columnaFactura(cliente),
   { field: "FECHA", headerName: "FECHA", width: 190, valueFormatter: (v) => fechaHora(v) },
   { field: "LINEAS", headerName: "LÍNEAS", width: 90, type: "number" },
   { field: "UNIDADES", headerName: "UNIDADES", width: 110, type: "number" },
@@ -59,21 +92,33 @@ const columnasFacturas = [
   },
 ];
 
-const columnasRuteros = [
+const columnasRuteros = (cliente) => [
   { field: "RUTERO", headerName: "RUTERO", width: 110 },
-  { field: "FACTURA", headerName: "FACTURA", width: 120 },
+  columnaFactura(cliente),
   { field: "FECHA", headerName: "FECHA", width: 130, valueFormatter: (v) => fechaHora(v, false) },
   { field: "HORA", headerName: "HORA", width: 110 },
   { field: "GUIA", headerName: "GUÍA", width: 120 },
   { field: "TRANSPORTADOR", headerName: "TRANSPORTADOR", width: 240 },
 ];
 
-const columnasGuias = [
+const columnasGuias = (cliente) => [
   { field: "GUIA", headerName: "GUÍA", width: 100 },
   { field: "FECHA", headerName: "FECHA", width: 120, valueFormatter: (v) => fechaHora(v, false) },
   { field: "HORA", headerName: "HORA", width: 110, valueFormatter: (v) => hora(v) },
   { field: "TRANSPORTADOR", headerName: "TRANSPORTADOR", width: 240 },
-  { field: "FACTURAS", headerName: "FACTURAS", width: 130, valueGetter: (v) => (v || []).join(", ") },
+  {
+    field: "FACTURAS",
+    headerName: "FACTURAS",
+    width: 130,
+    valueGetter: (v) => (v || []).join(", "),
+    renderCell: (p) =>
+      (p.row.FACTURAS || []).map((f, i) => (
+        <React.Fragment key={f}>
+          {i > 0 && ", "}
+          <EnlaceFactura factura={f} cliente={cliente} />
+        </React.Fragment>
+      )),
+  },
   {
     field: "EMPAQUES",
     headerName: "EMPAQUES",
@@ -161,6 +206,16 @@ const AdicionalesPedido = ({ pedidoId, active = false }) => {
     if (active && pedidoId && cargadoPara !== pedidoId) cargar();
   }, [active, pedidoId, cargadoPara, cargar]);
 
+  const cliente = datos?.CLIENTE ? String(datos.CLIENTE) : "";
+  const columnas = useMemo(
+    () => ({
+      facturas: columnasFacturas(cliente),
+      ruteros: columnasRuteros(cliente),
+      guias: columnasGuias(cliente),
+    }),
+    [cliente],
+  );
+
   if (!pedidoId) {
     return <Typography sx={{ p: 2 }}>Abra un pedido para ver sus adicionales.</Typography>;
   }
@@ -221,7 +276,7 @@ const AdicionalesPedido = ({ pedidoId, active = false }) => {
         titulo="Facturas del pedido"
         recordarComo="adicionalesFacturas"
         filas={facturas}
-        columnas={columnasFacturas}
+        columnas={columnas.facturas}
         idFila={(f) => f.FACTURA}
         vacio="El pedido aún no tiene facturas."
       />
@@ -230,7 +285,7 @@ const AdicionalesPedido = ({ pedidoId, active = false }) => {
         titulo="Ruteros"
         recordarComo="adicionalesRuteros"
         filas={ruteros}
-        columnas={columnasRuteros}
+        columnas={columnas.ruteros}
         idFila={(r) => `${r.FACTURA}-${r.RUTERO}`}
         vacio="Sin ruteros registrados para las facturas del pedido."
       />
@@ -239,7 +294,7 @@ const AdicionalesPedido = ({ pedidoId, active = false }) => {
         titulo="Guías"
         recordarComo="adicionalesGuias"
         filas={guias}
-        columnas={columnasGuias}
+        columnas={columnas.guias}
         idFila={(g) => g.GUIA}
         vacio={
           facturas.length
