@@ -48,6 +48,10 @@ export const useGuiaDespacho = () => {
   const [transportadores, setTransportadores] = useState([]); // Lista de transportadores
   const [conductores, setConductores] = useState([]); // Lista de conductores
   const [cargandoTransportadores, setCargandoTransportadores] = useState(false); // Estado de carga para transportadores
+  // Todos los transportadores, de cualquier tipo (también inactivos): para
+  // mostrar el nombre en guías viejas cuyo transportador ya no está en las
+  // listas de selección (p. ej. un conductor PROPIO guardado como transportador).
+  const [todosTransportadores, setTodosTransportadores] = useState([]);
   const [errorTransportadores, setErrorTransportadores] = useState(""); // Error al cargar transportadores
 
   const [mapaTiposEmpaque, setMapaTiposEmpaque] = useState({}); // Mapeo de ID a nombre de tipo de empaque
@@ -546,7 +550,7 @@ export const useGuiaDespacho = () => {
         return "";
       };
 
-      const datosFormateados = datos
+      const todos = datos
         .map((item) => ({
           codigo: String(
             obtenerCampo(item, "codtransportador", "codigo", "CODTRANSPORTADOR")
@@ -558,7 +562,9 @@ export const useGuiaDespacho = () => {
             obtenerCampo(item, "tipotransp", "tipo", "TIPOTRANSP")
           ).trim(),
         }))
-        .filter(
+        .filter((item) => item.codigo && item.nombre);
+
+      const datosFormateados = todos.filter(
           (item) =>
             item.codigo &&
             item.nombre &&
@@ -576,6 +582,7 @@ export const useGuiaDespacho = () => {
 
       setTransportadores(transportadoresFormateados);
       setConductores(conductoresFormateados);
+      setTodosTransportadores(todos);
 
       return {
         transportadores: transportadoresFormateados,
@@ -588,6 +595,7 @@ export const useGuiaDespacho = () => {
       );
       setTransportadores([]);
       setConductores([]);
+      setTodosTransportadores([]);
       return { transportadores: [], conductores: [] };
     } finally {
       setCargandoTransportadores(false);
@@ -798,7 +806,8 @@ export const useGuiaDespacho = () => {
         );
 
         if (!response.ok) {
-          if (response.status === 404) {
+          // El backend responde 500 (no 404) cuando la guía no existe
+          if (response.status === 404 || response.status === 500) {
             throw new Error(`Guía ${numeroGuiaInput} no encontrada`);
           }
           throw new Error(`Error ${response.status}: ${response.statusText}`);
@@ -844,6 +853,16 @@ export const useGuiaDespacho = () => {
         // Si la guía tiene un cliente asociado, buscar sus datos
         if (guia.codclienteguia) {
           await buscarCliente(guia.codclienteguia);
+          // buscarCliente pone la dirección y la ciudad actuales del cliente;
+          // la guía debe mostrar (y al editar, conservar) las que se le
+          // escribieron. Si la guía no tiene, quedan las del cliente.
+          if (guia.direccionguia || guia.codciudadguia) {
+            setDatosGuia((prev) => ({
+              ...prev,
+              destino: guia.direccionguia || prev.destino,
+              codigoCiudad: guia.codciudadguia || prev.codigoCiudad,
+            }));
+          }
         }
 
         // Cargar facturas y empaques CON SUS IDs
@@ -2021,6 +2040,7 @@ export const useGuiaDespacho = () => {
     errorFacturasDisponibles,
     transportadores,
     conductores,
+    todosTransportadores,
     cargandoTransportadores,
     errorTransportadores,
     setErrorTransportadores,

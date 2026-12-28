@@ -101,6 +101,7 @@ export default function GuiaDespachoModerna() {
     setEmpaques,
     transportadores,
     conductores,
+    todosTransportadores,
     cargandoTransportadores,
     buscadorAbierto,
     setBuscadorAbierto,
@@ -515,35 +516,29 @@ export default function GuiaDespachoModerna() {
     return [...new Set(paginas.sort((a, b) => a - b))];
   }, [paginacionBackend.paginaActual, paginacionBackend.totalPaginas]);
 
-  // Calcular nombre del transportador para el PDF
-  const nombreTransportadorPDF = useMemo(() => {
-    if (
-      !datosGuia.transportador ||
-      !transportadores ||
-      transportadores.length === 0
-    ) {
-      return "";
-    }
+  // Nombres del transportador y del conductor para el PDF. Se buscan en la
+  // lista completa: en guías viejas pueden ser de otro tipo (un conductor
+  // PROPIO guardado como transportador) o estar inactivos.
+  const nombreDe = useCallback(
+    (codigo, lista) => {
+      if (!codigo) return "";
+      const encontrado =
+        (lista || []).find((t) => t.codigo === codigo) ||
+        (todosTransportadores || []).find((t) => t.codigo === codigo);
+      return encontrado?.nombre || "";
+    },
+    [todosTransportadores]
+  );
 
-    const transportadorEncontrado = transportadores.find(
-      (t) => t.codigo === datosGuia.transportador
-    );
+  const nombreTransportadorPDF = useMemo(
+    () => nombreDe(datosGuia.transportador, transportadores),
+    [datosGuia.transportador, transportadores, nombreDe]
+  );
 
-    return transportadorEncontrado?.nombre || "";
-  }, [datosGuia.transportador, transportadores]);
-
-  // Calcular nombre del conductor para el PDF
-  const nombreConductorPDF = useMemo(() => {
-    if (!datosGuia.conductor || !conductores || conductores.length === 0) {
-      return "";
-    }
-
-    const conductorEncontrado = conductores.find(
-      (c) => c.codigo === datosGuia.conductor
-    );
-
-    return conductorEncontrado?.nombre || "";
-  }, [datosGuia.conductor, conductores]);
+  const nombreConductorPDF = useMemo(
+    () => nombreDe(datosGuia.conductor, conductores),
+    [datosGuia.conductor, conductores, nombreDe]
+  );
 
   // Función para activar el modo edición
   const activarModoEdicion = useCallback(() => {
@@ -1106,6 +1101,7 @@ export default function GuiaDespachoModerna() {
           onAbrirBuscador={handleAbrirBuscadorClientes}
           transportadores={transportadores}
           conductores={conductores}
+          todosTransportadores={todosTransportadores}
           cargandoTransportadores={cargandoTransportadores}
           modoEdicion={modoEdicionGlobal}
         />

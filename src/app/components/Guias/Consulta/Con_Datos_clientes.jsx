@@ -33,6 +33,7 @@ const DatosCliente = React.memo(
     onAbrirBuscador,
     transportadores = [],
     conductores = [],
+    todosTransportadores = [],
     cargandoTransportadores = false,
     modoEdicion = false,
   }) => {
@@ -57,35 +58,53 @@ const DatosCliente = React.memo(
       };
     }, []);
 
-    // Transformar transportadores para UI
-    const transportadoresParaUI = useMemo(() => {
-      return transportadores.map(crearOpcionAmigable).filter(Boolean);
-    }, [transportadores, crearOpcionAmigable]);
+    // El transportador/conductor que tiene la guía. Si no está en la lista
+    // para elegir (guías viejas: un conductor PROPIO guardado como
+    // transportador, o uno que ya está inactivo), se busca en la lista
+    // completa para mostrar su nombre igual.
+    const buscarGuardado = useCallback(
+      (codigo, lista) => {
+        if (!codigo) return null;
+        const encontrado =
+          lista.find((t) => t.codigo === codigo) ||
+          todosTransportadores.find((t) => t.codigo === codigo);
+        return encontrado ? crearOpcionAmigable(encontrado) : null;
+      },
+      [todosTransportadores, crearOpcionAmigable]
+    );
 
-    // Transformar conductores para UI
-    const conductoresParaUI = useMemo(() => {
-      return conductores.map(crearOpcionAmigable).filter(Boolean);
-    }, [conductores, crearOpcionAmigable]);
+    const transportadorSeleccionado = useMemo(
+      () => buscarGuardado(datosGuia.transportador, transportadores),
+      [datosGuia.transportador, transportadores, buscarGuardado]
+    );
 
-    // Encuentra el transportador seleccionado actualmente (con datos transformados)
-    const transportadorSeleccionado = useMemo(() => {
-      if (!datosGuia.transportador) return null;
+    const conductorSeleccionado = useMemo(
+      () => buscarGuardado(datosGuia.conductor, conductores),
+      [datosGuia.conductor, conductores, buscarGuardado]
+    );
 
-      const encontrado = transportadores.find(
-        (t) => t.codigo === datosGuia.transportador
-      );
-      return encontrado ? crearOpcionAmigable(encontrado) : null;
-    }, [datosGuia.transportador, transportadores, crearOpcionAmigable]);
+    // Opciones para elegir; la que ya tiene la guía va incluida aunque no
+    // esté en la lista (si no, el selector la deja en blanco).
+    const conOpcionGuardada = useCallback(
+      (lista, guardada) => {
+        const opciones = lista.map(crearOpcionAmigable).filter(Boolean);
+        if (guardada && !opciones.some((o) => o.codigo === guardada.codigo)) {
+          opciones.unshift(guardada);
+        }
+        return opciones;
+      },
+      [crearOpcionAmigable]
+    );
 
-    // Encuentra el conductor seleccionado actualmente (con datos transformados)
-    const conductorSeleccionado = useMemo(() => {
-      if (!datosGuia.conductor) return null;
+    const transportadoresParaUI = useMemo(
+      () => conOpcionGuardada(transportadores, transportadorSeleccionado),
+      [transportadores, transportadorSeleccionado, conOpcionGuardada]
+    );
 
-      const encontrado = conductores.find(
-        (c) => c.codigo === datosGuia.conductor
-      );
-      return encontrado ? crearOpcionAmigable(encontrado) : null;
-    }, [datosGuia.conductor, conductores, crearOpcionAmigable]);
+    const conductoresParaUI = useMemo(
+      () => conOpcionGuardada(conductores, conductorSeleccionado),
+      [conductores, conductorSeleccionado, conOpcionGuardada]
+    );
 
     // Función genérica para manejar cambios en los campos de texto
     const handleChange = useCallback(
