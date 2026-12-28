@@ -1,6 +1,6 @@
 // useGuiaDespacho.js - Hook personalizado para gestión completa de guías de despacho
 // Este hook maneja el estado, sincronización, persistencia y operaciones CRUD de guías
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useAuth } from "@/context/authContext";
 import { Conexion } from "@/conexion";
 import { obtenerClientes } from "@/app/utils/catalogoClientes";
@@ -41,6 +41,9 @@ export const useGuiaDespacho = () => {
 
   // ==================== ESTADOS DE DATOS EXTERNOS ====================
   const [facturasDisponibles, setFacturasDisponibles] = useState([]); // Facturas disponibles para el cliente
+  // Facturas disponibles: solo cuenta la respuesta del último pedido; si se
+  // cambia de guía o de cliente antes de que llegue, la anterior se descarta.
+  const pedidoDisponiblesRef = useRef(0);
   const [cargandoFacturasDisponibles, setCargandoFacturasDisponibles] =
     useState(false); // Estado de carga para facturas disponibles
   const [errorFacturasDisponibles, setErrorFacturasDisponibles] = useState(""); // Error al cargar facturas disponibles
@@ -157,7 +160,8 @@ export const useGuiaDespacho = () => {
     setErrorGuardar("");
     setGuiaGuardadaId(null);
 
-    // 7. Facturas disponibles
+    // 7. Facturas disponibles (y se descarta la que venga en camino)
+    pedidoDisponiblesRef.current++;
     setFacturasDisponibles([]);
     setCargandoFacturasDisponibles(false);
     setErrorFacturasDisponibles("");
@@ -474,6 +478,7 @@ export const useGuiaDespacho = () => {
 
   // Carga las facturas disponibles para un cliente específico
   const cargarFacturasDisponibles = useCallback(async (codigoCliente) => {
+    const pedido = ++pedidoDisponiblesRef.current;
     if (!codigoCliente?.trim()) {
       setFacturasDisponibles([]);
       return;
@@ -481,6 +486,11 @@ export const useGuiaDespacho = () => {
 
     setCargandoFacturasDisponibles(true);
     setErrorFacturasDisponibles("");
+
+    const sigueVigente = () => pedido === pedidoDisponiblesRef.current;
+    const ponerDisponibles = (lista) => {
+      if (sigueVigente()) setFacturasDisponibles(lista);
+    };
 
     try {
       const url = `${
@@ -491,7 +501,7 @@ export const useGuiaDespacho = () => {
 
       if (!response.ok) {
         if (response.status === 404) {
-          setFacturasDisponibles([]);
+          ponerDisponibles([]);
           return;
         }
         throw new Error(`Error ${response.status}: ${response.statusText}`);
@@ -500,7 +510,7 @@ export const useGuiaDespacho = () => {
       const data = await response.json();
 
       if (!Array.isArray(data)) {
-        setFacturasDisponibles([]);
+        ponerDisponibles([]);
         return;
       }
 
@@ -508,12 +518,14 @@ export const useGuiaDespacho = () => {
         (item) => item && item.factura && item.factura.toString().trim()
       );
 
-      setFacturasDisponibles(facturasValidas);
+      ponerDisponibles(facturasValidas);
     } catch (error) {
-      setErrorFacturasDisponibles("Error al cargar facturas disponibles");
-      setFacturasDisponibles([]);
+      if (sigueVigente()) {
+        setErrorFacturasDisponibles("Error al cargar facturas disponibles");
+      }
+      ponerDisponibles([]);
     } finally {
-      setCargandoFacturasDisponibles(false);
+      if (sigueVigente()) setCargandoFacturasDisponibles(false);
     }
   }, []);
 
@@ -850,9 +862,12 @@ export const useGuiaDespacho = () => {
             : prev.hora,
         }));
 
-        // Si la guía tiene un cliente asociado, buscar sus datos
+        // Si la guía tiene un cliente asociado, buscar sus datos. Sus datos
+        // salen de la lista ya cargada (al instante); lo que tarda son sus
+        // facturas disponibles (solo sirven para Editar), así que no se
+        // espera por ellas para mostrar la guía.
         if (guia.codclienteguia) {
-          await buscarCliente(guia.codclienteguia);
+          buscarCliente(guia.codclienteguia).catch(() => {});
           // buscarCliente pone la dirección y la ciudad actuales del cliente;
           // la guía debe mostrar (y al editar, conservar) las que se le
           // escribieron. Si la guía no tiene, quedan las del cliente.
@@ -865,9 +880,11 @@ export const useGuiaDespacho = () => {
           }
         }
 
-        // Cargar facturas y empaques CON SUS IDs
-        await cargarFacturasDeGuia(guia.idguia);
-        await cargarEmpaquesDeGuia(guia.idguia);
+        // Cargar facturas y empaques CON SUS IDs (a la vez)
+        await Promise.all([
+          cargarFacturasDeGuia(guia.idguia),
+          cargarEmpaquesDeGuia(guia.idguia),
+        ]);
 
         return guia;
       } catch (error) {

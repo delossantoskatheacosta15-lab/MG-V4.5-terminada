@@ -29,6 +29,12 @@ import { useGuiaDespacho } from "@/app/hooks/useGuiaDespacho";
 // Configuración de conexión a la API
 import { Conexion } from "@/conexion";
 
+// Número de guía que viene en el enlace (?guia=123), o null
+const guiaDelEnlace = () => {
+  const guia = new URLSearchParams(window.location.search).get("guia")?.trim();
+  return guia && /^\d+$/.test(guia) ? guia : null;
+};
+
 export default function GuiaDespachoModerna() {
   // 1. Referencias
   const guiaInputRef = useRef(null); // Referencia para el input de búsqueda de guía
@@ -462,6 +468,10 @@ export default function GuiaDespachoModerna() {
     let mounted = true;
 
     const cargarInicial = async () => {
+      // Con ?guia= la lista se pide después de mostrar esa guía (ver abajo):
+      // el backend atiende de a una consulta y la lista la haría esperar.
+      if (guiaDelEnlace()) return;
+
       // Pequeño delay para asegurar que los clientes estén cargados
       await new Promise((resolve) => setTimeout(resolve, 500));
 
@@ -727,12 +737,19 @@ export default function GuiaDespachoModerna() {
   }, []);
   useEffect(() => {
     if (guiaDelEnlaceRef.current) return;
-    const guia = new URLSearchParams(window.location.search).get("guia")?.trim();
-    if (!guia || !/^\d+$/.test(guia)) return;
+    const guia = guiaDelEnlace();
+    if (!guia) return;
     if (!todosLosClientes?.length && !esperaClientesVencida) return;
     guiaDelEnlaceRef.current = true;
-    handleSeleccionarGuia(guia);
-  }, [todosLosClientes, esperaClientesVencida, handleSeleccionarGuia]);
+    handleSeleccionarGuia(guia).finally(() =>
+      cargarGuiasPaginadas(1, "", false)
+    );
+  }, [
+    todosLosClientes,
+    esperaClientesVencida,
+    handleSeleccionarGuia,
+    cargarGuiasPaginadas,
+  ]);
 
   // Función para abrir el buscador de clientes
   const handleAbrirBuscadorClientes = useCallback(() => {

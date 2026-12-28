@@ -24,6 +24,17 @@ import {
   Search,
 } from "lucide-react";
 
+// En consulta los campos están deshabilitados y MUI los pinta gris claro;
+// así se leen como texto normal (la caja sigue sin dejar escribir).
+const textoLegible = {
+  "& .MuiInputBase-input.Mui-disabled": {
+    color: "rgba(0, 0, 0, 0.87)",
+    WebkitTextFillColor: "rgba(0, 0, 0, 0.87)",
+  },
+  "& .MuiInputLabel-root.Mui-disabled": { color: "rgba(0, 0, 0, 0.6)" },
+  "& .MuiInputBase-root.Mui-disabled svg": { color: "rgba(0, 0, 0, 0.54)" },
+};
+
 const DatosCliente = React.memo(
   ({
     datosGuia,
@@ -236,7 +247,7 @@ const DatosCliente = React.memo(
     );
 
     return (
-      <Paper sx={{ p: 2, mb: 2, borderRadius: 2 }}>
+      <Paper sx={{ p: 2, mb: 2, borderRadius: 2, ...textoLegible }}>
         {/* Alerta para mostrar errores relacionados con el cliente */}
         {errorCliente && (
           <Alert
