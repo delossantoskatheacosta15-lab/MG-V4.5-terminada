@@ -4290,6 +4290,7 @@ export const PedidosC = () => {
       setSeUsoExcelEnEstaEdicion(false);
       setProductosP([]);
       setGestiones([]);
+      gestionesDeRef.current = "";
       setDatosImpresion([]);
 
       const response = await fetch(`/api/pedidos?pedidoId=${encodeURIComponent(busqueda.trim())}`);
@@ -4466,14 +4467,7 @@ export const PedidosC = () => {
             }));
           }
           break;
-        case 2:
-          conseguirGestiones().finally(() => {
-            setCargandoContenidoPestaña((prev) => ({
-              ...prev,
-              [value]: false,
-            }));
-          });
-          break;
+        // case 2 (Gestión pedido): lo carga su propio efecto, más abajo
         default:
           setCargandoContenidoPestaña((prev) => ({ ...prev, [value]: false }));
           break;
@@ -4586,89 +4580,46 @@ export const PedidosC = () => {
     }
   };
 
-  const conseguirGestiones = async () => {
+  // Gestiones del pedido (Asignado, Separado, Chequeado, Empacado…), como en
+  // Consultar gestión. Solo se piden al abrir la pestaña GESTIÓN PEDIDO, y a
+  // /api/asignaciones?pedidoId=, que filtra en el servidor de la app la lista
+  // completa que guarda en memoria (no se bajan los 23 MB al navegador).
+  const gestionesDeRef = useRef("");
+  const conseguirGestiones = async (pedidoId) => {
+    const pedido = String(pedidoId ?? "").trim();
+    if (!pedido) return;
+    gestionesDeRef.current = pedido;
     try {
       setLoadingGestiones(true);
       setCargandoContenidoPestaña((prev) => ({ ...prev, 2: true }));
 
-      const response = await fetch(`${Conexion.url}/pedidos_gestion/listar`, {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
-      });
+      const response = await fetch(
+        `/api/asignaciones/?pedidoId=${encodeURIComponent(pedido)}`,
+        { cache: "no-store" },
+      );
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const datos = await response.json();
-
-      if (Array.isArray(datos)) {
-        const gestionesPedido = datos.filter(
-          (g) => g.PEDIDO === clienteP.PEDIDO,
-        );
-
-        const empacador = gestionesPedido.find((g) => g.ID_TIPO_GESTION === 4);
-        const chequeador = gestionesPedido.find((g) => g.ID_TIPO_GESTION === 6);
-
-        let nombreEmpacador = null;
-        let nombreChequeador = null;
-
-        if (empacador?.ID_EMPLEADO || chequeador?.ID_EMPLEADO) {
-          try {
-            const [resCedi, resAdmin] = await Promise.all([
-              fetch("/api/empleadosCedi"),
-              fetch("/api/empleadosAdmin"),
-            ]);
-
-            const empleadosCedi = await resCedi.json();
-            const empleadosAdmin = await resAdmin.json();
-            const todosEmpleados = [...empleadosCedi, ...empleadosAdmin];
-
-            if (empacador?.ID_EMPLEADO) {
-              const emp = todosEmpleados.find(
-                (e) => e.CEDULA === empacador.ID_EMPLEADO,
-              );
-              nombreEmpacador = emp?.NOMBRE || "N/A";
-            }
-
-            if (chequeador?.ID_EMPLEADO) {
-              const cheq = todosEmpleados.find(
-                (e) => e.CEDULA === chequeador.ID_EMPLEADO,
-              );
-              nombreChequeador = cheq?.NOMBRE || "N/A";
-            }
-          } catch (error) {}
-        }
-        const gestionesConFilasSeparadas = [...gestionesPedido];
-
-        if (empacador && nombreEmpacador && nombreEmpacador !== "N/A") {
-          gestionesConFilasSeparadas.push({
-            ...empacador,
-            GESTION: "Empacador",
-            NOMBRE: nombreEmpacador,
-            EMPACADOR_NOMBRE: nombreEmpacador,
-            CHEQUEADOR_NOMBRE: "N/A",
-            ID: `${empacador.ID}_EMPACADOR`,
-          });
-        }
-
-        if (chequeador && nombreChequeador && nombreChequeador !== "N/A") {
-          gestionesConFilasSeparadas.push({
-            ...chequeador,
-            GESTION: "Chequeador",
-            NOMBRE: nombreChequeador,
-            EMPACADOR_NOMBRE: "N/A",
-            CHEQUEADOR_NOMBRE: nombreChequeador,
-            ID: `${chequeador.ID}_CHEQUEADOR`,
-          });
-        }
-
-        setGestiones(gestionesConFilasSeparadas);
-      } else {
-        setGestiones([]);
-      }
+      // Si mientras tanto se abrió otro pedido, esta respuesta ya no sirve
+      if (gestionesDeRef.current !== pedido) return;
+      setGestiones(
+        (Array.isArray(datos) ? datos : [])
+          .map((g) => ({
+            ...g,
+            GESTION: g.GESTION || "",
+            NOMBRE: String(g.NOMBRE ?? "").trim() || String(g.ID_EMPLEADO ?? ""),
+          }))
+          .sort((a, b) =>
+            String(b.FECHA_GESTION ?? "").localeCompare(String(a.FECHA_GESTION ?? "")),
+          ),
+      );
     } catch (error) {
-      console.error("Error al cargar datos:", error);
+      if (gestionesDeRef.current !== pedido) return;
+      console.warn("No se pudieron cargar las gestiones:", error.message);
+      gestionesDeRef.current = "";
       setGestiones([]);
-      setErrorCarga(true);
       Swal.fire({
-        title: "Error al cargar los datos",
-        text: "Por favor, revise su conexión e intenta nuevamente.",
+        title: "Error al cargar las gestiones",
+        text: "Por favor, revise su conexión e intente nuevamente.",
         icon: "error",
         confirmButtonColor: "#00796b",
         focusConfirm: true,
@@ -4677,10 +4628,20 @@ export const PedidosC = () => {
         },
       });
     } finally {
-      setLoadingGestiones(false);
-      setCargandoContenidoPestaña((prev) => ({ ...prev, 2: false }));
+      if (gestionesDeRef.current === pedido || gestionesDeRef.current === "") {
+        setLoadingGestiones(false);
+        setCargandoContenidoPestaña((prev) => ({ ...prev, 2: false }));
+      }
     }
   };
+
+  // Al abrir la pestaña GESTIÓN PEDIDO (o cambiar de pedido estando en ella)
+  useEffect(() => {
+    if (value !== 2 || esRedireccionDesdeCrear) return;
+    const pedido = String(clienteP?.PEDIDO ?? "").trim();
+    if (pedido && gestionesDeRef.current !== pedido) conseguirGestiones(pedido);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value, clienteP?.PEDIDO, esRedireccionDesdeCrear]);
 
   const renderEliminarButton = (params) => {
     if (!editandoEncabezado) {
